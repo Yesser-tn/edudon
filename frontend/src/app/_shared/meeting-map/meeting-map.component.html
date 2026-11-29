@@ -1,0 +1,50 @@
+<section *ngIf="meeting?.enabled" class="mm" [attr.aria-label]="'map.place' | t">
+
+  <button type="button" class="mm-head" (click)="toggle()" [attr.aria-expanded]="open">
+    <span class="mm-head-icon"><app-icon name="mapPin" [size]="15"></app-icon></span>
+    <span class="mm-head-text">
+      <strong>{{ 'map.head' | t }}</strong>
+      <span>{{ summary }}</span>
+    </span>
+    <span class="mm-head-action">{{ (open ? 'map.hide' : 'map.show') | t }}</span>
+  </button>
+
+  <div *ngIf="open" class="mm-body">
+    <div #mapEl class="mm-map" role="img" [attr.aria-label]="'map.aria' | t: { s: summary }"></div>
+
+    <div class="mm-side">
+      <p class="mm-distance">{{ summary }}</p>
+      <p class="mm-detail">{{ detail }}</p>
+      <p *ngIf="articleNote" class="mm-detail">{{ articleNote }}</p>
+
+      <a *ngIf="directionsUrl" class="mm-btn mm-btn--primary" [href]="directionsUrl" target="_blank" rel="noopener noreferrer">
+        {{ 'map.route' | t }}
+      </a>
+
+      <ng-container *ngIf="!meeting!.me">
+        <label class="mm-check">
+          <input type="checkbox" [(ngModel)]="approximate" />
+          <span>{{ 'map.approx' | t }}</span>
+        </label>
+        <button type="button" class="mm-btn mm-btn--primary" (click)="share()" [disabled]="locating">
+          {{ (locating ? 'map.locating' : 'map.share') | t }}
+        </button>
+      </ng-container>
+
+      <div *ngIf="meeting!.me" class="mm-shared">
+        <span>{{ 'map.shared' | t: { name: meeting!.otherName } }}</span>
+        <div class="mm-shared-actions">
+          <button type="button" class="mm-link" (click)="share()" [disabled]="locating">{{ 'map.update' | t }}</button>
+          <button type="button" class="mm-link mm-link--danger" (click)="remove()">{{ 'map.remove' | t }}</button>
+        </div>
+      </div>
+
+      <p *ngIf="error" class="mm-error"><app-icon name="alert" [size]="13"></app-icon> {{ error }}</p>
+
+      <p class="mm-privacy">
+        <app-icon name="lock" [size]="12"></app-icon>
+        {{ 'map.priv1' | t: { name: meeting!.otherName } }} {{ 'map.priv2' | t }} {{ 'map.priv3' | t }}
+      </p>
+    </div>
+  </div>
+</section>

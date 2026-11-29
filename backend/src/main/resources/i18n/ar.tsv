@@ -1,0 +1,185 @@
+# French text as written in the code <TAB> Arabic. {0}, {1}… are the variable parts.
+# TraductionsTest fails when a text of the code is missing here.
+Le nom	الاسم
+Le prénom	الاسم
+La région	الولاية
+Le téléphone	الهاتف
+Le message	الرسالة
+Le commentaire	التعليق
+La justification	سبب الطلب
+Les détails	التفاصيل
+Le niveau scolaire	المستوى الدراسي
+Le nom de l'article	اسم الغرض
+La traduction	الترجمة
+votre échange	محادثتكما
+article	الغرض
+{0} est obligatoire	{0}: خانة إجبارية
+{0} est trop long (max {1} caractères)	{0}: نص طويل جدًا ({1} حرفًا على الأكثر)
+L'email est obligatoire	البريد الإلكتروني إجباري
+L'email n'est pas valide	البريد الإلكتروني غير صحيح
+Le mot de passe doit contenir au moins {0} caractères	يجب أن تحتوي كلمة المرور على {0} أحرف على الأقل
+Le mot de passe est trop long (max {0} caractères)	كلمة المرور طويلة جدًا ({0} حرفًا على الأكثر)
+Le mot de passe doit contenir au moins une lettre et un chiffre	يجب أن تحتوي كلمة المرور على حرف ورقم على الأقل
+Email ou mot de passe invalide	البريد الإلكتروني أو كلمة المرور غير صحيحة
+Votre compte a été bloqué. Contactez l'administrateur.	تم إيقاف حسابك. اتصل بالإدارة.
+Veuillez vérifier votre email avant de vous connecter	أكّد بريدك الإلكتروني قبل تسجيل الدخول
+Trop de tentatives échouées. Réessayez dans {0} minute(s).	محاولات كثيرة خاطئة. أعد المحاولة بعد {0} دقيقة.
+Inscription introuvable	لم نجد هذا التسجيل
+Veuillez patienter une minute avant de demander un nouveau code.	انتظر دقيقة قبل طلب رمز جديد.
+Code manquant	اكتب الرمز
+Trop de tentatives. Demandez un nouveau code.	محاولات كثيرة. اطلب رمزًا جديدًا.
+Code expiré. Demandez un nouveau code.	انتهت مدّة الرمز. اطلب رمزًا جديدًا.
+Code invalide. {0} tentative(s) restante(s)	الرمز غير صحيح. المحاولات المتبقية: {0}
+Ce compte existe déjà. Connectez-vous.	هذا الحساب موجود. سجّل الدخول.
+Lien invalide	الرابط غير صالح
+Lien invalide ou déjà utilisé	الرابط غير صالح أو استُعمل من قبل
+Lien expiré. Faites une nouvelle demande.	انتهت مدّة الرابط. اطلب رابطًا جديدًا.
+Non authentifié	سجّل الدخول أولًا
+Demande introuvable	لم نجد هذا الطلب
+Aucune conversation pour une demande générale	لا توجد محادثة لهذا الطلب
+Accès interdit	لا يمكنك الدخول إلى هنا
+Accès refusé	لا يمكنك القيام بهذا
+Conversation introuvable	لم نجد هذه المحادثة
+La remise ne peut être confirmée qu'après l'acceptation de la demande	لا يمكن تأكيد التسليم قبل قبول الطلب
+La position ne peut être partagée qu'une fois la demande acceptée, avant la remise.	يمكن مشاركة الموقع بعد قبول الطلب وقبل التسليم فقط.
+Position invalide.	الموقع غير صحيح.
+Compte supprimé	هذا الحساب محذوف
+Le type de demande est obligatoire	اختر نوع الطلب
+Type de demande invalide	نوع الطلب غير صحيح
+Le don demandé est obligatoire	اختر الغرض المطلوب
+Don non trouvé	لم نجد هذا الغرض
+Don introuvable	لم نجد هذا الغرض
+Impossible de demander son propre don	لا يمكنك طلب غرض عرضته أنت
+Ce don n'est plus disponible	لم يعد هذا الغرض متوفرًا
+Demande déjà en cours ou acceptée	طلبت هذا الغرض من قبل
+Nombre maximum de tentatives atteint	وصلت إلى العدد الأقصى من المحاولات
+La sous-catégorie est obligatoire	اختر النوع
+Sous-catégorie non trouvée	لم نجد هذا النوع
+Sous-catégorie introuvable	لم نجد هذا النوع
+Catégorie introuvable	لم نجد هذا الصنف
+Précisez le nom de l'article recherché.	اكتب اسم الغرض الذي تريده.
+Précisez le nom de l'article.	اكتب اسم الغرض.
+Impossible d'annuler cette demande	لا يمكن إلغاء هذا الطلب
+Impossible d'accepter une demande générale	لا يمكن قبول هذا الطلب
+Impossible de refuser une demande générale	لا يمكن رفض هذا الطلب
+Cette demande n'est plus en attente	تمت معالجة هذا الطلب من قبل
+Demande non trouvée	لم نجد هذا الطلب
+Données du don manquantes	معلومات التبرّع ناقصة
+Maximum {0} photos par don	{0} صور على الأكثر لكل تبرّع
+Ajoutez au moins une photo de l'article : elle aide à choisir.	أضف صورة واحدة على الأقل: فهي تساعد على الاختيار.
+Besoin introuvable	لم نجد هذا الطلب
+Ce besoin n'est plus ouvert	تم إغلاق هذا الطلب
+Vous ne pouvez pas répondre à votre propre besoin	لا يمكنك الإجابة على طلبك
+Ce don est déjà validé ou attribué	تمت معالجة هذا التبرّع من قبل
+Ce don est déjà attribué à un bénéficiaire	هذا الغرض محجوز لشخص آخر
+Ce don ne peut plus être modifié	لم يعد ممكنًا تعديل هذا التبرّع
+Ce don n'est plus proposé	لم يعد هذا التبرّع معروضًا
+La quantité doit être comprise entre 1 et {0}	يجب أن يكون العدد بين 1 و{0}
+État de l'article invalide	حالة الغرض غير صحيحة
+Image trop volumineuse (max 10 Mo)	الصورة كبيرة جدًا (10 ميغا على الأكثر)
+Format d'image non supporté (JPG, PNG, WEBP ou GIF uniquement)	نوع الصورة غير مقبول (JPG أو PNG أو WEBP أو GIF فقط)
+Le fichier n'est pas une image valide	الملف ليس صورة صالحة
+Nom de fichier invalide	اسم الملف غير صالح
+Erreur lors de l'enregistrement de la photo	تعذّر حفظ الصورة
+Notification introuvable	لم نجد هذا الإشعار
+Message introuvable	لم نجد هذه الرسالة
+Demande manquante	الطلب غير محدّد
+Seule la personne qui a reçu l'article peut remercier le donateur	فقط من استلم الغرض يمكنه شكر المتبرّع
+Vous pourrez remercier le donateur une fois la remise confirmée	يمكنك شكر المتبرّع بعد تأكيد التسليم
+Vous avez déjà envoyé un mot pour ce don	أرسلت كلمة شكر من قبل
+Le message est trop court	الرسالة قصيرة جدًا
+Vous ne pouvez pas signaler votre propre don.	لا يمكنك الإبلاغ عن تبرّعك.
+Ce don n'est plus en ligne.	لم يعد هذا التبرّع ظاهرًا.
+Vous avez déjà signalé ce don. Merci, nous nous en occupons.	أبلغت عن هذا التبرّع من قبل. شكرًا، نحن نهتم بالأمر.
+Merci de préciser le problème en quelques mots.	اشرح المشكلة ببضع كلمات.
+Ce don a déjà été remis : il ne peut plus être retiré.	تم تسليم هذا الغرض ولا يمكن سحبه.
+Merci de choisir un motif.	اختر نوع المشكلة.
+Motif de signalement inconnu.	نوع المشكلة غير معروف.
+Données d'inscription manquantes	معلومات التسجيل ناقصة
+Email déjà utilisé	هذا البريد مستعمل من قبل
+Utilisateur introuvable	لم نجد هذا المستخدم
+Un administrateur ne peut pas changer d'espace	لا يمكن للمشرف تغيير الفضاء
+Rôle {0} non trouvé	الصفة {0} غير موجودة
+Données manquantes	المعلومات ناقصة
+Vous ne pouvez pas effectuer cette action sur votre propre compte	لا يمكنك القيام بهذا على حسابك
+Impossible de modifier un compte administrateur	لا يمكن تعديل حساب مشرف
+L'ancien mot de passe est incorrect	كلمة المرور الحالية غير صحيحة
+Le nouveau mot de passe doit être différent de l'ancien	اختر كلمة مرور مختلفة عن الحالية
+Vous pourrez modifier votre nom 60 jours après la dernière modification.	يمكنك تغيير اسمك بعد 60 يومًا من آخر تعديل.
+La date de naissance n'est pas valide	تاريخ الميلاد غير صحيح
+« Autre » doit rester disponible dans chaque catégorie.	يجب أن يبقى «أخرى» في كل صنف.
+La liste a changé entre-temps. Rechargez la page.	تغيّرت القائمة. أعد تحميل الصفحة.
+Cet élément existe déjà.	هذا العنصر موجود من قبل.
+Impossible de supprimer : des dons ou des demandes utilisent encore cet élément.	لا يمكن الحذف: هناك تبرّعات أو طلبات مرتبطة به.
+Langue inconnue	لغة غير معروفة
+{0} indique vous avoir remis « {1} ». Merci de confirmer la réception dans Messages.	يقول {0} إنه سلّمك «{1}». أكّد الاستلام في الرسائل.
+{0} confirme avoir bien reçu « {1} ». Merci de confirmer la remise dans Messages.	يؤكد {0} أنه استلم «{1}». أكّد التسليم في الرسائل.
+La remise de « {0} » est terminée. Merci pour ce beau geste.	تم تسليم «{0}». شكرًا على هذه اللفتة الجميلة.
+Nouvelle demande de {0} pour « {1} ». Vous pouvez lui répondre depuis « Demandes reçues ».	طلب جديد من {0} على «{1}». أجب عنه من «الطلبات الواردة».
+« {0} » a été attribué à une autre personne. D'autres dons similaires sont peut-être disponibles.	حُجز «{0}» لشخص آخر. قد تجد أغراضًا مشابهة.
+« {0} » a été attribué à une autre famille. D'autres dons similaires sont peut-être disponibles.	حُجز «{0}» لشخص آخر. قد تجد أغراضًا مشابهة.
+Bonne nouvelle : votre demande pour « {0} » a été acceptée. Vous pouvez échanger avec le donateur dans Messages.	خبر سار: تم قبول طلبك على «{0}». راسل المتبرّع من الرسائل.
+Votre demande pour « {0} » n'a pas pu être retenue. D'autres articles vous attendent peut-être dans « Trouver un article ».	لم يُقبل طلبك على «{0}». قد تجد أغراضًا أخرى في «ابحث عن غرض».
+Bonne nouvelle : {0} a répondu à votre demande avec « {1} ». Vous pouvez convenir de la remise dans Messages.	خبر سار: أجاب {0} على طلبك بـ«{1}». اتّفقا على التسليم في الرسائل.
+{0} vous propose « {1} ». Le don sera disponible dès sa validation par notre équipe.	يقترح عليك {0} «{1}». سيصبح متوفرًا بعد موافقة فريقنا.
+Votre don « {0} » a été validé : il est désormais visible par les bénéficiaires.	تمت الموافقة على «{0}»، وهو الآن ظاهر للجميع.
+Votre don « {0} » a été validé : il est désormais visible par les familles.	تمت الموافقة على «{0}»، وهو الآن ظاهر للجميع.
+Votre don « {0} » n'a pas pu être publié. Vérifiez la photo et la description, puis n'hésitez pas à le proposer à nouveau.	تعذّر نشر «{0}». تحقّق من الصورة والوصف ثم أعد المحاولة.
+« {0} » n'est plus disponible, votre demande a donc été clôturée.	لم يعد «{0}» متوفرًا، لذلك أُغلق طلبك.
+« {0} » est-il toujours disponible ? Confirmez-le dans « Mes dons » pour qu'il reste visible par les bénéficiaires.	هل ما زال «{0}» متوفرًا؟ أكّد ذلك في «تبرّعاتي» ليبقى ظاهرًا.
+« {0} » est-il toujours disponible ? Confirmez-le dans « Mes dons » pour qu'il reste visible par les familles.	هل ما زال «{0}» متوفرًا؟ أكّد ذلك في «تبرّعاتي» ليبقى ظاهرًا.
+Un don qui correspond à votre besoin « {0} » vient d'être publié{1} : « {2} ». Vous pouvez le demander dans « Trouver un article ».	نُشر غرض يناسب حاجتك «{0}»: «{2}». يمكنك طلبه من «ابحث عن غرض».
+{0} vous a laissé un mot de remerciement pour « {1} ».	ترك لك {0} كلمة شكر على «{1}».
+Votre don « {0} » a été signalé par plusieurs membres. Il est masqué le temps que notre équipe le vérifie ; vous serez informé(e) de la décision.	أبلغ عدة أعضاء عن «{0}». أخفيناه حتى يراجعه فريقنا، وسنعلمك بالقرار.
+Bonne nouvelle : après vérification, votre don « {0} » est de nouveau visible.	خبر سار: بعد المراجعة، عاد «{0}» إلى الظهور.
+« {0} » a été retiré de la plateforme. Votre demande a donc été clôturée.	سُحب «{0}» من المنصة، لذلك أُغلق طلبك.
+Votre don « {0} » a été retiré suite à des signalements. Si vous pensez qu'il s'agit d'une erreur, vous pouvez le publier à nouveau avec des photos de l'article.	سُحب «{0}» بعد بلاغات. إذا كان ذلك خطأً، يمكنك نشره من جديد مع صور للغرض.
+Don publié : {0}	نشرت: {0}
+Demande soumise	أرسلت طلبًا
+Bonjour {0},	مرحبًا {0}،
+« {0} » est-il toujours disponible ?	هل ما زال «{0}» متوفرًا؟
+Votre don est-il toujours disponible ?	هل ما زال تبرّعك متوفرًا؟
+Vous avez proposé « {0} » il y a un moment. Pour que personne ne demande que des articles réellement disponibles, merci de nous confirmer qu'il l'est toujours.	عرضت «{0}» منذ مدة. أكّد لنا أنه ما زال متوفرًا.
+Vous avez proposé « {0} » il y a un moment. Pour que chacun ne demande que des articles réellement disponibles, merci de nous confirmer qu'il l'est toujours.	عرضت «{0}» منذ مدة. أكّد لنا أنه ما زال متوفرًا.
+Sans réponse d'ici deux semaines, l'annonce sera mise en pause (elle n'est jamais supprimée) : un clic suffira pour la remettre en ligne.	إذا لم تجب خلال أسبوعين سنخفي الإعلان دون حذفه، ويمكنك إظهاره بنقرة واحدة.
+Confirmer dans Mes dons	أكّد في «تبرّعاتي»
+Un don correspond à votre besoin « {0} »	غرض يناسب حاجتك «{0}»
+Un article qui pourrait vous convenir	غرض قد يناسبك
+Un donateur vient de publier « {0} »{1}. Cela correspond au besoin que vous avez exprimé : « {2} ».	نشر متبرّع «{0}»، وهو يناسب ما طلبته: «{2}».
+Les articles partent vite : si celui-ci vous convient, faites votre demande dès maintenant.	الأغراض تُطلب بسرعة: إذا ناسبك هذا، اطلبه الآن.
+Voir l'article	شاهد الغرض
+{0} vous a écrit au sujet de « {1} »	كتب لك {0} بخصوص «{1}»
+Un message vous attend	لديك رسالة
+{0} vous a envoyé un message au sujet de « {1} » :	أرسل لك {0} رسالة بخصوص «{1}»:
+Répondez quand vous le pouvez : cela aide à organiser la remise.	أجب متى استطعت: ذلك يساعد على ترتيب التسليم.
+Répondre	أجب
+Un mot de remerciement de {0}	كلمة شكر من {0}
+{0} vous dit merci	{0} يشكرك
+{0} a bien reçu « {1} » et tenait à vous laisser ce mot :	استلم {0} «{1}» وأراد أن يقول لك:
+Merci pour ce geste : il compte vraiment pour la personne qui a reçu.	شكرًا على هذه اللفتة، فهي مهمة حقًا لمن استلم.
+Voir mes remerciements	شاهد رسائل الشكر
+EduDon — Vérification de votre adresse email	إيدودون — تأكيد بريدك الإلكتروني
+Vérifiez votre adresse email	أكّد بريدك الإلكتروني
+Merci de vous être inscrit sur EduDon. Voici le code pour activer votre compte :	شكرًا على تسجيلك في إيدودون. هذا رمز تفعيل حسابك:
+Ce code est valable 10 minutes. Ne le partagez avec personne.	هذا الرمز صالح لمدة 10 دقائق. لا تعطه لأحد.
+Si vous n'êtes pas à l'origine de cette demande, ignorez cet email.	إذا لم تطلب هذا، تجاهل هذه الرسالة.
+EduDon — Réinitialisation de votre mot de passe	إيدودون — تغيير كلمة المرور
+Réinitialisation du mot de passe	تغيير كلمة المرور
+Cliquez sur le bouton pour choisir un nouveau mot de passe.	اضغط على الزر لاختيار كلمة مرور جديدة.
+Choisir un nouveau mot de passe	اختر كلمة مرور جديدة
+Si le bouton ne fonctionne pas, copiez ce lien dans votre navigateur :	إذا لم يعمل الزر، انسخ هذا الرابط في المتصفح:
+Ce lien est valable 15 minutes et ne sert qu'une fois.	هذا الرابط صالح لمدة 15 دقيقة ولمرة واحدة.
+Si vous n'avez pas demandé ce changement, ignorez cet email : votre mot de passe ne change pas.	إذا لم تطلب هذا التغيير، تجاهل الرسالة ولن تتغيّر كلمة مرورك.
+Vous recevez cet email car vous êtes membre d'EduDon.	وصلك هذا البريد لأنك عضو في إيدودون.
+Cet email a été envoyé automatiquement, merci de ne pas y répondre.	أُرسل هذا البريد آليًا، لا تُجب عليه.
+Nouvelle demande de {0} pour "{1}"	طلب جديد من {0} على «{1}»
+Votre demande pour "{0}" a été acceptée	تم قبول طلبك على «{0}»
+Votre demande pour "{0}" a été refusée	لم يُقبل طلبك على «{0}»
+L'email doit être valide	البريد الإلكتروني غير صحيح
+le mot de passe doit contenir au moins 8 caractères	يجب أن تحتوي كلمة المرور على 8 أحرف على الأقل
+Les informations saisies ne sont pas valides	المعلومات المكتوبة غير صحيحة
+Trop de tentatives en peu de temps. Réessayez plus tard.	محاولات كثيرة في وقت قصير. أعد المحاولة لاحقًا.
+Ce mot de passe est trop facile à deviner. Choisissez-en un autre.	كلمة المرور سهلة التخمين. اختر كلمة أخرى.
+Une erreur est survenue. Réessayez dans un instant.	حدث خطأ. أعد المحاولة بعد قليل.
+Cette action vient d'être faite ou n'est plus possible. Rechargez la page.	تمت هذه العملية للتو أو لم تعد ممكنة. أعد تحميل الصفحة.
+Vous pouvez écrire seulement quand le donateur a accepté la demande.	يمكنك الكتابة فقط بعد أن يقبل المتبرّع الطلب.

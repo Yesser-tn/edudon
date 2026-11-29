@@ -1,0 +1,4 @@
+.rm-text { margin: 12px 0 0; padding: 10px 14px; background: #f8fafc; border-radius: 10px; font-size: 14px;
+  line-height: 1.55; color: #1f2937; font-style: italic; white-space: pre-line; }
+.rm-state--public { background: #ecfdf3; color: #15803d; }
+.rm-actions { display: flex; justify-content: flex-end; margin-top: 12px; }

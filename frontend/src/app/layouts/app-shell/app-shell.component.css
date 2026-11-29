@@ -1,0 +1,133 @@
+:host { display: block; }
+
+.shell {
+  display: flex;
+  padding-top: 56px;            /* fixed navbar height */
+  min-height: 100vh;
+}
+
+/* ── Sidebar ─────────────────────────────────────────────────────────── */
+.shell-sidebar {
+  position: fixed;
+  top: 56px; bottom: 0; left: 0;
+  width: 248px;
+  background: #111827;
+  color: #d1d5db;
+  display: flex;
+  flex-direction: column;
+  padding: 16px 12px;
+  overflow-y: auto;
+  z-index: 60;
+  transition: transform .22s ease;
+}
+
+.shell-user {
+  display: flex; align-items: center; gap: 10px;
+  padding: 4px 6px 14px;
+  border-bottom: 1px solid #1f2937;
+}
+.shell-avatar {
+  width: 38px; height: 38px; border-radius: 50%;
+  background: #2e7d32; color: #fff;
+  display: flex; align-items: center; justify-content: center;
+  font-weight: 700; font-size: 14px; flex-shrink: 0;
+}
+.shell-avatar--blue { background: #1d4ed8; }
+.shell-user-text { overflow: hidden; }
+.shell-user-name { color: #fff; font-size: 14px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.shell-user-role { color: #9ca3af; font-size: 12px; }
+
+/* Giving / receiving segmented switch */
+.shell-switch {
+  margin: 14px 2px 6px;
+  display: grid; grid-template-columns: 1fr 1fr;
+  background: #1f2937;
+  border-radius: 12px;
+  padding: 4px;
+  gap: 4px;
+}
+.shell-switch-btn {
+  border: 0; border-radius: 9px;
+  padding: 9px 6px;
+  background: transparent; color: #9ca3af;
+  font-size: 13px; font-weight: 600;
+  cursor: pointer;
+  display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+  transition: background .15s, color .15s;
+}
+.shell-switch-btn:hover:not(:disabled) { color: #fff; }
+.shell-switch-btn:disabled { cursor: wait; opacity: .7; }
+.shell-switch-btn--active { background: #2e7d32; color: #fff; box-shadow: 0 2px 8px rgba(46,125,50,.35); }
+.shell-switch-btn--blue.shell-switch-btn--active { background: #1d4ed8; box-shadow: 0 2px 8px rgba(29,78,216,.35); }
+.shell-switch-help { font-size: 12px; color: #9ca3af; line-height: 1.45; padding: 4px 6px 0; }
+
+/* Menu */
+.shell-nav { flex: 1; margin-top: 8px; }
+.shell-nav-title {
+  font-size: 11px; letter-spacing: .08em; text-transform: uppercase;
+  color: #6b7280; padding: 14px 10px 6px;
+}
+.shell-link {
+  display: flex; align-items: center; gap: 10px;
+  padding: 9px 10px;
+  border-radius: 9px;
+  color: #d1d5db;
+  font-size: 14px;
+  text-decoration: none;
+  margin-bottom: 2px;
+  transition: background .15s, color .15s;
+}
+.shell-link:hover { background: #1f2937; color: #fff; }
+.shell-link--active { background: rgba(46,125,50,.18); color: #fff; box-shadow: inset 3px 0 0 #4caf50; }
+.shell-link-text { flex: 1; display: flex; flex-direction: column; line-height: 1.2; }
+.shell-link-text small { font-size: 11px; color: #6b7280; margin-top: 2px; }
+.shell-icon { width: 18px; height: 18px; flex-shrink: 0; }
+.shell-badge {
+  min-width: 20px; height: 20px; padding: 0 6px;
+  border-radius: 999px; background: #ef4444; color: #fff;
+  font-size: 11px; font-weight: 700;
+  display: flex; align-items: center; justify-content: center;
+}
+
+.shell-logout {
+  display: flex; align-items: center; gap: 10px;
+  width: 100%;
+  border: 0; background: transparent;
+  padding: 10px; border-radius: 9px;
+  color: #9ca3af; font-size: 14px; cursor: pointer;
+  border-top: 1px solid #1f2937; margin-top: 10px;
+}
+.shell-logout:hover { background: rgba(239,68,68,.12); color: #fca5a5; }
+
+/* ── Content ─────────────────────────────────────────────────────────── */
+.shell-main {
+  flex: 1;
+  margin-left: 248px;
+  padding: 24px;
+  min-width: 0;
+}
+
+.shell-overlay { display: none; }
+
+/* ── Mobile: sidebar becomes a slide-in drawer ───────────────────────── */
+@media (max-width: 900px) {
+  .shell-sidebar { transform: translateX(-100%); }
+  .shell-sidebar--open { transform: translateX(0); box-shadow: 0 0 40px rgba(0,0,0,.35); }
+  .shell-main { margin-left: 0; padding: 16px; }
+  .shell-overlay {
+    display: block;
+    position: fixed; inset: 56px 0 0 0;
+    background: rgba(17,24,39,.45);
+    z-index: 55;
+  }
+}
+
+/* ── Arabic (right to left): the sidebar sits on the right ───────────── */
+:host-context([dir="rtl"]) .shell-sidebar { left: auto; right: 0; }
+:host-context([dir="rtl"]) .shell-main { margin-left: 0; margin-right: 248px; }
+:host-context([dir="rtl"]) .shell-link--active { box-shadow: inset -3px 0 0 #4caf50; }
+@media (max-width: 900px) {
+  :host-context([dir="rtl"]) .shell-sidebar { transform: translateX(100%); }
+  :host-context([dir="rtl"]) .shell-sidebar--open { transform: translateX(0); }
+  :host-context([dir="rtl"]) .shell-main { margin-right: 0; }
+}

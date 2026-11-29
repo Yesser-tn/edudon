@@ -1,0 +1,76 @@
+<div class="sg-page">
+
+  <header class="sg-header">
+    <div>
+      <h1 class="sg-title">Signalements</h1>
+      <p class="sg-subtitle">
+        Les dons sont publiés immédiatement. Les membres signalent ce qui leur semble anormal ;
+        à partir de 3 signalements, le don est masqué en attendant votre décision.
+      </p>
+    </div>
+    <button type="button" class="sg-refresh" (click)="load()" [disabled]="loading">
+      <app-icon name="undo" [size]="14"></app-icon> Actualiser
+    </button>
+  </header>
+
+  <div *ngIf="loading" class="sg-empty">Chargement…</div>
+
+  <div *ngIf="!loading && groups.length === 0" class="sg-empty">
+    <span class="sg-empty-icon"><app-icon name="check" [size]="26"></app-icon></span>
+    <p class="sg-empty-title">Aucun signalement en attente</p>
+    <p class="sg-empty-sub">Tout est en ordre. Les nouveaux signalements apparaîtront ici.</p>
+  </div>
+
+  <div class="sg-list">
+    <article *ngFor="let g of groups" class="sg-card" [class.sg-card--hidden]="g.masque">
+
+      <button type="button" class="sg-photo" (click)="openGallery(g.don)" [disabled]="!photosOf(g.don).length"
+              [attr.aria-label]="'Voir les photos de ' + (g.don.articleNom || 'ce don')">
+        <img *ngIf="photosOf(g.don).length" [src]="photosOf(g.don)[0]" alt="" />
+        <span *ngIf="!photosOf(g.don).length" class="sg-photo-none"><app-icon name="camera" [size]="22"></app-icon></span>
+        <span *ngIf="photosOf(g.don).length > 1" class="sg-photo-count"><app-icon name="camera" [size]="11"></app-icon> {{ photosOf(g.don).length }}</span>
+      </button>
+
+      <div class="sg-body">
+        <div class="sg-top">
+          <div>
+            <h2 class="sg-name">{{ g.don.articleNom || g.don.sousCategorie }}</h2>
+            <p class="sg-meta">
+              {{ g.don.categorie }} · {{ g.don.sousCategorie }} · publié par {{ g.don.donateurPrenom }} {{ g.don.donateurNom }}
+              le {{ g.don.dateDon | date:'dd/MM/yyyy' }}
+            </p>
+          </div>
+          <span class="sg-state" [class.sg-state--hidden]="g.masque">
+            {{ g.masque ? 'Masqué' : 'Toujours en ligne' }}
+          </span>
+        </div>
+
+        <div class="sg-reasons">
+          <span class="sg-count">{{ g.total }} signalement{{ g.total > 1 ? 's' : '' }}</span>
+          <span *ngFor="let r of motifSummary(g)" class="sg-chip">{{ r.label }}<b *ngIf="r.count > 1"> ×{{ r.count }}</b></span>
+        </div>
+
+        <ul class="sg-comments" *ngIf="g.signalements.length">
+          <li *ngFor="let s of g.signalements">
+            <span class="sg-comment-who">{{ s.auteur }} · {{ motifLabels[s.motif] }} · {{ s.createdAt | date:'dd/MM HH:mm' }}</span>
+            <span *ngIf="s.commentaire" class="sg-comment-text">« {{ s.commentaire }} »</span>
+          </li>
+        </ul>
+
+        <div class="sg-actions">
+          <button type="button" class="sg-btn sg-btn--keep" (click)="conserver(g)" [disabled]="busyId === g.don.id">
+            <app-icon name="check" [size]="14"></app-icon> Conserver le don
+          </button>
+          <button type="button" class="sg-btn sg-btn--remove" (click)="retirer(g)" [disabled]="busyId === g.don.id"
+                  [class.sg-btn--confirm]="confirmRemoveId === g.don.id">
+            <app-icon name="trash" [size]="14"></app-icon>
+            {{ confirmRemoveId === g.don.id ? 'Confirmer le retrait' : 'Retirer le don' }}
+          </button>
+          <span *ngIf="confirmRemoveId === g.don.id" class="sg-hint">Le donateur et les personnes concernées seront prévenus.</span>
+        </div>
+      </div>
+    </article>
+  </div>
+</div>
+
+<app-photo-gallery *ngIf="gallery" [photos]="gallery.photos" [title]="gallery.title" (closed)="gallery = null"></app-photo-gallery>

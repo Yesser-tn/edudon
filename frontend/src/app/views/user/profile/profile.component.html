@@ -1,0 +1,133 @@
+<div class="pf">
+
+  <header class="pf-hero">
+    <span class="pf-avatar" aria-hidden="true">{{ initials }}</span>
+    <div class="pf-hero-text">
+      <h1><bdi>{{ profile?.prenom }} {{ profile?.nom }}</bdi></h1>
+      <p *ngIf="profile">{{ role | t }} · {{ 'prof.sinceD' | t: { d: memberSince } }}</p>
+    </div>
+  </header>
+
+  <p *ngIf="loadError" class="pf-error" role="alert">
+    <app-icon name="alert" [size]="16"></app-icon> {{ 'prof.loadErr' | t }}
+    <button type="button" class="pf-link" (click)="loadProfile()">{{ 'prof.retry' | t }}</button>
+  </p>
+
+  <ng-container *ngIf="profile">
+
+    <!-- Only when something is missing, and it says what -->
+    <section *ngIf="missing.length && !form" class="pf-missing">
+      <span class="pf-icon"><app-icon name="info" [size]="18"></app-icon></span>
+      <p><strong>{{ 'prof.missing' | t }}</strong> <span *ngFor="let k of missing; let last = last">{{ k | t }}{{ last ? '' : ' · ' }}</span></p>
+      <button type="button" class="pf-btn" (click)="startEdit()">{{ 'prof.completeBtn' | t }}</button>
+    </section>
+
+    <section class="pf-card" aria-labelledby="pf-info">
+      <div class="pf-head">
+        <h2 id="pf-info">{{ 'prof.info' | t }}</h2>
+        <button *ngIf="!form" type="button" class="pf-btn pf-btn--soft" (click)="startEdit()">{{ 'dons.edit' | t }}</button>
+      </div>
+
+      <dl *ngIf="!form" class="pf-list">
+        <div><dt>{{ 'prof.first' | t }}</dt><dd><bdi>{{ profile.prenom }}</bdi></dd></div>
+        <div><dt>{{ 'prof.last' | t }}</dt><dd><bdi>{{ profile.nom }}</bdi></dd></div>
+        <div><dt>{{ 'prof.region' | t }}</dt><dd [class.pf-none]="!profile.region">{{ (profile.region | gov) || ('prof.none' | t) }}</dd></div>
+        <div><dt>{{ 'prof.phone' | t }} <app-icon name="lock" [size]="12"></app-icon></dt><dd [class.pf-none]="!profile.telephone"><bdi dir="ltr">{{ profile.telephone || '' }}</bdi>{{ profile.telephone ? '' : ('prof.none' | t) }}</dd></div>
+        <div><dt>{{ 'prof.birth' | t }} <app-icon name="lock" [size]="12"></app-icon></dt><dd [class.pf-none]="!profile.dateNaissance">{{ (profile.dateNaissance | fdate: true) || ('prof.none' | t) }}</dd></div>
+        <div><dt>{{ 'common.email' | t }} <app-icon name="lock" [size]="12"></app-icon></dt><dd><bdi dir="ltr">{{ profile.email }}</bdi></dd></div>
+      </dl>
+      <p *ngIf="!form && !isAdmin" class="pf-note"><app-icon name="lock" [size]="14"></app-icon> {{ 'prof.private' | t }}</p>
+
+      <form *ngIf="form" class="pf-form" (ngSubmit)="saveProfile()" novalidate>
+        <div class="pf-field">
+          <label for="pf-prenom">{{ 'prof.first' | t }} <span class="pf-req">*</span></label>
+          <input id="pf-prenom" name="prenom" autocomplete="given-name" maxlength="60" [(ngModel)]="form.prenom" [attr.aria-invalid]="tried && !form.prenom.trim()" />
+          <p *ngIf="tried && !form.prenom.trim()" class="pf-fielderr">{{ 'prof.needed' | t }}</p>
+        </div>
+        <div class="pf-field">
+          <label for="pf-nom">{{ 'prof.last' | t }} <span class="pf-req">*</span></label>
+          <input id="pf-nom" name="nom" autocomplete="family-name" maxlength="60" [(ngModel)]="form.nom" [attr.aria-invalid]="tried && !form.nom.trim()" />
+          <p *ngIf="tried && !form.nom.trim()" class="pf-fielderr">{{ 'prof.needed' | t }}</p>
+        </div>
+        <p *ngIf="nameChanged" class="pf-hint pf-wide"><app-icon name="info" [size]="14"></app-icon> {{ 'prof.nameRule' | t }}</p>
+        <div class="pf-field">
+          <label for="pf-region">{{ 'prof.region' | t }}</label>
+          <select id="pf-region" name="region" [(ngModel)]="form.region">
+            <option value="">{{ 'ask.pick' | t }}</option>
+            <option *ngFor="let r of regionOptions" [value]="r">{{ r | gov }}</option>
+          </select>
+        </div>
+        <div class="pf-field">
+          <label for="pf-telephone">{{ 'prof.phone' | t }}</label>
+          <input id="pf-telephone" name="telephone" type="tel" inputmode="tel" autocomplete="tel" dir="ltr" maxlength="20" [(ngModel)]="form.telephone" [attr.aria-invalid]="tried && !phoneOk" />
+          <p *ngIf="tried && !phoneOk" class="pf-fielderr">{{ 'auth.register.phone8' | t }}</p>
+        </div>
+        <div class="pf-field">
+          <label for="pf-birth">{{ 'prof.birth' | t }}</label>
+          <input id="pf-birth" name="birth" type="date" autocomplete="bday" [max]="today" [(ngModel)]="form.dateNaissance" />
+        </div>
+        <div class="pf-field">
+          <label for="pf-email">{{ 'common.email' | t }}</label>
+          <input id="pf-email" name="email" dir="ltr" [value]="profile.email" disabled />
+          <p class="pf-hint">{{ 'prof.mailFixed' | t }}</p>
+        </div>
+        <p *ngIf="error" class="pf-error pf-wide" role="alert"><app-icon name="alert" [size]="16"></app-icon> {{ error }}</p>
+        <div class="pf-actions pf-wide">
+          <button type="button" class="pf-btn pf-btn--soft" (click)="form = null">{{ 'common.cancel' | t }}</button>
+          <button type="submit" class="pf-btn" [disabled]="saving">{{ (saving ? 'prof.saving' : 'prof.save') | t }}</button>
+        </div>
+      </form>
+    </section>
+
+    <section *ngIf="!isAdmin" class="pf-card pf-row" aria-labelledby="pf-lang">
+      <div>
+        <h2 id="pf-lang">{{ 'nav.language' | t }}</h2>
+        <p class="pf-sub">{{ 'prof.langHint' | t }}</p>
+      </div>
+      <div class="pf-langs" role="group" aria-labelledby="pf-lang">
+        <button *ngFor="let l of langs" type="button" class="pf-lang" [attr.lang]="l.code" [attr.aria-pressed]="i18n.lang() === l.code"
+                [class.pf-lang--on]="i18n.lang() === l.code" (click)="i18n.set(l.code)">
+          <app-icon *ngIf="i18n.lang() === l.code" name="check" [size]="16"></app-icon>{{ l.label }}
+        </button>
+      </div>
+    </section>
+
+    <section class="pf-card" aria-labelledby="pf-sec">
+      <div class="pf-head">
+        <div>
+          <h2 id="pf-sec">{{ 'prof.pwdTitle' | t }}</h2>
+          <p class="pf-sub">{{ 'prof.pwdHint' | t }}</p>
+        </div>
+        <button *ngIf="!pwdOpen" type="button" class="pf-btn pf-btn--soft" (click)="openPassword()">{{ 'dons.edit' | t }}</button>
+      </div>
+
+      <form *ngIf="pwdOpen" class="pf-form pf-form--one" (ngSubmit)="changePassword()" novalidate>
+        <input type="text" name="username" autocomplete="username" [value]="profile.email" hidden />
+        <div class="pf-field">
+          <label for="pf-old">{{ 'prof.old' | t }}</label>
+          <input id="pf-old" name="old" [type]="show ? 'text' : 'password'" autocomplete="current-password" dir="ltr" [(ngModel)]="pwd.old" />
+        </div>
+        <div class="pf-field">
+          <label for="pf-new">{{ 'prof.new' | t }}</label>
+          <input id="pf-new" name="new" [type]="show ? 'text' : 'password'" autocomplete="new-password" dir="ltr" maxlength="72" aria-describedby="pf-rules" [(ngModel)]="pwd.next" />
+          <ul id="pf-rules" class="pf-rules">
+            <li [class.pf-ok]="pwd.next.length >= 8"><app-icon [name]="pwd.next.length >= 8 ? 'check' : 'circle'" [size]="14"></app-icon> {{ 'auth.register.c8' | t }}</li>
+            <li [class.pf-ok]="hasLetter"><app-icon [name]="hasLetter ? 'check' : 'circle'" [size]="14"></app-icon> {{ 'prof.letter' | t }}</li>
+            <li [class.pf-ok]="hasDigit"><app-icon [name]="hasDigit ? 'check' : 'circle'" [size]="14"></app-icon> {{ 'auth.register.cDigit' | t }}</li>
+          </ul>
+        </div>
+        <div class="pf-field">
+          <label for="pf-again">{{ 'prof.again' | t }}</label>
+          <input id="pf-again" name="again" [type]="show ? 'text' : 'password'" autocomplete="new-password" dir="ltr" [(ngModel)]="pwd.again" [attr.aria-invalid]="mismatch" />
+          <p *ngIf="mismatch" class="pf-fielderr">{{ 'prof.mismatch' | t }}</p>
+        </div>
+        <label class="pf-check"><input type="checkbox" name="show" [(ngModel)]="show" /> {{ 'prof.showPwd' | t }}</label>
+        <p *ngIf="pwdError" class="pf-error" role="alert"><app-icon name="alert" [size]="16"></app-icon> {{ pwdError }}</p>
+        <div class="pf-actions">
+          <button type="button" class="pf-btn pf-btn--soft" (click)="pwdOpen = false">{{ 'common.cancel' | t }}</button>
+          <button type="submit" class="pf-btn" [disabled]="!pwdValid || pwdSaving">{{ (pwdSaving ? 'prof.saving' : 'prof.save') | t }}</button>
+        </div>
+      </form>
+    </section>
+  </ng-container>
+</div>

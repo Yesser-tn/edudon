@@ -1,0 +1,130 @@
+<div class="msg" [class.msg--open]="selectedChat">
+
+  <!-- ══ Conversations ══ -->
+  <aside class="msg-list-panel" [attr.aria-label]="'msg.title' | t">
+    <header class="msg-list-head">
+      <h1 class="msg-title">{{ 'msg.title' | t }}</h1>
+      <span *ngIf="totalNonLus > 0" class="msg-total">{{ 'msg.new' | t: { n: totalNonLus } }}</span>
+    </header>
+
+    <label *ngIf="chats.length > 3" class="msg-search">
+      <app-icon name="search" [size]="16"></app-icon>
+      <input type="search" [attr.aria-label]="'msg.searchPh' | t" [attr.placeholder]="'msg.searchPh' | t" [(ngModel)]="searchQuery" />
+    </label>
+
+    <div *ngIf="!loading && chats.length === 0" class="msg-empty">
+      <span class="msg-empty-icon"><app-icon name="mail" [size]="26"></app-icon></span>
+      <strong>{{ 'msg.none' | t }}</strong>
+      <p>{{ (space === 'donateur' ? 'msg.noneDonor' : 'msg.noneReceiver') | t }}</p>
+      <a class="msg-empty-cta" [routerLink]="space === 'donateur' ? '/donateur/demandes-recues' : '/beneficiaire/parcourir'">
+        {{ (space === 'donateur' ? 'recv.title' : 'find.title') | t }}
+      </a>
+    </div>
+    <p *ngIf="chats.length > 0 && filteredChats().length === 0" class="msg-noresult">{{ 'mine.noResult' | t }}</p>
+
+    <ul class="msg-list">
+      <li *ngFor="let chat of filteredChats(); trackBy: trackId">
+        <button type="button" class="msg-item" [class.msg-item--active]="selectedChat?.id === chat.id"
+                [class.msg-item--unread]="chat.nonLus > 0"
+                [attr.aria-current]="selectedChat?.id === chat.id ? 'true' : null" (click)="open(chat)">
+          <span class="msg-thumb">
+            <img *ngIf="chat.demande?.don?.photoUrl; else initials" [src]="apiUrl + chat.demande.don.photoUrl" alt="" loading="lazy" />
+            <ng-template #initials><span class="msg-initials">{{ initialsOf(other(chat)) }}</span></ng-template>
+            <span *ngIf="isOnline(other(chat))" class="msg-dot"></span>
+          </span>
+          <span class="msg-item-body">
+            <span class="msg-item-top">
+              <bdi class="msg-item-name">{{ nameOf(other(chat)) }}</bdi>
+              <span class="msg-item-time">{{ ago(chat.lastMessageAt) }}</span>
+            </span>
+            <bdi class="msg-item-article">{{ chat.demande?.don?.articleNom }}</bdi>
+            <span class="msg-item-bottom">
+              <span class="msg-item-last"><bdi>{{ chat.lastMessage || ((chat.ouvert ? 'msg.start' : 'msg.empty') | t) }}</bdi></span>
+              <span *ngIf="chat.nonLus > 0" class="msg-unread" [attr.aria-label]="'msg.unread' | t: { n: chat.nonLus }">{{ chat.nonLus }}</span>
+            </span>
+            <span class="msg-chip" [ngClass]="'msg-chip--' + stateOf(chat)">{{ ('msg.state.' + stateOf(chat)) | t }}</span>
+          </span>
+        </button>
+      </li>
+    </ul>
+  </aside>
+
+  <!-- ══ Conversation ══ -->
+  <section class="msg-panel" [attr.aria-label]="selectedChat ? nameOf(other(selectedChat)) : ('msg.title' | t)">
+
+    <div *ngIf="!selectedChat" class="msg-empty">
+      <span class="msg-empty-icon"><app-icon name="mail" [size]="26"></app-icon></span>
+      <strong>{{ 'msg.select' | t }}</strong>
+      <p>{{ 'msg.selectSub' | t }}</p>
+    </div>
+
+    <ng-container *ngIf="selectedChat">
+      <header class="msg-head">
+        <button type="button" class="msg-iconbtn msg-back" (click)="backToList()" [attr.aria-label]="'common.back' | t">
+          <app-icon name="chevronLeft" [size]="22"></app-icon>
+        </button>
+        <span class="msg-thumb msg-thumb--head">
+          <img *ngIf="selectedChat.demande?.don?.photoUrl; else headInitials" [src]="apiUrl + selectedChat.demande.don.photoUrl" alt="" />
+          <ng-template #headInitials><span class="msg-initials">{{ initialsOf(other(selectedChat)) }}</span></ng-template>
+        </span>
+        <div class="msg-head-text">
+          <h2><bdi>{{ nameOf(other(selectedChat)) }}</bdi>
+            <span *ngIf="isOnline(other(selectedChat))" class="msg-online">{{ 'msg.online' | t }}</span></h2>
+          <p><bdi>{{ selectedChat.demande?.don?.articleNom }}</bdi></p>
+        </div>
+        <div class="msg-menu-wrap">
+          <button type="button" class="msg-iconbtn" aria-haspopup="menu" [attr.aria-expanded]="showMenu"
+                  [attr.aria-label]="'common.moreOptions' | t" (click)="showMenu = !showMenu; $event.stopPropagation()">
+            <span aria-hidden="true" class="msg-more">⋮</span>
+          </button>
+          <div *ngIf="showMenu" class="msg-menu" role="menu">
+            <button type="button" role="menuitem" (click)="hideConversation()">
+              <app-icon name="trash" [size]="16"></app-icon> {{ 'msg.hide' | t }}
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <div class="msg-context">
+        <app-handover-bar [chat]="selectedChat" [currentUserId]="currentUserId" (updated)="onHandoverUpdated($event)"></app-handover-bar>
+        <app-meeting-map *ngIf="selectedChat.demande?.statut === 'APPROUVEE' && !selectedChat.completedAt" [chatId]="selectedChat.id"></app-meeting-map>
+      </div>
+
+      <div class="msg-body" #scrollContainer role="log" aria-live="polite" tabindex="0" [attr.aria-label]="'msg.title' | t">
+        <div *ngIf="loaded && messages.length === 0" class="msg-empty">
+          <span class="msg-empty-icon"><app-icon name="handshake" [size]="26"></app-icon></span>
+          <strong>{{ (selectedChat.ouvert ? 'msg.start' : 'msg.empty') | t }}</strong>
+          <p>{{ (selectedChat.ouvert ? 'msg.startHint' : closedReason) | t }}</p>
+        </div>
+
+        <ng-container *ngFor="let m of messages; let i = index; trackBy: trackId">
+          <p *ngIf="showTime(i)" class="msg-time"><span>{{ time(m.createdAt) }}</span></p>
+          <div class="msg-row" [class.msg-row--out]="isMine(m)" [class.msg-row--joined]="i > 0 && !showTime(i) && isMine(messages[i - 1]) === isMine(m)">
+            <p class="msg-bubble" dir="auto">{{ m.content }}</p>
+          </div>
+          <p *ngIf="i === lastOwnIndex" class="msg-seen" [class.msg-seen--on]="m.lu">
+            <app-icon *ngIf="m.lu" name="check" [size]="12"></app-icon>{{ (m.lu ? 'msg.seen' : 'msg.sent') | t }}
+          </p>
+        </ng-container>
+      </div>
+
+      <p *ngIf="!selectedChat.ouvert" class="msg-closed"><app-icon name="lock" [size]="16"></app-icon> {{ closedReason | t }}</p>
+
+      <footer *ngIf="selectedChat.ouvert" class="msg-foot">
+        <div *ngIf="showSuggestions" class="msg-suggest" role="group" [attr.aria-label]="'msg.suggest' | t">
+          <button *ngFor="let k of suggestions" type="button" (click)="suggest(k)">{{ ('msg.' + k) | t }}</button>
+        </div>
+        <form class="msg-form" (ngSubmit)="send()">
+          <textarea #box name="message" rows="1" dir="auto" maxlength="2000"
+                    [attr.aria-label]="'msg.yours' | t" [attr.placeholder]="'msg.write' | t"
+                    [(ngModel)]="newMessage" (input)="grow()" (keydown.enter)="onEnter($event)"></textarea>
+          <button type="submit" class="msg-send" [disabled]="!newMessage.trim() || sending" [attr.aria-label]="'common.send' | t">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/>
+            </svg>
+          </button>
+        </form>
+      </footer>
+    </ng-container>
+  </section>
+</div>

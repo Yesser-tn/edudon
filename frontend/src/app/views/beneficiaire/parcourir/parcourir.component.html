@@ -1,0 +1,236 @@
+<div class="pc-page">
+
+  <!-- ── HEADER ── -->
+  <div class="pc-header">
+    <div class="pc-header-left">
+      <div class="pc-header-icon">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+      </div>
+      <div>
+        <h1 class="pc-title">{{ 'find.title' | t }}</h1>
+        <p class="pc-subtitle">
+          {{ 'find.count' | t: { n: dons.length } }}
+        </p>
+      </div>
+    </div>
+    <div class="pc-toggle">
+      <button class="pc-toggle-btn" [class.pc-toggle-btn--active]="viewMode === 'grid'" [attr.aria-label]="'common.gridView' | t" [attr.aria-pressed]="viewMode === 'grid'" (click)="viewMode = 'grid'">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>
+      </button>
+      <button class="pc-toggle-btn" [class.pc-toggle-btn--active]="viewMode === 'list'" [attr.aria-label]="'common.listView' | t" [attr.aria-pressed]="viewMode === 'list'" (click)="viewMode = 'list'">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
+      </button>
+    </div>
+  </div>
+
+  <!-- ── FILTERS ── -->
+  <div class="pc-filters">
+
+    <div class="pc-filter-field">
+      <label for="pc-categorie-id" class="pc-filter-label">{{ 'find.category' | t }}</label>
+      <div class="pc-select-wrap">
+        <svg class="pc-field-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M20 12V22H4V12"/><path d="M22 7H2v5h20V7z"/></svg>
+        <select id="pc-categorie-id" [(ngModel)]="filters.categorieId" (change)="applyFilters()" class="pc-select">
+          <option value="">{{ 'find.all' | t }}</option>
+          <option *ngFor="let cat of categories" [value]="cat.id">{{ cat.nom | cat }}</option>
+        </select>
+        <svg class="pc-select-arrow" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg>
+      </div>
+    </div>
+
+    <div class="pc-filter-field pc-filter-field--wide">
+      <label for="pc-search" class="pc-filter-label">{{ 'find.search' | t }}</label>
+      <div class="pc-input-wrap">
+        <svg class="pc-field-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        <input id="pc-search" type="text" [(ngModel)]="filters.search" (keyup.enter)="applyFilters()"
+               [attr.placeholder]="'find.searchPh' | t" class="pc-input" />
+        <button *ngIf="filters.search" class="pc-input-clear" [attr.aria-label]="'common.clearSearch' | t" (click)="filters.search = ''; applyFilters()">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <button class="pc-filter-btn" (click)="applyFilters()">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round">
+        <polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/>
+        <path d="M3.51 9a9 9 0 0114.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0020.49 15"/>
+      </svg>
+      {{ 'find.refresh' | t }}
+    </button>
+
+  </div>
+
+  <!-- ── LOADING ── -->
+  <div *ngIf="loading" class="pc-loading">
+    <div class="pc-loading-ring"></div>
+    <p class="pc-loading-text">{{ 'find.loading' | t }}</p>
+  </div>
+
+  <!-- ── EMPTY ── -->
+  <div *ngIf="!loading && dons.length === 0" class="pc-empty">
+    <div class="pc-empty-icon">
+      <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"><path d="M20 12V22H4V12"/><path d="M22 7H2v5h20V7z"/><path d="M12 22V7"/></svg>
+    </div>
+    <p class="pc-empty-title">{{ 'find.empty' | t }}</p>
+    <p class="pc-empty-sub">{{ 'find.emptySub' | t }}</p>
+  </div>
+
+  <!-- ── GRID VIEW ── -->
+  <div *ngIf="!loading && dons.length > 0 && viewMode === 'grid'" class="pc-grid">
+
+    <div *ngFor="let don of dons; let i = index"
+         class="pc-card"
+         [style.animation-delay]="(i * 0.05) + 's'">
+
+      <!-- Image -->
+      <div class="pc-card-img-wrap"
+           [class.pc-card-img-wrap--clickable]="don.photoUrl"
+           [attr.role]="don.photoUrl ? 'button' : null" [attr.tabindex]="don.photoUrl ? 0 : null"
+           [attr.aria-label]="don.photoUrl ? ('common.openPhotos' | t) : null"
+           (click)="openGallery(don)" (keydown.enter)="openGallery(don)" (keydown.space)="$event.preventDefault(); openGallery(don)">
+        <img *ngIf="don.photoUrl" [src]="apiUrl + don.photoUrl" [alt]="'common.photoOf' | t: { name: don.nom }" loading="lazy" class="pc-card-img" />
+        <div *ngIf="!don.photoUrl" class="pc-card-img-placeholder">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M20 12V22H4V12"/><path d="M22 7H2v5h20V7z"/></svg>
+        </div>
+        <div *ngIf="don.photoUrl" class="pc-card-zoom">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/><line x1="11" y1="8" x2="11" y2="14"/><line x1="8" y1="11" x2="14" y2="11"/></svg>
+        </div>
+        <span class="pc-card-cat">{{ don.categorie | cat }}</span>
+        <span *ngIf="don.photos?.length > 1" class="pc-card-count"><app-icon name="camera" [size]="12"></app-icon> {{ don.photos.length }}</span>
+      </div>
+
+      <!-- Body -->
+      <div class="pc-card-body">
+        <div>
+          <h3 class="pc-card-name">{{ don.articleNom || (don.sousCategorie | cat) }}</h3>
+          <p class="pc-card-sub">{{ don.sousCategorie | cat }}</p>
+        </div>
+
+        <!-- Who gives it: a light track record instead of ratings -->
+        <div class="pc-donor" *ngIf="don.donateurPrenom" [title]="membreDepuis(don.donateurConfiance)">
+          <span class="pc-donor-avatar">{{ don.donateurPrenom?.charAt(0)?.toUpperCase() }}</span>
+          <div class="pc-donor-text">
+            <span class="pc-donor-name">
+              {{ 'find.by' | t: { name: prenomInitiale(don.donateurPrenom, don.donateurNom) } }}
+              <span *ngIf="don.donateurConfiance?.actifRecemment" class="pc-donor-active" [attr.title]="'find.active' | t"></span>
+            </span>
+            <span class="pc-donor-trust">{{ confianceDonateur(don.donateurConfiance).join(' · ') }}</span>
+          </div>
+        </div>
+
+        <div class="pc-card-meta">
+          <span class="pc-meta-chip">
+            <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z"/><circle cx="12" cy="10" r="3"/></svg>
+            {{ don.regionDisponibilite | gov }}
+          </span>
+          <span class="pc-meta-chip">
+            <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20 12V22H4V12"/><path d="M22 7H2v5h20V7z"/></svg>
+            {{ 'find.qty' | t: { n: don.quantite } }}
+          </span>
+          <span class="pc-meta-chip pc-meta-chip--etat" *ngIf="don.etat">{{ etatLabel(don.etat) }}</span>
+        </div>
+        <p class="pc-fresh" *ngIf="don.dateConfirmation">
+          <span class="pc-fresh-dot"></span>{{ fraicheur(don) }}
+        </p>
+
+        <!-- Request button -->
+        <button class="pc-req-btn"
+                (click)="don.canRequest && demanderDon(don)"
+                [disabled]="don.isLoading || !don.canRequest"
+                [class.pc-req-btn--green]="don.canRequest && !don.demandeStatut"
+                [class.pc-req-btn--amber]="don.demandeStatut === 'EN_ATTENTE'"
+                [class.pc-req-btn--accepted]="don.demandeStatut === 'APPROUVEE'"
+                [class.pc-req-btn--retry]="don.demandeStatut === 'REJETEE' && don.canRequest"
+                [class.pc-req-btn--rejected]="don.demandeStatut === 'REJETEE' && !don.canRequest"
+                [class.pc-req-btn--disabled]="!don.canRequest && !don.demandeStatut">
+          <span *ngIf="!don.isLoading">
+            <span *ngIf="!don.demandeStatut && don.canRequest">{{ 'find.ask' | t }}</span>
+            <span *ngIf="!don.demandeStatut && !don.canRequest">{{ 'find.unavailable' | t }}</span>
+            <span *ngIf="don.demandeStatut === 'EN_ATTENTE'"><app-icon name="clock" [size]="12"></app-icon> {{ 'find.waiting' | t }}</span>
+            <span *ngIf="don.demandeStatut === 'APPROUVEE'"><app-icon name="check" [size]="12"></app-icon> {{ 'find.accepted' | t }}</span>
+            <span *ngIf="don.demandeStatut === 'REJETEE' && don.canRequest"><app-icon name="undo" [size]="12"></app-icon> {{ 'find.again' | t }}</span>
+            <span *ngIf="don.demandeStatut === 'REJETEE' && !don.canRequest">{{ 'find.refused' | t }}</span>
+          </span>
+          <span *ngIf="don.isLoading" class="pc-btn-spinner">
+            <svg class="pc-spinner" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="3" stroke-dasharray="32" stroke-dashoffset="12"/></svg>
+            {{ 'find.sending' | t }}
+          </span>
+        </button>
+        <button type="button" class="pc-report-link" (click)="openReport(don)">
+          <app-icon name="alert" [size]="12"></app-icon> {{ 'find.report' | t }}
+        </button>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- ── LIST VIEW ── -->
+  <div *ngIf="!loading && dons.length > 0 && viewMode === 'list'" class="pc-list">
+
+    <div *ngFor="let don of dons; let i = index"
+         class="pc-row"
+         [style.animation-delay]="(i * 0.04) + 's'">
+
+      <!-- Thumb -->
+      <div class="pc-row-thumb"
+           [class.pc-row-thumb--clickable]="don.photoUrl"
+           (click)="openGallery(don)">
+        <img *ngIf="don.photoUrl" [src]="apiUrl + don.photoUrl" alt="" loading="lazy" class="pc-row-img" />
+        <div *ngIf="!don.photoUrl" class="pc-row-placeholder">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M20 12V22H4V12"/><path d="M22 7H2v5h20V7z"/></svg>
+        </div>
+        <div *ngIf="don.photoUrl" class="pc-row-zoom">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        </div>
+      </div>
+
+      <!-- Info -->
+      <div class="pc-row-info">
+        <div class="pc-row-top">
+          <span class="pc-row-cat">{{ don.categorie | cat }}</span>
+        </div>
+        <h3 class="pc-row-name">{{ don.articleNom || (don.sousCategorie | cat) }}</h3>
+        <p class="pc-row-meta">{{ don.regionDisponibilite | gov }} · {{ 'find.qty' | t: { n: don.quantite } }}<ng-container *ngIf="don.etat"> · {{ etatLabel(don.etat) }}</ng-container></p>
+        <p class="pc-row-meta pc-row-donor" *ngIf="don.donateurPrenom">
+          {{ 'find.by' | t: { name: prenomInitiale(don.donateurPrenom, don.donateurNom) } }} · {{ confianceDonateur(don.donateurConfiance).join(' · ') }}
+        </p>
+      </div>
+
+      <!-- Button -->
+      <button class="pc-req-btn pc-req-btn--row"
+              (click)="don.canRequest && demanderDon(don)"
+              [disabled]="don.isLoading || !don.canRequest"
+              [class.pc-req-btn--green]="don.canRequest && !don.demandeStatut"
+              [class.pc-req-btn--amber]="don.demandeStatut === 'EN_ATTENTE'"
+              [class.pc-req-btn--accepted]="don.demandeStatut === 'APPROUVEE'"
+              [class.pc-req-btn--retry]="don.demandeStatut === 'REJETEE' && don.canRequest"
+              [class.pc-req-btn--rejected]="don.demandeStatut === 'REJETEE' && !don.canRequest"
+              [class.pc-req-btn--disabled]="!don.canRequest && !don.demandeStatut">
+        <span *ngIf="!don.isLoading">
+          <span *ngIf="!don.demandeStatut && don.canRequest">{{ 'find.ask' | t }}</span>
+          <span *ngIf="!don.demandeStatut && !don.canRequest">{{ 'find.unavailable' | t }}</span>
+          <span *ngIf="don.demandeStatut === 'EN_ATTENTE'"><app-icon name="clock" [size]="12"></app-icon> {{ 'find.waiting' | t }}</span>
+          <span *ngIf="don.demandeStatut === 'APPROUVEE'"><app-icon name="check" [size]="12"></app-icon> {{ 'find.accepted' | t }}</span>
+          <span *ngIf="don.demandeStatut === 'REJETEE' && don.canRequest"><app-icon name="undo" [size]="12"></app-icon> {{ 'find.again' | t }}</span>
+          <span *ngIf="don.demandeStatut === 'REJETEE' && !don.canRequest">{{ 'find.refused' | t }}</span>
+        </span>
+        <span *ngIf="don.isLoading" class="pc-btn-spinner">
+          <svg class="pc-spinner" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="3" stroke-dasharray="32" stroke-dashoffset="12"/></svg>
+          {{ 'find.sending' | t }}
+        </span>
+      </button>
+      <button type="button" class="pc-report-link pc-report-link--row" (click)="openReport(don)" [attr.title]="'find.report' | t" [attr.aria-label]="'find.report' | t">
+        <app-icon name="alert" [size]="14"></app-icon>
+      </button>
+
+    </div>
+  </div>
+
+</div>
+
+<!-- ── PHOTO GALLERY ── -->
+<app-photo-gallery *ngIf="gallery" [photos]="gallery.photos" [title]="gallery.title" (closed)="closeGallery()"></app-photo-gallery>
+
+<!-- ── REPORT ── -->
+<app-report-dialog *ngIf="reporting" [donId]="reporting.id" [title]="reporting.title"
+                   (closed)="reporting = null" (reported)="onReported($event)"></app-report-dialog>

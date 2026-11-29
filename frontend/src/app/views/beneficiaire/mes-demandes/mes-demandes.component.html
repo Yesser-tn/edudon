@@ -1,0 +1,367 @@
+<div class="mdd-page">
+
+  <!-- ── HEADER ── -->
+  <div class="mdd-header">
+    <div class="mdd-header-left">
+      <div class="mdd-header-icon">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="1"/><line x1="9" y1="12" x2="15" y2="12"/><line x1="9" y1="16" x2="13" y2="16"/></svg>
+      </div>
+      <div>
+        <h1 class="mdd-title">{{ 'mine.title' | t }}</h1>
+        <p class="mdd-subtitle">
+          {{ 'mine.count' | t: { n: filteredDemandes.length, total: demandes.length } }}
+        </p>
+      </div>
+    </div>
+    <a routerLink="/beneficiaire/parcourir" class="mdd-browse-btn">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+      {{ 'find.title' | t }}
+    </a>
+  </div>
+
+  <!-- ── FILTERS ── -->
+  <div class="mdd-filters">
+
+    <!-- Search -->
+    <div class="mdd-search-wrap">
+      <svg class="mdd-search-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+      <input [attr.aria-label]="'find.searchPh' | t" type="text" class="mdd-search" [attr.placeholder]="'find.searchPh' | t"
+             [(ngModel)]="searchQuery" (ngModelChange)="applyFilters()" />
+      <button *ngIf="searchQuery" class="mdd-search-clear" [attr.aria-label]="'common.clearSearch' | t" (click)="searchQuery = ''; applyFilters()">
+        <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+
+    <!-- Status pills -->
+    <div class="mdd-status-pills">
+      <button class="mdd-pill" [class.mdd-pill--active]="activeStatus === ''"
+              (click)="activeStatus = ''; applyFilters()">{{ 'mine.all' | t }}</button>
+      <button class="mdd-pill mdd-pill--pending" [class.mdd-pill--active]="activeStatus === 'EN_ATTENTE'"
+              (click)="activeStatus = 'EN_ATTENTE'; applyFilters()">
+        <span class="mdd-pill-dot"></span>{{ 'st.EN_ATTENTE' | t }}
+      </button>
+      <button class="mdd-pill mdd-pill--approved" [class.mdd-pill--active]="activeStatus === 'APPROUVEE'"
+              (click)="activeStatus = 'APPROUVEE'; applyFilters()">
+        <span class="mdd-pill-dot"></span>{{ 'st.APPROUVEE' | t }}
+      </button>
+      <button class="mdd-pill mdd-pill--rejected" [class.mdd-pill--active]="activeStatus === 'REJETEE'"
+              (click)="activeStatus = 'REJETEE'; applyFilters()">
+        <span class="mdd-pill-dot"></span>{{ 'st.REJETEE' | t }}
+      </button>
+      <button class="mdd-pill mdd-pill--cancelled" [class.mdd-pill--active]="activeStatus === 'ANNULEE'"
+              (click)="activeStatus = 'ANNULEE'; applyFilters()">
+        <span class="mdd-pill-dot"></span>{{ 'st.ANNULEE' | t }}
+      </button>
+    </div>
+
+  </div>
+
+  <!-- ── LOADING ── -->
+  <div *ngIf="loading" class="mdd-loading">
+    <div class="mdd-loading-ring"></div>
+    <p class="mdd-loading-text">{{ 'mine.loading' | t }}</p>
+  </div>
+
+  <!-- ── EMPTY ── -->
+  <div *ngIf="!loading && demandes.length === 0" class="mdd-empty">
+    <div class="mdd-empty-icon">
+      <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"><path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="1"/></svg>
+    </div>
+    <p class="mdd-empty-title">{{ 'rhome.none' | t }}</p>
+    <p class="mdd-empty-sub">{{ 'mine.none' | t }}</p>
+    <a routerLink="/beneficiaire/parcourir" class="mdd-empty-link">
+      {{ 'find.title' | t }}
+    </a>
+  </div>
+
+  <!-- ── NO FILTER RESULTS ── -->
+  <div *ngIf="!loading && demandes.length > 0 && filteredDemandes.length === 0" class="mdd-empty">
+    <div class="mdd-empty-icon">
+      <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+    </div>
+    <p class="mdd-empty-title">{{ 'mine.noResult' | t }}</p>
+    <p class="mdd-empty-sub">{{ 'mine.noResultSub' | t }}</p>
+  </div>
+
+  <!-- ── LIST ── -->
+  <div *ngIf="!loading && filteredDemandes.length > 0" class="mdd-list">
+
+    <div *ngFor="let d of filteredDemandes; let i = index"
+         class="mdd-row"
+         [style.animation-delay]="(i * 0.05) + 's'">
+
+      <!-- Type badge -->
+      <div class="mdd-type-badge"
+           [class.mdd-type-badge--specific]="d.type === 'SPECIFIQUE'"
+           [class.mdd-type-badge--libre]="d.type !== 'SPECIFIQUE'">
+        {{ ('reqType.' + d.type) | t }}
+      </div>
+
+      <!-- Info -->
+      <div class="mdd-row-info">
+        <p class="mdd-row-name">
+          {{ d.articleNom || d.donArticleNom || ((d.sousCategorie || d.donSousCategorie) | cat) }}
+        </p>
+        <p class="mdd-row-cat">{{ (d.donCategorie || d.sousCategorie) | cat }}</p>
+      </div>
+
+      <!-- Date -->
+      <div class="mdd-row-date">
+        <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+        {{ d.dateDemande | fdate: true }}
+      </div>
+
+      <!-- Status -->
+      <div class="mdd-status-pill"
+           [class.mdd-status-pill--pending]="d.statut === 'EN_ATTENTE'"
+           [class.mdd-status-pill--approved]="d.statut === 'APPROUVEE'"
+           [class.mdd-status-pill--rejected]="d.statut === 'REJETEE'"
+           [class.mdd-status-pill--cancelled]="d.statut === 'ANNULEE'">
+        <span class="mdd-status-dot"></span>
+        {{ getStatusLabel(d.donStatut === 'DISTRIBUE' && d.statut === 'APPROUVEE' ? 'RECU' : d.statut) }}
+      </div>
+
+      <!-- Actions -->
+      <div class="mdd-row-actions">
+
+        <button *ngIf="d.statut === 'EN_ATTENTE'"
+                class="mdd-action-btn mdd-action-btn--cancel"
+                (click)="cancelDemande(d.id)"
+                [attr.title]="'mine.cancelYes' | t">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+          {{ 'common.cancel' | t }}
+        </button>
+
+        <button *ngIf="d.statut === 'APPROUVEE'"
+                class="mdd-action-btn mdd-action-btn--chat"
+                (click)="openChat(d.id)">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg>
+          {{ 'mine.contact' | t }}
+        </button>
+
+        <span *ngIf="d.statut !== 'EN_ATTENTE' && d.statut !== 'APPROUVEE'"
+              class="mdd-no-action">—</span>
+
+      </div>
+
+    </div>
+  </div>
+
+</div>
+
+<style>
+
+:host { display: block; }
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+/* ── Page ── */
+.mdd-page {
+  font-family: 'DM Sans', 'Noto Sans Arabic', sans-serif;
+  max-width: 900px;
+  margin: 0 auto;
+  padding: 8px 0 56px;
+}
+
+/* ── Header ── */
+.mdd-header {
+  display: flex; align-items: center;
+  justify-content: space-between;
+  margin-bottom: 20px; gap: 16px;
+}
+.mdd-header-left { display: flex; align-items: center; gap: 14px; }
+.mdd-header-icon {
+  width: 46px; height: 46px; border-radius: 14px;
+  background: linear-gradient(135deg, #2e7d32, #43a047);
+  display: flex; align-items: center; justify-content: center;
+  color: #fff; flex-shrink: 0;
+  box-shadow: 0 4px 12px rgba(46,125,50,.28);
+}
+.mdd-title {
+  font-family: 'Instrument Serif', 'Noto Sans Arabic', serif;
+  font-size: 22px; color: #1a2e1a; letter-spacing: -.3px;
+}
+.mdd-subtitle { font-size: 12px; color: #9aaa9a; margin-top: 3px; }
+.mdd-subtitle strong { color: #3a4a3a; }
+
+.mdd-browse-btn {
+  display: inline-flex; align-items: center; gap: 7px;
+  padding: 9px 16px;
+  border: 1.5px solid #e4ece4; border-radius: 11px;
+  background: #fff; text-decoration: none;
+  font-family: 'DM Sans', 'Noto Sans Arabic', sans-serif;
+  font-size: 13px; font-weight: 500; color: #2e7d32;
+  transition: all .15s;
+  box-shadow: 0 1px 4px rgba(0,0,0,.05);
+}
+.mdd-browse-btn:hover { border-color: #2e7d32; box-shadow: 0 2px 8px rgba(46,125,50,.12); }
+
+/* ── Filters ── */
+.mdd-filters {
+  display: flex; align-items: center; gap: 12px;
+  flex-wrap: wrap;
+  background: #fff; border: 1.5px solid #eaf0ea;
+  border-radius: 16px; padding: 14px 18px;
+  margin-bottom: 18px;
+  box-shadow: 0 2px 8px rgba(27,94,32,.05);
+}
+
+.mdd-search-wrap {
+  position: relative;
+  min-width: 220px; flex: 1;
+}
+.mdd-search-icon {
+  position: absolute; inset-inline-start: 12px; top: 50%;
+  transform: translateY(-50%);
+  color: #9aaa9a; pointer-events: none;
+}
+.mdd-search {
+  width: 100%; padding: 9px 34px 9px 34px;
+  border: 2px solid #d8e4d8; border-radius: 10px;
+  background: #fafcfa;
+  font-family: 'DM Sans', 'Noto Sans Arabic', sans-serif;
+  font-size: 13px; color: #1a2e1a; outline: none;
+  transition: border-color .18s, box-shadow .18s;
+}
+.mdd-search::placeholder { color: #b0c0b0; }
+.mdd-search:focus {
+  border-color: #2e7d32; background: #fff;
+  box-shadow: 0 0 0 4px rgba(46,125,50,.09);
+}
+.mdd-search-clear {
+  position: absolute; inset-inline-end: 10px; top: 50%; transform: translateY(-50%);
+  background: #e8eee8; border: none; border-radius: 50%;
+  width: 18px; height: 18px;
+  display: flex; align-items: center; justify-content: center;
+  cursor: pointer; color: #718074; transition: background .15s;
+}
+.mdd-search-clear:hover { background: #d4e4d4; }
+
+.mdd-status-pills { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
+
+.mdd-pill {
+  display: inline-flex; align-items: center; gap: 5px;
+  padding: 5px 12px; border-radius: 99px;
+  border: 1.5px solid #e0e8e0; background: #fff;
+  font-family: 'DM Sans', 'Noto Sans Arabic', sans-serif;
+  font-size: 12px; font-weight: 500; color: #718074;
+  cursor: pointer; transition: all .15s; white-space: nowrap;
+}
+.mdd-pill:hover { border-color: #2e7d32; color: #2e7d32; }
+.mdd-pill--active { background: #2e7d32; border-color: #2e7d32; color: #fff; }
+.mdd-pill--active .mdd-pill-dot { background: rgba(255,255,255,.7); }
+
+.mdd-pill-dot { width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0; }
+.mdd-pill--pending  .mdd-pill-dot { background: #d97706; }
+.mdd-pill--approved .mdd-pill-dot { background: #16a34a; }
+.mdd-pill--rejected .mdd-pill-dot { background: #dc2626; }
+.mdd-pill--cancelled .mdd-pill-dot { background: #9ca3af; }
+
+/* ── Loading ── */
+.mdd-loading {
+  display: flex; flex-direction: column;
+  align-items: center; gap: 14px; padding: 80px 0;
+}
+.mdd-loading-ring {
+  width: 34px; height: 34px;
+  border: 3px solid #e4ece4; border-top-color: #2e7d32;
+  border-radius: 50%; animation: spin .7s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+.mdd-loading-text { font-size: 13px; color: #9aaa9a; }
+
+/* ── Empty ── */
+.mdd-empty {
+  border: 1.5px dashed #d8e4d8; border-radius: 18px;
+  padding: 56px 24px; text-align: center; background: #fafcfa;
+}
+.mdd-empty-icon {
+  width: 68px; height: 68px; border-radius: 50%;
+  background: #f0f4f0;
+  display: flex; align-items: center; justify-content: center;
+  margin: 0 auto 16px; color: #b0c0b0;
+}
+.mdd-empty-title { font-size: 15px; font-weight: 600; color: #3a4a3a; margin-bottom: 5px; }
+.mdd-empty-sub   { font-size: 13px; color: #9aaa9a; margin-bottom: 14px; }
+.mdd-empty-link {
+  font-size: 13px; font-weight: 600; color: #2e7d32;
+  text-decoration: none; transition: color .15s;
+}
+.mdd-empty-link:hover { color: #1b5e20; text-decoration: underline; }
+
+/* ── List ── */
+.mdd-list { display: flex; flex-direction: column; gap: 8px; }
+
+.mdd-row {
+  display: flex; align-items: center; gap: 14px;
+  background: #fff; border: 1.5px solid #eaf0ea;
+  border-radius: 14px; padding: 14px 18px;
+  transition: box-shadow .18s, border-color .18s;
+  animation: fadeUp .35s cubic-bezier(.22,1,.36,1) both;
+}
+.mdd-row:hover { box-shadow: 0 4px 14px rgba(27,94,32,.08); border-color: #c8dcc8; }
+@keyframes fadeUp { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+
+/* Type badge */
+.mdd-type-badge {
+  font-size: 10px; font-weight: 700;
+  padding: 3px 9px; border-radius: 99px;
+  flex-shrink: 0; text-transform: uppercase; letter-spacing: .3px;
+  white-space: nowrap;
+}
+.mdd-type-badge--specific { background: #eff6ff; color: #1d4ed8; border: 1px solid #bfdbfe; }
+.mdd-type-badge--libre    { background: #f5f3ff; color: #6d28d9; border: 1px solid #ddd6fe; }
+
+/* Info */
+.mdd-row-info { flex: 1; min-width: 0; }
+.mdd-row-name {
+  font-size: 13px; font-weight: 600; color: #1a2e1a;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.mdd-row-cat { font-size: 11px; color: #9aaa9a; margin-top: 2px; }
+
+/* Date */
+.mdd-row-date {
+  display: flex; align-items: center; gap: 5px;
+  font-size: 11px; color: #b0c0b0; white-space: nowrap; flex-shrink: 0;
+}
+
+/* Status pill */
+.mdd-status-pill {
+  display: inline-flex; align-items: center; gap: 5px;
+  font-size: 11px; font-weight: 600;
+  padding: 4px 10px; border-radius: 99px; flex-shrink: 0; white-space: nowrap;
+}
+.mdd-status-dot { width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+.mdd-status-pill--pending   { background: #fefce8; color: #a16207; }
+.mdd-status-pill--approved  { background: #f0fdf4; color: #15803d; }
+.mdd-status-pill--rejected  { background: #fff1f2; color: #be123c; }
+.mdd-status-pill--cancelled { background: #f3f4f6; color: #6b7280; }
+
+/* Actions */
+.mdd-row-actions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+
+.mdd-action-btn {
+  display: inline-flex; align-items: center; gap: 5px;
+  padding: 6px 12px; border-radius: 9px; border: none;
+  font-family: 'DM Sans', 'Noto Sans Arabic', sans-serif;
+  font-size: 12px; font-weight: 600; cursor: pointer;
+  transition: all .15s; white-space: nowrap;
+}
+.mdd-action-btn--cancel {
+  background: #fff1f2; color: #be123c; border: 1.5px solid #fecdd3;
+}
+.mdd-action-btn--cancel:hover { background: #ffe4e6; border-color: #fda4af; }
+.mdd-action-btn--chat {
+  background: linear-gradient(135deg, #2e7d32, #43a047);
+  color: #fff; box-shadow: 0 2px 8px rgba(46,125,50,.22);
+}
+.mdd-action-btn--chat:hover { opacity: .9; transform: translateY(-1px); }
+
+.mdd-no-action { font-size: 13px; color: #d8e4d8; padding: 0 6px; }
+
+@media (max-width: 640px) {
+  .mdd-header, .mdd-row { flex-wrap: wrap; }
+  .mdd-row-info { flex: 1 1 60%; }
+  .mdd-search-wrap { min-width: 100%; }
+}
+</style>

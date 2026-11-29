@@ -1,0 +1,14 @@
+name: Problème
+description: Quelque chose ne marche pas
+labels: [bug]
+body:
+  - type: textarea
+    attributes: { label: Ce qui se passe, description: "Sans nom, email ni téléphone de vraies personnes." }
+    validations: { required: true }
+  - type: textarea
+    attributes: { label: Comment le reproduire, placeholder: "1. Aller sur…\n2. Cliquer sur…" }
+    validations: { required: true }
+  - type: dropdown
+    attributes: { label: Langue, options: [Français, العربية] }
+  - type: dropdown
+    attributes: { label: Appareil, options: [Ordinateur, Téléphone] }

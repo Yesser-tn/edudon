@@ -1,0 +1,303 @@
+<div class="fade-in">
+
+  <!-- ── PAGE HEADER ───────────────────────────────────────────── -->
+  <div class="page-header">
+    <div>
+      <h1 class="page-title">Tableau de bord</h1>
+      <p class="page-subtitle">Vue d'ensemble de la plateforme EduDon</p>
+    </div>
+    <div class="header-date">
+      <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/>
+      </svg>
+      {{ today | date:'EEEE d MMMM yyyy' : '' : 'fr' }}
+    </div>
+  </div>
+
+  <!-- ── PRIMARY KPI ROW (Users) ───────────────────────────────── -->
+  <div class="kpi-row stagger-1">
+
+    <div class="kpi-card slate">
+      <div class="kpi-icon slate">
+        <svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20H2v-2a4 4 0 014-4h6a4 4 0 014 4v2zM9 12a4 4 0 100-8 4 4 0 000 8zm10 2a2 2 0 100-4 2 2 0 000 4zm4 6h-4v-1a3 3 0 00-3-3"/>
+        </svg>
+      </div>
+      <p class="kpi-label">Total utilisateurs</p>
+      <div *ngIf="loading" class="kpi-skeleton"></div>
+      <p *ngIf="!loading" class="kpi-value">{{ totalUsers }}</p>
+      <p class="kpi-trend up">
+        <svg xmlns="http://www.w3.org/2000/svg" width="11" height="11" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 15l7-7 7 7"/>
+        </svg>
+        Tous rôles confondus
+      </p>
+    </div>
+
+    <div class="kpi-card green">
+      <div class="kpi-icon green">
+        <svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4.318 6.318a4.5 4.5 0 016.364 0L12 7.636l1.318-1.318a4.5 4.5 0 116.364 6.364L12 20.364l-7.682-7.682a4.5 4.5 0 010-6.364z"/>
+        </svg>
+      </div>
+      <p class="kpi-label">Donateurs</p>
+      <div *ngIf="loading" class="kpi-skeleton"></div>
+      <p *ngIf="!loading" class="kpi-value green">{{ totalDonateurs }}</p>
+      <p class="kpi-trend up">Inscrits et actifs</p>
+    </div>
+
+    <div class="kpi-card blue">
+      <div class="kpi-icon blue">
+        <svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197"/>
+        </svg>
+      </div>
+      <p class="kpi-label">Bénéficiaires</p>
+      <div *ngIf="loading" class="kpi-skeleton"></div>
+      <p *ngIf="!loading" class="kpi-value blue">{{ totalBeneficiaires }}</p>
+      <p class="kpi-trend">Inscrits sur la plateforme</p>
+    </div>
+
+    <div class="kpi-card red">
+      <div class="kpi-icon red">
+        <svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18.364 18.364A9 9 0 005.636 5.636m12.728 12.728A9 9 0 015.636 5.636"/>
+        </svg>
+      </div>
+      <p class="kpi-label">Comptes bloqués</p>
+      <div *ngIf="loading" class="kpi-skeleton"></div>
+      <p *ngIf="!loading" class="kpi-value red">{{ totalBlocked }}</p>
+      <p class="kpi-trend down">
+        <svg xmlns="http://www.w3.org/2000/svg" width="11" height="11" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 9v2m0 4h.01"/>
+        </svg>
+        À surveiller
+      </p>
+    </div>
+
+  </div>
+
+  <!-- ── SECONDARY KPI ROW (Dons) ──────────────────────────────── -->
+  <div class="kpi-row-secondary stagger-2">
+
+    <div class="kpi-card slate">
+      <div class="kpi-icon slate">
+        <svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 13V7a2 2 0 00-2-2h-3V3H9v2H6a2 2 0 00-2 2v6m16 0v5a2 2 0 01-2 2H6a2 2 0 01-2-2v-5m16 0H4"/>
+        </svg>
+      </div>
+      <p class="kpi-label">Total dons</p>
+      <div *ngIf="loading" class="kpi-skeleton"></div>
+      <p *ngIf="!loading" class="kpi-value">{{ totalDons }}</p>
+      <p class="kpi-trend">Dons enregistrés</p>
+    </div>
+
+    <div class="kpi-card yellow">
+      <div class="kpi-icon yellow">
+        <svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
+        </svg>
+      </div>
+      <p class="kpi-label">Dons masqués</p>
+      <div *ngIf="loading" class="kpi-skeleton"></div>
+      <p *ngIf="!loading" class="kpi-value yellow">{{ donsEnAttente }}</p>
+      <p class="kpi-trend warn">
+        <svg xmlns="http://www.w3.org/2000/svg" width="11" height="11" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 9v2m0 4h.01"/>
+        </svg>
+        Signalés, à vérifier
+      </p>
+    </div>
+
+    <div class="kpi-card teal">
+      <div class="kpi-icon teal">
+        <svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
+        </svg>
+      </div>
+      <p class="kpi-label">Dons attribués</p>
+      <div *ngIf="loading" class="kpi-skeleton"></div>
+      <p *ngIf="!loading" class="kpi-value teal">{{ donsAttribues }}</p>
+      <p class="kpi-trend up">Remis à un bénéficiaire</p>
+    </div>
+
+  </div>
+
+  <!-- ── BOTTOM GRID ────────────────────────────────────────────── -->
+  <div class="bottom-grid stagger-3">
+
+    <!-- Recent Dons -->
+    <div class="panel">
+      <div class="panel-header">
+        <div>
+          <p class="panel-title">Dons récents</p>
+          <p class="panel-sub">Les 5 dernières activités enregistrées</p>
+        </div>
+        <span class="panel-badge">{{ recentDons.length }} dons</span>
+      </div>
+
+      <!-- Skeleton -->
+      <div *ngIf="loading" class="don-list">
+        <div *ngFor="let i of [1,2,3,4,5]" class="don-item">
+          <div style="width:36px;height:36px;border-radius:10px;background:#f1f5f9;flex-shrink:0;
+               background:linear-gradient(90deg,#f1f5f9 25%,#e2e8f0 50%,#f1f5f9 75%);
+               background-size:200% 100%;animation:shimmer 1.4s infinite;"></div>
+          <div style="flex:1">
+            <div class="skeleton" style="width:55%;margin-bottom:5px"></div>
+            <div class="skeleton" style="width:35%;height:10px"></div>
+          </div>
+          <div class="skeleton" style="width:65px"></div>
+        </div>
+      </div>
+
+      <!-- Empty -->
+      <div *ngIf="!loading && recentDons.length === 0" class="don-empty">
+        Aucune activité récente.
+      </div>
+
+      <!-- List -->
+      <div *ngIf="!loading && recentDons.length > 0" class="don-list">
+        <div *ngFor="let don of recentDons" class="don-item">
+
+          <div class="don-icon materiel">
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 13V7a2 2 0 00-2-2h-3V3H9v2H6a2 2 0 00-2 2v6m16 0v5a2 2 0 01-2 2H6a2 2 0 01-2-2v-5m16 0H4"/>
+            </svg>
+          </div>
+
+          <div class="don-info">
+            <p class="don-title">{{ don.articleNom || don.sousCategorie || don.categorie || 'Don' }}</p>
+            <p class="don-donor">{{ don.donateurNom }} {{ don.donateurPrenom }}</p>
+          </div>
+
+          <span [class]="'status-dot ' + getStatusKey(don.statut)">
+            {{ getStatusLabel(don.statut) }}
+          </span>
+
+        </div>
+      </div>
+    </div>
+
+    <!-- Right column: Distribution chart + Quick actions -->
+    <div style="display:flex;flex-direction:column;gap:1rem;">
+
+      <!-- User Distribution Donut -->
+      <div class="panel stagger-4">
+        <div class="panel-header">
+          <div>
+            <p class="panel-title">Répartition des rôles</p>
+            <p class="panel-sub">Distribution des utilisateurs</p>
+          </div>
+        </div>
+        <div class="donut-wrap">
+          <svg class="donut-svg" width="110" height="110" viewBox="0 0 110 110">
+            <circle
+              cx="55" cy="55" r="40" fill="none"
+              stroke="#10b981" stroke-width="18"
+              [attr.stroke-dasharray]="getDonutDash(totalDonateurs, totalUsers) + ' ' + getDonutCirc()"
+              [attr.stroke-dashoffset]="getDonutOffset(0, totalUsers)"
+              stroke-linecap="butt"
+              transform="rotate(-90 55 55)"/>
+            <!-- ...repeat for other circles... -->
+            <circle
+              cx="55" cy="55" r="40" fill="none"
+              stroke="#3b82f6" stroke-width="18"
+              [attr.stroke-dasharray]="getDonutDash(totalBeneficiaires, totalUsers) + ' ' + getDonutCirc()"
+              [attr.stroke-dashoffset]="getDonutOffset(totalDonateurs, totalUsers)"
+              stroke-linecap="butt"
+              transform="rotate(-90 55 55)"/>
+            <circle
+              cx="55" cy="55" r="40" fill="none"
+              stroke="#ef4444" stroke-width="18"
+              [attr.stroke-dasharray]="getDonutDash(totalBlocked, totalUsers) + ' ' + getDonutCirc()"
+              [attr.stroke-dashoffset]="getDonutOffset(totalDonateurs + totalBeneficiaires, totalUsers)"
+              stroke-linecap="butt"
+              transform="rotate(-90 55 55)"/>
+            <!-- Center label -->
+            <text x="55" y="51" text-anchor="middle" font-family="JetBrains Mono,monospace"
+                  font-size="15" font-weight="700" fill="#0f172a">{{ totalUsers }}</text>
+            <text x="55" y="64" text-anchor="middle" font-family="DM Sans,sans-serif"
+                  font-size="7.5" fill="#94a3b8" letter-spacing="0.5">TOTAL</text>
+          </svg>
+          <div class="donut-legend">
+            <div class="legend-item">
+              <div class="legend-dot" style="background:#10b981"></div>
+              Donateurs
+              <span class="legend-val">{{ totalDonateurs }}</span>
+            </div>
+            <div class="legend-item">
+              <div class="legend-dot" style="background:#3b82f6"></div>
+              Bénéficiaires
+              <span class="legend-val">{{ totalBeneficiaires }}</span>
+            </div>
+            <div class="legend-item">
+              <div class="legend-dot" style="background:#ef4444"></div>
+              Bloqués
+              <span class="legend-val">{{ totalBlocked }}</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Quick Actions -->
+      <div class="panel stagger-5">
+        <div class="panel-header">
+          <div>
+            <p class="panel-title">Actions rapides</p>
+            <p class="panel-sub">Accès direct aux modules</p>
+          </div>
+        </div>
+        <div class="quick-actions">
+
+          <a routerLink="/admin/users" class="qa-link">
+            <div class="qa-icon purple">
+              <svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/>
+              </svg>
+            </div>
+            <div class="qa-text">
+              <p class="qa-title">Gérer les utilisateurs</p>
+              <p class="qa-sub">{{ totalUsers }} comptes enregistrés</p>
+            </div>
+            <svg class="qa-arrow" xmlns="http://www.w3.org/2000/svg" width="14" height="14" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/>
+            </svg>
+          </a>
+
+          <a routerLink="/admin/dons-materiels" class="qa-link">
+            <div class="qa-icon green">
+              <svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4.318 6.318a4.5 4.5 0 016.364 0L12 7.636l1.318-1.318a4.5 4.5 0 116.364 6.364L12 20.364l-7.682-7.682a4.5 4.5 0 010-6.364z"/>
+              </svg>
+            </div>
+            <div class="qa-text">
+              <p class="qa-title">Gérer les dons</p>
+              <p class="qa-sub">{{ totalDons }} dons · {{ donsEnAttente }} en attente</p>
+            </div>
+            <svg class="qa-arrow" xmlns="http://www.w3.org/2000/svg" width="14" height="14" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/>
+            </svg>
+          </a>
+
+          <a routerLink="/admin/demandes" class="qa-link">
+            <div class="qa-icon blue">
+              <svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/>
+              </svg>
+            </div>
+            <div class="qa-text">
+              <p class="qa-title">Gérer les demandes</p>
+              <p class="qa-sub">Modération et validation</p>
+            </div>
+            <svg class="qa-arrow" xmlns="http://www.w3.org/2000/svg" width="14" height="14" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/>
+            </svg>
+          </a>
+
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+</div>

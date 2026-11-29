@@ -1,0 +1,172 @@
+<div class="max-w-5xl mx-auto p-6 space-y-6 fade-in">
+
+  <!-- HEADER -->
+  <div class="flex items-center justify-between flex-wrap gap-3">
+    <div>
+      <h1 class="text-2xl font-bold text-gray-800">{{ 'rhome.title' | t }}</h1>
+      <p class="text-gray-400 text-sm mt-0.5">{{ 'rhome.hello' | t }}</p>
+    </div>
+    <div class="flex items-center gap-3">
+      <a routerLink="/beneficiaire/parcourir"
+         class="flex items-center gap-2 bg-green-600 text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-green-700 transition shadow-sm">
+        <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+        </svg>
+        {{ 'find.title' | t }}
+      </a>
+      <a routerLink="/beneficiaire/creer-demande"
+         class="flex items-center gap-2 bg-white text-gray-700 border border-gray-200 px-4 py-2 rounded-lg text-sm font-medium hover:bg-gray-50 transition shadow-sm">
+        <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/>
+        </svg>
+        {{ 'rhome.newNeed' | t }}
+      </a>
+    </div>
+  </div>
+
+  <!-- STATS -->
+  <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+
+    <div class="bg-white rounded-xl border border-gray-200 p-5 shadow-sm">
+      <div class="w-9 h-9 rounded-lg bg-blue-50 flex items-center justify-center mb-3">
+        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-blue-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/>
+        </svg>
+      </div>
+      <p class="text-2xl font-black text-gray-800">{{ stats.total }}</p>
+      <p class="text-xs text-gray-400 font-medium uppercase tracking-wide mt-0.5">{{ 'rhome.total' | t }}</p>
+    </div>
+
+    <div class="bg-white rounded-xl border border-gray-200 p-5 shadow-sm">
+      <div class="w-9 h-9 rounded-lg bg-green-50 flex items-center justify-center mb-3">
+        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-green-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+        </svg>
+      </div>
+      <p class="text-2xl font-black text-green-600">{{ stats.approuvees }}</p>
+      <p class="text-xs text-gray-400 font-medium uppercase tracking-wide mt-0.5">{{ 'st.APPROUVEE' | t }}</p>
+    </div>
+
+    <div class="bg-white rounded-xl border border-gray-200 p-5 shadow-sm">
+      <div class="w-9 h-9 rounded-lg bg-yellow-50 flex items-center justify-center mb-3">
+        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-yellow-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
+        </svg>
+      </div>
+      <p class="text-2xl font-black text-yellow-500">{{ stats.attente }}</p>
+      <p class="text-xs text-gray-400 font-medium uppercase tracking-wide mt-0.5">{{ 'st.EN_ATTENTE' | t }}</p>
+    </div>
+
+    <div class="bg-white rounded-xl border border-gray-200 p-5 shadow-sm">
+      <div class="w-9 h-9 rounded-lg bg-red-50 flex items-center justify-center mb-3">
+        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-red-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+        </svg>
+      </div>
+      <p class="text-2xl font-black text-red-500">{{ stats.rejetees }}</p>
+      <p class="text-xs text-gray-400 font-medium uppercase tracking-wide mt-0.5">{{ 'st.REJETEE' | t }}</p>
+    </div>
+
+  </div>
+
+  <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+
+    <!-- RECENT REQUESTS -->
+    <div class="lg:col-span-2 bg-white rounded-xl border border-gray-200 shadow-sm overflow-hidden">
+
+      <div class="px-6 py-4 border-b border-gray-100 flex items-center justify-between">
+        <h2 class="font-bold text-gray-800">{{ 'rhome.recent' | t }}</h2>
+        <a routerLink="/beneficiaire/mes-demandes"
+           class="text-xs text-green-600 font-medium hover:underline">
+          {{ 'rhome.seeAll' | t }}
+        </a>
+      </div>
+
+      <div *ngIf="loading" class="flex justify-center items-center py-12">
+        <div class="w-6 h-6 border-4 border-green-600 border-t-transparent rounded-full animate-spin"></div>
+      </div>
+
+      <div *ngIf="!loading && demandes.length === 0"
+           class="flex flex-col items-center justify-center py-12 text-center px-6">
+        <div class="w-12 h-12 rounded-full bg-gray-100 flex items-center justify-center mb-3">
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-gray-300" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/>
+          </svg>
+        </div>
+        <p class="text-gray-500 text-sm font-medium">{{ 'rhome.none' | t }}</p>
+        <p class="text-gray-400 text-xs mt-1">{{ 'rhome.noneSub' | t }}</p>
+      </div>
+
+      <div *ngIf="!loading && demandes.length > 0" class="divide-y divide-gray-50">
+        <div *ngFor="let d of demandes.slice(0, 5)"
+             class="flex items-center justify-between px-6 py-3.5 hover:bg-gray-50 transition">
+          <div class="flex items-center gap-3">
+            <div class="w-8 h-8 rounded-lg bg-green-50 flex items-center justify-center flex-shrink-0">
+              <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 text-green-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/>
+              </svg>
+            </div>
+            <div>
+              <p class="text-sm font-medium text-gray-800">
+                {{ d.articleNom || d.donArticleNom || (d.sousCategorie | cat) || '—' }}
+              </p>
+              <p class="text-xs text-gray-400 uppercase font-semibold">{{ ('reqType.' + d.type) | t }}</p>
+            </div>
+          </div>
+          <div class="flex items-center gap-3">
+            <span [class]="getStatusClass(d.statut)"
+                  class="text-xs px-2.5 py-1 rounded-full font-semibold border">
+              {{ getStatusLabel(d.statut) }}
+            </span>
+            <span class="text-xs text-gray-400 w-16 text-end">
+              {{ d.dateDemande | fdate }}
+            </span>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- RIGHT PANEL -->
+    <div class="space-y-4">
+
+      <!-- CTA CARD -->
+      <div class="bg-gradient-to-br from-green-600 to-emerald-500 p-6 rounded-xl text-white shadow-lg">
+        <div class="w-10 h-10 rounded-xl bg-white/20 flex items-center justify-center mb-4">
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v13m0-13V6a2 2 0 112 2h-2zm0 0V5.5A2.5 2.5 0 109.5 8H12zm-7 4h14M5 12a2 2 0 110-4h14a2 2 0 110 4M5 12v7a2 2 0 002 2h10a2 2 0 002-2v-7"/>
+          </svg>
+        </div>
+        <h3 class="font-bold text-lg mb-1">{{ 'rhome.help' | t }}</h3>
+        <p class="text-white/80 text-sm mb-4">{{ 'rhome.helpText' | t }}</p>
+        <a routerLink="/beneficiaire/parcourir"
+           class="inline-block bg-white text-green-700 px-4 py-2 rounded-lg text-sm font-bold hover:bg-gray-50 transition shadow-sm">
+          {{ 'find.title' | t }}
+        </a>
+      </div>
+
+      <!-- PROGRESS CARD -->
+      <div class="bg-white rounded-xl border border-gray-200 p-5 shadow-sm">
+        <h3 class="font-bold text-gray-800 mb-4">{{ 'rhome.rate' | t }}</h3>
+        <div class="space-y-3">
+          <div class="flex justify-between text-xs mb-1">
+            <span class="text-gray-500 font-medium">{{ 'rhome.rate' | t }}</span>
+            <span class="font-bold text-gray-800">
+              {{ stats.total > 0 ? (stats.approuvees / stats.total * 100 | number:'1.0-0') : 0 }}%
+            </span>
+          </div>
+          <div class="w-full bg-gray-100 rounded-full h-2 overflow-hidden">
+            <div class="bg-green-500 h-full rounded-full transition-all duration-700"
+                 [style.width.%]="stats.total > 0 ? (stats.approuvees / stats.total * 100) : 0">
+            </div>
+          </div>
+          
+          <p class="text-xs text-gray-400">{{ 'rhome.of' | t: { n: stats.approuvees, total: stats.total } }}</p>
+        </div>
+      </div>
+
+    </div>
+
+  </div>
+
+</div>

@@ -1,0 +1,184 @@
+<div class="ud-page">
+
+  <!-- ── Background orbs ── -->
+  <div class="ud-orb ud-orb--1"></div>
+  <div class="ud-orb ud-orb--2"></div>
+
+  <!-- ── HERO ── -->
+  <div class="ud-hero">
+    <div class="ud-hero-logo">
+      <img src="assets/images/logo.png" alt="EduDon" class="ud-logo-img" />
+    </div>
+    <h1 class="ud-hero-title">{{ 'start.hello' | t }} <span class="ud-hero-brand">EduDon</span></h1>
+    <p class="ud-hero-sub">
+      {{ 'start.sub' | t }}
+    </p>
+  </div>
+
+  <!-- ── STATUS STRIP ── -->
+  <div class="ud-status-strip">
+
+    <div class="ud-status-tile">
+      <div class="ud-status-icon ud-status-icon--blue">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+      </div>
+      <div>
+        <p class="ud-status-label">{{ 'start.account' | t }}</p>
+        <p class="ud-status-value">{{ 'start.member' | t }}</p>
+        <p class="ud-status-hint">{{ 'start.pick' | t }}</p>
+      </div>
+    </div>
+
+    <div class="ud-status-sep"></div>
+
+    <div class="ud-status-tile">
+      <div class="ud-status-icon ud-status-icon--green">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><polyline points="20 6 9 17 4 12"/></svg>
+      </div>
+      <div>
+        <p class="ud-status-label">{{ 'start.status' | t }}</p>
+        <p class="ud-status-value">{{ 'start.on' | t }}</p>
+        <p class="ud-status-hint ud-status-hint--green">{{ 'start.mail' | t }}</p>
+      </div>
+    </div>
+
+    <div class="ud-status-sep"></div>
+
+    <div class="ud-status-tile">
+      <div class="ud-status-icon ud-status-icon--logo">
+        <img src="assets/images/logo.png" alt="EduDon" class="ud-status-logo" />
+      </div>
+      <div>
+        <p class="ud-status-label">{{ 'start.spaces' | t }}</p>
+        <p class="ud-status-value">{{ 'start.two' | t }}</p>
+        <p class="ud-status-hint">{{ 'start.both' | t }}</p>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ── ROLE CARDS ── -->
+  <div class="ud-roles-title">{{ 'start.choose' | t }}</div>
+
+  <div class="ud-roles">
+
+    <!-- Donateur -->
+    <div class="ud-role-card ud-role-card--green" role="button" tabindex="0" (click)="devenirDonateur()" (keydown.enter)="devenirDonateur()">
+      <div class="ud-role-glow ud-role-glow--green"></div>
+
+      <div class="ud-role-top">
+        <div class="ud-role-icon ud-role-icon--green">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M20.84 4.61a5.5 5.5 0 00-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 00-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 000-7.78z"/>
+          </svg>
+        </div>
+        <div class="ud-role-arrow">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"/></svg>
+        </div>
+      </div>
+
+      <h3 class="ud-role-name">{{ 'start.give' | t }}</h3>
+      <p class="ud-role-desc">
+        {{ 'start.giveT' | t }}
+      </p>
+
+      <div class="ud-role-features">
+        <span class="ud-role-feature">
+          <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+          {{ 'start.g1' | t }}
+        </span>
+        <span class="ud-role-feature">
+          <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+          {{ 'start.g2' | t }}
+        </span>
+        <span class="ud-role-feature">
+          <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+          {{ 'start.g3' | t }}
+        </span>
+      </div>
+
+      <div class="ud-role-cta ud-role-cta--green">
+        {{ 'start.goGive' | t }}
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+      </div>
+    </div>
+
+    <!-- Bénéficiaire -->
+    <div class="ud-role-card ud-role-card--blue" role="button" tabindex="0" (click)="devenirBeneficiaire()" (keydown.enter)="devenirBeneficiaire()">
+      <div class="ud-role-glow ud-role-glow--blue"></div>
+
+      <div class="ud-role-top">
+        <div class="ud-role-icon ud-role-icon--blue">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/>
+            <circle cx="9" cy="7" r="4"/>
+            <path d="M23 21v-2a4 4 0 00-3-3.87"/>
+            <path d="M16 3.13a4 4 0 010 7.75"/>
+          </svg>
+        </div>
+        <div class="ud-role-arrow">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"/></svg>
+        </div>
+      </div>
+
+      <h3 class="ud-role-name">{{ 'start.get' | t }}</h3>
+      <p class="ud-role-desc">
+        {{ 'start.getT' | t }}
+      </p>
+
+      <div class="ud-role-features">
+        <span class="ud-role-feature">
+          <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+          {{ 'start.r1' | t }}
+        </span>
+        <span class="ud-role-feature">
+          <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+          {{ 'start.r2' | t }}
+        </span>
+        <span class="ud-role-feature">
+          <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+          {{ 'start.r3' | t }}
+        </span>
+      </div>
+
+      <div class="ud-role-cta ud-role-cta--blue">
+        {{ 'start.goGet' | t }}
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+      </div>
+    </div>
+    
+  </div>
+
+  <div class="ud-activity">
+  <p class="ud-section-label">{{ 'start.act' | t }}</p>
+
+  <div *ngIf="loadingActivity" class="ud-activity-empty">
+    <p class="ud-activity-empty-sub">{{ 'common.loading' | t }}</p>
+  </div>
+
+  <div *ngIf="!loadingActivity && recentActivity.length === 0" class="ud-activity-empty">
+    <div class="ud-activity-empty-icon">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+    </div>
+    <p class="ud-activity-empty-title">{{ 'start.none' | t }}</p>
+    <p class="ud-activity-empty-sub">{{ 'start.noneS' | t }}</p>
+  </div>
+
+  <div *ngIf="!loadingActivity && recentActivity.length > 0" class="ud-activity-card">
+    <div *ngFor="let item of recentActivity; let last = last" class="ud-activity-row" [class.ud-activity-row--last]="last">
+      <div class="ud-activity-icon-wrap" [ngClass]="item.type === 'don' ? 'ud-activity-icon-wrap--green' : 'ud-activity-icon-wrap--blue'">
+        <svg *ngIf="item.type === 'don'" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 00-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 00-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 000-7.78z"/></svg>
+        <svg *ngIf="item.type === 'demande'" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>
+      </div>
+      <div class="ud-activity-info">
+        <p class="ud-activity-desc">{{ item.description }}</p>
+        <span class="ud-activity-date">{{ item.date | fdate: true }}</span>
+      </div>
+      <span class="ud-activity-badge" [ngClass]="item.type === 'don' ? 'ud-activity-badge--green' : 'ud-activity-badge--blue'">
+        {{ (item.type === 'don' ? 'start.don' : 'start.req') | t }}
+      </span>
+    </div>
+  </div>
+</div>
+</div>
+

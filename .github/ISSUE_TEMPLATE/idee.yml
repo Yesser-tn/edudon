@@ -1,0 +1,9 @@
+name: Idée
+description: Proposer une amélioration
+labels: [enhancement]
+body:
+  - type: textarea
+    attributes: { label: Quel besoin, description: "Qui en a besoin, et dans quelle situation ?" }
+    validations: { required: true }
+  - type: textarea
+    attributes: { label: Proposition }

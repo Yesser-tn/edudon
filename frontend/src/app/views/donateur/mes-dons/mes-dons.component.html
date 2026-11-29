@@ -1,0 +1,295 @@
+<div class="md-page">
+
+  <!-- ── HEADER ── -->
+  <div class="md-header">
+    <div class="md-header-left">
+      <h1 class="md-title">{{ 'dhome.total' | t }}</h1>
+      <span class="md-count">{{ filteredDons.length }} / {{ dons.length }}</span>
+    </div>
+
+    <div class="md-header-right">
+      <!-- View toggle -->
+      <div class="md-toggle">
+        <button class="md-toggle-btn" [class.md-toggle-btn--active]="viewMode === 'grid'" [attr.aria-label]="'common.gridView' | t" [attr.aria-pressed]="viewMode === 'grid'" (click)="viewMode = 'grid'">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>
+        </button>
+        <button class="md-toggle-btn" [class.md-toggle-btn--active]="viewMode === 'list'" [attr.aria-label]="'common.listView' | t" [attr.aria-pressed]="viewMode === 'list'" (click)="viewMode = 'list'">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── SEARCH & FILTERS ── -->
+  <div class="md-toolbar">
+
+    <!-- Search -->
+    <div class="md-search-wrap">
+      <svg class="md-search-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+      <input [attr.aria-label]="'dons.search' | t"
+        type="text"
+        class="md-search"
+        [attr.placeholder]="'dons.search' | t"
+        [(ngModel)]="searchQuery"
+        (ngModelChange)="applyFilters()" />
+      <button *ngIf="searchQuery" class="md-search-clear" [attr.aria-label]="'common.clearSearch' | t" (click)="searchQuery = ''; applyFilters()">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+
+    <!-- Filter pills -->
+    <div class="md-filters">
+      <button class="md-filter-pill"
+        [class.md-filter-pill--active]="activeStatus === ''"
+        (click)="activeStatus = ''; applyFilters()">{{ 'dons.all' | t }}</button>
+      <button *ngFor="let s of statuses" class="md-filter-pill"
+        [class.md-filter-pill--active]="activeStatus === s.value"
+        (click)="activeStatus = s.value; applyFilters()">
+        <span class="md-filter-dot" [class]="'md-filter-dot--' + s.color"></span>
+        {{ getStatusLabel(s.value) }}
+      </button>
+    </div>
+  </div>
+
+  <!-- ── EMPTY ── -->
+  <div *ngIf="filteredDons.length === 0" class="md-empty">
+    <div class="md-empty-icon">
+      <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M20 12V22H4V12"/><path d="M22 7H2v5h20V7z"/><path d="M12 22V7"/></svg>
+    </div>
+    <p class="md-empty-title">{{ (dons.length === 0 ? 'dons.none' : 'mine.noResult') | t }}</p>
+    <p class="md-empty-sub">{{ (dons.length === 0 ? 'dons.noneS' : 'mine.noResultSub') | t }}</p>
+  </div>
+
+  <!-- ── GRID VIEW ── -->
+  <div *ngIf="filteredDons.length > 0 && viewMode === 'grid'" class="md-grid">
+
+    <div *ngFor="let don of filteredDons; let i = index"
+         class="md-card"
+         [style.animation-delay]="(i * 0.05) + 's'">
+
+      <!-- Image / Financial header -->
+      <div *ngIf="don.type === 'MATERIEL'" class="md-card-img-wrap"
+           [attr.role]="don.photoUrl ? 'button' : null" [attr.tabindex]="don.photoUrl ? 0 : null"
+           [attr.aria-label]="don.photoUrl ? ('common.openPhotos' | t) : null"
+           (click)="openGallery(don)" (keydown.enter)="openGallery(don)" (keydown.space)="$event.preventDefault(); openGallery(don)">
+        <img *ngIf="don.photoUrl" [src]="imageBaseUrl + don.photoUrl" [alt]="'common.photoOf' | t: { name: don.nom }" loading="lazy" class="md-card-img" />
+        <div *ngIf="!don.photoUrl" class="md-card-img-placeholder">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M20 12V22H4V12"/><path d="M22 7H2v5h20V7z"/></svg>
+        </div>
+        <div *ngIf="don.photoUrl" class="md-card-zoom">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/><line x1="11" y1="8" x2="11" y2="14"/><line x1="8" y1="11" x2="14" y2="11"/></svg>
+        </div>
+        <span class="md-card-cat-badge">{{ don.categorie | cat }}</span>
+        <span class="md-status-badge" [class]="'md-status-badge--' + getStatusClass(don.statut)">
+          {{ getStatusLabel(don.statut) }}
+        </span>
+      </div>
+
+      <!-- Body -->
+      <div class="md-card-body">
+        <p class="md-card-name">{{ don.articleNom || (don.categorie | cat) + ' — ' + (don.sousCategorie | cat) }}</p>
+        <p class="md-card-meta">{{ don.sousCategorie | cat }} · {{ don.regionDisponibilite | gov }}</p>
+
+        <!-- Freshness: is it still available? -->
+        <div *ngIf="don.aConfirmer" class="md-fresh" [class.md-fresh--pause]="don.enPause">
+          <p class="md-fresh-text">{{ (don.enPause ? 'dons.paused' : 'dons.still') | t }}</p>
+          <div class="md-fresh-actions">
+            <button type="button" class="md-fresh-btn" (click)="confirmerDisponible(don)">
+              {{ (don.enPause ? 'dons.back' : 'dons.yes') | t }}
+            </button>
+            <button type="button" class="md-fresh-link" (click)="archiveDon(don.id)">{{ 'dons.gone' | t }}</button>
+          </div>
+        </div>
+
+        <div class="md-card-footer">
+          <span class="md-card-date">{{ don.dateDon | fdate: true }}</span>
+          <div class="md-card-actions">
+            <button class="md-action-btn md-action-btn--view" (click)="openModal(don)">{{ 'dons.view' | t }}</button>
+            <ng-container *ngIf="don.type === 'MATERIEL' && don.statut === 'DISPONIBLE'">
+              <button class="md-action-btn md-action-btn--edit" (click)="openEditModal(don)">{{ 'dons.edit' | t }}</button>
+              <button class="md-action-btn md-action-btn--archive" (click)="archiveDon(don.id)">{{ 'dons.archive' | t }}</button>
+            </ng-container>
+
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── LIST VIEW ── -->
+  <div *ngIf="filteredDons.length > 0 && viewMode === 'list'" class="md-list">
+
+    <div *ngFor="let don of filteredDons; let i = index"
+         class="md-row"
+         [style.animation-delay]="(i * 0.04) + 's'">
+
+      <!-- Thumb -->
+      <div *ngIf="don.type === 'MATERIEL'" class="md-row-thumb"
+           [class.md-row-thumb--clickable]="don.photoUrl"
+           (click)="openGallery(don)">
+        <img *ngIf="don.photoUrl" [src]="imageBaseUrl + don.photoUrl" alt="" loading="lazy" class="md-row-img" />
+        <div *ngIf="!don.photoUrl" class="md-row-placeholder">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M20 12V22H4V12"/><path d="M22 7H2v5h20V7z"/></svg>
+        </div>
+        <div *ngIf="don.photoUrl" class="md-row-zoom">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        </div>
+      </div>
+
+      <!-- Info -->
+      <div class="md-row-info">
+        <div class="md-row-top">
+          <p class="md-row-name">{{ don.articleNom || (don.categorie | cat) + ' — ' + (don.sousCategorie | cat) }}</p>
+          <span class="md-status-badge" [class]="'md-status-badge--' + getStatusClass(don.statut)">
+            {{ getStatusLabel(don.statut) }}
+          </span>
+        </div>
+
+        <p class="md-row-meta">{{ don.categorie | cat }} · {{ don.sousCategorie | cat }} · {{ don.regionDisponibilite | gov }}</p>
+
+        <!-- Freshness: is it still available? -->
+        <div *ngIf="don.aConfirmer" class="md-fresh" [class.md-fresh--pause]="don.enPause">
+          <p class="md-fresh-text">{{ (don.enPause ? 'dons.paused' : 'dons.still') | t }}</p>
+          <div class="md-fresh-actions">
+            <button type="button" class="md-fresh-btn" (click)="confirmerDisponible(don)">
+              {{ (don.enPause ? 'dons.back' : 'dons.yes') | t }}
+            </button>
+            <button type="button" class="md-fresh-link" (click)="archiveDon(don.id)">{{ 'dons.gone' | t }}</button>
+          </div>
+        </div>
+
+        <div class="md-row-bottom">
+          <span class="md-card-date">
+            {{ don.dateDon | fdate: true }}
+            <span class="md-qty"> · {{ 'find.qty' | t: { n: don.quantite } }}</span>
+          </span>
+          <div class="md-card-actions">
+            <button class="md-action-btn md-action-btn--view" (click)="openModal(don)">{{ 'dons.view' | t }}</button>
+            <ng-container *ngIf="don.statut === 'DISPONIBLE'">
+              <button class="md-action-btn md-action-btn--edit" (click)="openEditModal(don)">{{ 'dons.edit' | t }}</button>
+              <button class="md-action-btn md-action-btn--archive" (click)="archiveDon(don.id)">{{ 'dons.archive' | t }}</button>
+            </ng-container>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- ══════════════════════════════════════════════════════════════ -->
+<!-- DETAIL / EDIT MODAL                                           -->
+<!-- ══════════════════════════════════════════════════════════════ -->
+<div *ngIf="isModalOpen" class="md-modal-backdrop" (click)="closeModal()">
+  <div class="md-modal" (click)="$event.stopPropagation()">
+
+    <!-- Media header -->
+    <div *ngIf="selectedDon?.type === 'MATERIEL'" class="md-modal-media">
+      <img *ngIf="selectedDon?.photoUrl" [src]="imageBaseUrl + selectedDon.photoUrl" [alt]="'common.photoOf' | t: { name: selectedDon.nom }" class="md-modal-img"
+           (click)="openGallery(selectedDon)" style="cursor: zoom-in" />
+      <span *ngIf="photosOf(selectedDon).length > 1" class="md-photo-count"><app-icon name="camera" [size]="13"></app-icon> {{ 'dons.nPhotos' | t: { n: photosOf(selectedDon).length } }}</span>
+      <div *ngIf="!selectedDon?.photoUrl" class="md-modal-no-img">
+        <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M20 12V22H4V12"/><path d="M22 7H2v5h20V7z"/></svg>
+        <span>{{ 'dons.noPhoto' | t }}</span>
+      </div>
+      <div class="md-modal-media-overlay"></div>
+    </div>
+
+    <!-- Close -->
+    <button class="md-modal-close" [attr.aria-label]="'common.close' | t" (click)="closeModal()">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+    </button>
+
+    <!-- Content -->
+    <div class="md-modal-body">
+
+      <div class="md-modal-title-row">
+        <div>
+          <h2 class="md-modal-title">{{ (selectedDon?.categorie | cat) + ' — ' + (selectedDon?.sousCategorie | cat) }}</h2>
+          <p class="md-modal-subtitle">{{ (isEditMode ? 'dons.editing' : 'dons.details') | t }}</p>
+        </div>
+        <span class="md-status-badge" [class]="'md-status-badge--' + getStatusClass(selectedDon?.statut)">
+          {{ getStatusLabel(selectedDon?.statut) }}
+        </span>
+      </div>
+
+      <!-- Photos (view: thumbnails; edit: remove / add) -->
+      <div *ngIf="photosOf(selectedDon).length > 1 && !isEditMode" class="md-photo-strip">
+        <img *ngFor="let u of photosOf(selectedDon); let i = index" [src]="imageBaseUrl + u"
+             (click)="openGallery(selectedDon, i)" [alt]="'give.photoN' | t: { n: i + 1 }" />
+      </div>
+
+      <div *ngIf="isEditMode" class="md-edit-photo">
+        <label class="md-edit-photo-label">{{ 'dons.editPhotos' | t: { n: keptPhotos.length + newPhotos.length, max: MAX_PHOTOS } }}</label>
+        <div class="md-photo-edit-grid">
+          <div *ngFor="let u of photosOf(selectedDon)" class="md-photo-edit"
+               [class.md-photo-edit--removed]="removedPhotos.includes(u)">
+            <img [src]="imageBaseUrl + u" alt="" />
+            <button type="button" (click)="toggleRemove(u)"
+                    [title]="(removedPhotos.includes(u) ? 'dons.keep' : 'dons.rm') | t">
+              <app-icon [name]="removedPhotos.includes(u) ? 'undo' : 'x'" [size]="12"></app-icon>
+            </button>
+          </div>
+          <div *ngFor="let p of newPhotos; let i = index" class="md-photo-edit md-photo-edit--new">
+            <img *ngIf="p.preview" [src]="p.preview" alt="" />
+            <button type="button" (click)="removeNewPhoto(i)" [attr.title]="'dons.rm' | t" [attr.aria-label]="'dons.rm' | t"><app-icon name="x" [size]="12"></app-icon></button>
+          </div>
+          <label *ngIf="photoSlotsLeft > 0" class="md-photo-add">
+            <span><app-icon name="plus" [size]="18"></app-icon></span>{{ 'dons.add' | t }}
+            <input type="file" multiple accept="image/jpeg,image/png,image/webp,image/gif" (change)="onFileSelected($event)" hidden />
+          </label>
+        </div>
+      </div>
+
+      <!-- Materiel fields -->
+      <div *ngIf="selectedDon?.type === 'MATERIEL'" class="md-modal-grid">
+        <div class="md-info-tile">
+          <span class="md-info-label">{{ 'give.qty' | t }}</span>
+          <input [attr.aria-label]="'give.qty' | t" *ngIf="isEditMode" type="number" [(ngModel)]="selectedDon.quantite" class="md-edit-input" />
+          <span *ngIf="!isEditMode" class="md-info-value">{{ selectedDon?.quantite }}</span>
+        </div>
+        <div class="md-info-tile">
+          <span class="md-info-label">{{ 'give.region' | t }}</span>
+          <select [attr.aria-label]="'give.region' | t" *ngIf="isEditMode" [(ngModel)]="selectedDon.regionDisponibilite" class="md-edit-input">
+            <option *ngFor="let r of regionOptions" [value]="r">{{ r | gov }}</option>
+          </select>
+          <span *ngIf="!isEditMode" class="md-info-value">{{ selectedDon?.regionDisponibilite | gov }}</span>
+        </div>
+        <div class="md-info-tile">
+          <span class="md-info-label">{{ 'give.cond' | t }}</span>
+          <select [attr.aria-label]="'give.cond' | t" *ngIf="isEditMode" [(ngModel)]="selectedDon.etat" class="md-edit-input">
+            <option [ngValue]="null" disabled>{{ 'dons.setCond' | t }}</option>
+            <option *ngFor="let e of etats" [value]="e.value">{{ e.label }}</option>
+          </select>
+          <span *ngIf="!isEditMode" class="md-info-value">{{ etatLabel(selectedDon?.etat) || ('dons.noCond' | t) }}</span>
+        </div>
+        <div class="md-info-tile">
+          <span class="md-info-label">{{ 'dhome.date' | t }}</span>
+          <span class="md-info-value">{{ selectedDon?.dateDon | fdate: true }}</span>
+        </div>
+        <div class="md-info-tile">
+          <span class="md-info-label">{{ 'find.category' | t }}</span>
+          <span class="md-info-value">{{ selectedDon?.sousCategorie | cat }}</span>
+        </div>
+      </div>
+
+      <!-- Edit actions -->
+      <div *ngIf="isEditMode" class="md-modal-actions">
+        <button class="md-modal-btn md-modal-btn--cancel" (click)="closeModal()">{{ 'common.cancel' | t }}</button>
+        <button class="md-modal-btn md-modal-btn--archive" (click)="archiveDon(selectedDon.id)">{{ 'dons.archive' | t }}</button>
+        <button class="md-modal-btn md-modal-btn--save" (click)="updateDon()">{{ 'common.save' | t }}</button>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════════ -->
+<!-- PHOTO FULLSCREEN PREVIEW                                      -->
+<!-- ══════════════════════════════════════════════════════════════ -->
+<app-photo-gallery *ngIf="gallery" [photos]="gallery.photos" [index]="gallery.index" [title]="gallery.title" (closed)="closeGallery()"></app-photo-gallery>
+
+<style>
+
+
+</style>

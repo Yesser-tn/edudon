@@ -1,0 +1,31 @@
+# Node / Angular
+node_modules/
+dist/
+.angular/
+coverage/
+
+# Java
+target/
+*.class
+
+# Local data and secrets
+.env
+.env.*
+!.env.example
+backend/config/
+backend/data/
+backend/uploads/
+*.mv.db
+*.trace.db
+*.dump
+*.log
+
+# Large media
+marketing/
+
+# Editors and systems
+.vscode/
+.idea/
+*.iml
+.DS_Store
+Thumbs.db

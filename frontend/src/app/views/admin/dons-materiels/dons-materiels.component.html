@@ -1,0 +1,366 @@
+<div class="fade-in">
+
+  <!-- ── PAGE HEADER ───────────────────────────────────────────── -->
+  <div class="page-header">
+    <div>
+      <h1 class="page-title">Dons matériels</h1>
+      <p class="page-subtitle">Gestion et modération des dons matériels de la plateforme</p>
+    </div>
+  </div>
+
+  <!-- ── STAT CARDS ────────────────────────────────────────────── -->
+  <div class="stats-grid">
+
+    <div class="stat-card blue">
+      <div class="stat-icon blue">
+        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 13V7a2 2 0 00-2-2h-3V3H9v2H6a2 2 0 00-2 2v6m16 0v5a2 2 0 01-2 2H6a2 2 0 01-2-2v-5m16 0H4"/>
+        </svg>
+      </div>
+      <p class="stat-label">Total des dons</p>
+      <p class="stat-value">{{ dons.length }}</p>
+      <p class="stat-sub">matériels enregistrés</p>
+    </div>
+
+    <div class="stat-card green">
+      <div class="stat-icon green">
+        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
+        </svg>
+      </div>
+      <p class="stat-label">Disponibles</p>
+      <p class="stat-value green">{{ getCount('DISPONIBLE') }}</p>
+      <p class="stat-sub">prêts à être assignés</p>
+    </div>
+
+    <div class="stat-card indigo">
+      <div class="stat-icon indigo">
+        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.768-.231-1.48-.634-2.074M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.768.231-1.48.634-2.074M9 7a3 3 0 106 0 3 3 0 00-6 0z"/>
+        </svg>
+      </div>
+      <p class="stat-label">Assignés</p>
+      <p class="stat-value indigo">{{ getCount('ASSIGNE') }}</p>
+      <p class="stat-sub">en cours de livraison</p>
+    </div>
+
+    <div class="stat-card red">
+      <div class="stat-icon red">
+        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01M5.07 19h13.86c1.54 0 2.5-1.67 1.73-3L13.73 4c-.77-1.33-2.69-1.33-3.46 0L3.34 16c-.77 1.33.19 3 1.73 3z"/>
+        </svg>
+      </div>
+      <p class="stat-label">Dons masqués</p>
+      <p class="stat-value red">{{ getSuspiciousCount() }}</p>
+      <p class="stat-sub">signalés par les membres</p>
+    </div>
+
+  </div>
+
+  <!-- ── SUSPECT BANNER ────────────────────────────────────────── -->
+  <div *ngIf="getSuspiciousCount() > 0" class="suspect-banner">
+    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01M5.07 19h13.86c1.54 0 2.5-1.67 1.73-3L13.73 4c-.77-1.33-2.69-1.33-3.46 0L3.34 16c-.77 1.33.19 3 1.73 3z"/>
+    </svg>
+    <span>
+      <strong>{{ getSuspiciousCount() }} don(s) masqués</strong> suite à des signalements attendent votre décision.
+    </span>
+    <button class="btn-toggle-suspect" [class.active]="showSuspectOnly" (click)="toggleSuspectOnly()">
+      Voir les dons masqués
+    </button>
+  </div>
+
+  <!-- ── TABLE CARD ─────────────────────────────────────────────── -->
+  <div class="table-card">
+
+    <!-- Toolbar -->
+    <div class="toolbar">
+      <div class="toolbar-left">
+
+        <div class="search-wrap">
+          <span class="search-icon">
+            <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-4.35-4.35M17 11A6 6 0 115 11a6 6 0 0112 0z"/>
+            </svg>
+          </span>
+          <input aria-label="Rechercher un don"
+            class="search-input"
+            type="text"
+            placeholder="Rechercher un don..."
+            [(ngModel)]="searchQuery"
+            (ngModelChange)="onFilterChange()"
+          />
+        </div>
+
+        <select aria-label="Filtrer par statut" class="filter-select" [(ngModel)]="statutFilter" (ngModelChange)="onFilterChange()">
+          <option value="all">Tous les statuts</option>
+          <option value="EN_ATTENTE">En attente</option>
+          <option value="DISPONIBLE">Disponible</option>
+          <option value="ASSIGNE">Assigné</option>
+          <option value="DISTRIBUE">Distribué</option>
+        </select>
+
+        <select aria-label="Filtrer par visibilité" class="filter-select" [(ngModel)]="decisionFilter" (ngModelChange)="onFilterChange()">
+          <option value="all">Tous les dons</option>
+          <option value="EN_ATTENTE">Masqués</option>
+          <option value="OK">En ligne</option>
+        </select>
+
+        <button
+          *ngIf="searchQuery || statutFilter !== 'all' || decisionFilter !== 'all' || showSuspectOnly"
+          class="btn-clear"
+          (click)="clearFilters()">
+          Effacer
+        </button>
+
+      </div>
+
+      <div class="toolbar-right">
+        <span style="font-size:0.74rem;color:#94a3b8;padding:0 0.25rem">
+          {{ getFilteredDons().length }} résultat(s)
+        </span>
+      </div>
+    </div>
+
+    <!-- Results bar -->
+    <div class="results-bar">
+      <span><strong>{{ getFilteredDons().length }}</strong> don(s) affiché(s)</span>
+      <span *ngIf="getFilteredDons().length !== dons.length" style="color:#f97316;font-weight:500">
+        Filtre actif
+      </span>
+    </div>
+
+    <!-- ── SKELETON ───────────────────────────────────────────── -->
+    <div *ngIf="loading">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th style="width:34px"></th>
+            <th>Don</th>
+            <th>Catégorie</th>
+            <th>Statut</th>
+            <th>Visibilité</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let i of [1,2,3,4,5]">
+            <td><div class="skeleton" style="width:22px;height:11px"></div></td>
+            <td>
+              <div style="display:flex;align-items:center;gap:10px">
+                <div class="sk-img"></div>
+                <div>
+                  <div class="skeleton" style="width:120px;margin-bottom:5px"></div>
+                  <div class="skeleton" style="width:60px;height:10px"></div>
+                </div>
+              </div>
+            </td>
+            <td><div class="skeleton" style="width:80px"></div></td>
+            <td><div class="skeleton" style="width:70px"></div></td>
+            <td><div class="skeleton" style="width:60px"></div></td>
+            <td><div class="skeleton" style="width:90px"></div></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- ── EMPTY ──────────────────────────────────────────────── -->
+    <div *ngIf="!loading && getFilteredDons().length === 0" class="empty-state">
+      <div class="empty-icon">
+        <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M20 13V7a2 2 0 00-2-2h-3V3H9v2H6a2 2 0 00-2 2v6m16 0v5a2 2 0 01-2 2H6a2 2 0 01-2-2v-5m16 0H4"/>
+        </svg>
+      </div>
+      <p class="empty-title">Aucun résultat</p>
+      <p class="empty-sub">{{ searchQuery ? 'Essayez un autre terme.' : 'Aucun don matériel trouvé.' }}</p>
+    </div>
+
+    <!-- ── TABLE ─────────────────────────────────────────────── -->
+    <table *ngIf="!loading && getFilteredDons().length > 0" class="data-table">
+      <thead>
+        <tr>
+          <th class="row-index" style="padding-left:1.3rem">#</th>
+          <th>Don</th>
+          <th>Catégorie</th>
+          <th>Statut</th>
+          <th>Visibilité</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let don of getPaginatedDons(); let i = index">
+
+          <td class="row-index">{{ (currentPage - 1) * pageSize + i + 1 }}</td>
+
+          <!-- Don -->
+          <td>
+            <div class="don-cell">
+              <img
+                *ngIf="don.photoUrl"
+                [src]="apiUrl + don.photoUrl"
+                class="don-thumb"
+                [alt]="don.nom"
+                (error)="onImgError($event)"
+              />
+              <div *ngIf="!don.photoUrl" class="don-thumb-fallback">
+                <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01"/>
+                </svg>
+              </div>
+              <div>
+                <p class="don-name">{{ don.nom }}</p>
+                <p class="don-qty">× {{ don.quantite }} article(s)</p>
+              </div>
+            </div>
+          </td>
+
+          <!-- Catégorie -->
+          <td>
+            <span class="cat-chip">{{ don.categorie }}</span>
+          </td>
+
+          <!-- Statut -->
+          <td>
+            <span [class]="'badge ' + getStatutBadgeClass(don.statut)">
+              {{ getStatutLabel(don.statut) }}
+            </span>
+          </td>
+
+          <!-- Visibility -->
+          <td>
+            <span [class]="'ai-badge ' + (don.statut === 'EN_ATTENTE' ? 'suspect' : 'valide')">
+              <svg *ngIf="don.statut === 'EN_ATTENTE'" xmlns="http://www.w3.org/2000/svg" width="11" height="11" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 9v2m0 4h.01"/>
+              </svg>
+              <svg *ngIf="don.statut !== 'EN_ATTENTE'" xmlns="http://www.w3.org/2000/svg" width="11" height="11" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/>
+              </svg>
+              {{ don.statut === 'EN_ATTENTE' ? 'Masqué' : don.statut === 'REJETE' ? 'Retiré' : 'En ligne' }}
+            </span>
+          </td>
+
+          <!-- Actions -->
+          <td>
+            <div class="action-group">
+              <button class="btn-view" (click)="openModal(don)">
+                <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/>
+                </svg>
+                Voir
+              </button>
+              <button *ngIf="don.statut === 'EN_ATTENTE'" class="btn-validate" (click)="validerDon(don.id)">
+                <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/>
+                </svg>
+                Valider
+              </button>
+              <button *ngIf="don.statut === 'EN_ATTENTE'"
+                      class="btn-reject"
+                      (click)="rejeterDon(don.id)">
+                Rejeter
+              </button>
+            </div>
+          </td>
+
+        </tr>
+      </tbody>
+    </table>
+
+    <!-- ── PAGINATION ─────────────────────────────────────────── -->
+    <div *ngIf="!loading && getTotalPages() > 1" class="pagination-bar">
+      <span class="pagination-info">Page {{ currentPage }} / {{ getTotalPages() }} · {{ getFilteredDons().length }} entrée(s)</span>
+      <div class="pagination-controls">
+        <button class="page-btn" [disabled]="currentPage === 1" (click)="goToPage(1)">«</button>
+        <button class="page-btn" [disabled]="currentPage === 1" (click)="goToPage(currentPage - 1)">‹</button>
+        <button *ngFor="let p of getPageNumbers()" class="page-btn" [class.active]="p === currentPage" (click)="goToPage(p)">{{ p }}</button>
+        <button class="page-btn" [disabled]="currentPage === getTotalPages()" (click)="goToPage(currentPage + 1)">›</button>
+        <button class="page-btn" [disabled]="currentPage === getTotalPages()" (click)="goToPage(getTotalPages())">»</button>
+      </div>
+    </div>
+
+  </div>
+
+</div>
+
+<!-- ── MODAL ──────────────────────────────────────────────────────── -->
+<div *ngIf="isModalOpen" class="modal-backdrop" (click)="closeModal()">
+  <div class="modal-box" (click)="$event.stopPropagation()">
+
+    <button class="modal-close" (click)="closeModal()" aria-label="Fermer"><app-icon name="x" [size]="16"></app-icon></button>
+
+    <!-- Image -->
+    <img
+      *ngIf="selectedDon?.photoUrl"
+      [src]="apiUrl + selectedDon?.photoUrl"
+      class="modal-image"
+      [alt]="selectedDon?.nom"
+      (error)="onImgError($event)"
+    />
+    <div *ngIf="!selectedDon?.photoUrl" class="modal-image-fallback">
+      <svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01"/>
+      </svg>
+    </div>
+
+    <!-- Body -->
+    <div class="modal-body">
+
+      <!-- Suspect alert -->
+      <div *ngIf="selectedDon?.statut === 'EN_ATTENTE'" class="suspect-alert">
+        <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01M5.07 19h13.86c1.54 0 2.5-1.67 1.73-3L13.73 4c-.77-1.33-2.69-1.33-3.46 0L3.34 16c-.77 1.33.19 3 1.73 3z"/>
+        </svg>
+        Ce don a été <strong>masqué</strong> suite à des signalements de membres. Vous pouvez le traiter depuis la page Signalements.
+      </div>
+
+      <h2 class="modal-title">{{ selectedDon?.nom }}</h2>
+      <p class="modal-desc">{{ selectedDon?.description || 'Aucune description fournie.' }}</p>
+
+      <div class="modal-grid">
+
+        <div>
+          <p class="modal-field-label">Catégorie</p>
+          <p class="modal-field-value">{{ selectedDon?.categorie }}</p>
+        </div>
+
+        <div>
+          <p class="modal-field-label">Quantité</p>
+          <p class="modal-field-value" style="font-family:'JetBrains Mono',monospace">
+            × {{ selectedDon?.quantite }}
+          </p>
+        </div>
+
+        <div>
+          <p class="modal-field-label">Statut</p>
+          <span [class]="'badge ' + getStatutBadgeClass(selectedDon?.statut)">
+            {{ getStatutLabel(selectedDon?.statut) }}
+          </span>
+        </div>
+
+        <span
+  [class]="'ai-badge ' +
+    ((selectedDon?.statut === 'EN_ATTENTE' || selectedDon?.statut === 'REJETE')
+      ? 'suspect'
+      : 'valide')">
+
+  {{ selectedDon?.statut === 'EN_ATTENTE' ? 'Masqué' : selectedDon?.statut === 'REJETE' ? 'Retiré' : 'En ligne' }}
+
+</span>
+
+      </div>
+
+    </div>
+
+    <!-- Footer action -->
+    <div *ngIf="selectedDon?.statut === 'EN_ATTENTE'" class="modal-footer">
+      <button class="btn-validate-full" (click)="validerDon(selectedDon.id)">
+        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/>
+        </svg>
+        Valider ce don
+      </button>
+    </div>
+
+  </div>
+</div>

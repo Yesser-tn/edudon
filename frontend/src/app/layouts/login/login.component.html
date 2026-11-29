@@ -1,0 +1,509 @@
+<div class="ln-page">
+
+  <!-- ── LEFT PANEL ── -->
+  <div class="ln-panel">
+
+    <!-- Image layer -->
+    <img
+      src="assets/images/auth-panel.svg"
+      alt=""
+      class="ln-panel-img" />
+
+    <!-- Gradient overlay -->
+    <div class="ln-panel-overlay"></div>
+
+    <!-- Content -->
+    <div class="ln-panel-content">
+
+      <!-- Floating badge -->
+      <div class="ln-badge">
+        <span class="ln-badge-dot"></span>
+        {{ 'auth.brand' | t }}
+      </div>
+
+      <h2 class="ln-panel-title">
+        {{ 'auth.login.heroTitle1' | t }}<br/>{{ 'auth.login.heroTitle2' | t }}<br/>{{ 'auth.login.heroTitle3' | t }}
+      </h2>
+
+      <p class="ln-panel-sub">
+        {{ 'auth.login.heroText' | t }}
+      </p>
+
+      <!-- Divider line -->
+      <div class="ln-panel-divider"></div>
+
+      <!-- Quote -->
+      <blockquote class="ln-quote">
+        <p class="ln-quote-text">{{ 'auth.quote' | t }}</p>
+        <cite class="ln-quote-author">{{ 'auth.quoteBy' | t }}</cite>
+      </blockquote>
+
+    </div>
+  </div>
+
+  <!-- ── RIGHT PANEL ── -->
+  <div class="ln-form-side">
+
+    <div class="ln-card">
+      <div class="auth-lang"><app-lang-switch></app-lang-switch></div>
+
+      <!-- Logo -->
+      <div class="ln-logo-wrap">
+        <img src="assets/images/logo.png" alt="EduDon" class="ln-logo" />
+      </div>
+
+      <h1 class="ln-title">{{ 'auth.login.title' | t }}</h1>
+      <p class="ln-subtitle">{{ 'auth.login.subtitle' | t }}</p>
+
+      <form (ngSubmit)="onLogin()" autocomplete="off" class="ln-form">
+
+        <!-- Email -->
+        <div class="ln-field">
+          <label for="ln-email" class="ln-label">{{ 'common.email' | t }}</label>
+          <div class="ln-input-wrap">
+            <svg class="ln-input-icon" width="16" height="16" viewBox="0 0 24 24"
+              fill="none" stroke="currentColor" stroke-width="2"
+              stroke-linecap="round" stroke-linejoin="round">
+              <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/>
+              <polyline points="22,6 12,13 2,6"/>
+            </svg>
+            <input id="ln-email"
+              type="email"
+              [(ngModel)]="email"
+              name="email"
+              [attr.placeholder]="'pw.mailPh' | t"
+              required
+              class="ln-input" />
+          </div>
+        </div>
+
+        <!-- Password -->
+        <div class="ln-field">
+          <div class="ln-label-row">
+            <label for="ln-password" class="ln-label">{{ 'common.password' | t }}</label>
+            <a routerLink="/forgot-password" class="ln-forgot">{{ 'auth.login.forgot' | t }}</a>
+          </div>
+          <div class="ln-input-wrap">
+            <svg class="ln-input-icon" width="16" height="16" viewBox="0 0 24 24"
+              fill="none" stroke="currentColor" stroke-width="2"
+              stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/>
+              <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+            </svg>
+            <input id="ln-password"
+              type="password"
+              [(ngModel)]="password"
+              name="password"
+              autocomplete="current-password"
+              placeholder="••••••••"
+              required
+              class="ln-input" />
+          </div>
+        </div>
+
+        <!-- Error -->
+        <div *ngIf="errorMessage" class="ln-alert">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none"
+            stroke="currentColor" stroke-width="2.5"
+            stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="10"/>
+            <line x1="12" y1="8" x2="12" y2="12"/>
+            <line x1="12" y1="16" x2="12.01" y2="16"/>
+          </svg>
+          {{ errorMessage }}
+        </div>
+
+        <!-- Submit -->
+        <button type="submit" class="ln-btn">
+          {{ 'auth.login.submit' | t }}
+          <svg class="rtl-flip" width="16" height="16" viewBox="0 0 24 24" fill="none"
+            stroke="currentColor" stroke-width="2.5"
+            stroke-linecap="round" stroke-linejoin="round">
+            <line x1="5" y1="12" x2="19" y2="12"/>
+            <polyline points="12 5 19 12 12 19"/>
+          </svg>
+        </button>
+
+      </form>
+
+      <!-- Register link -->
+      <p class="ln-register-row">
+        {{ 'auth.login.noAccount' | t }}
+        <a routerLink="/register" class="ln-register-link">{{ 'auth.login.signup' | t }}</a>
+      </p>
+
+    </div>
+  </div>
+
+</div>
+
+<style>
+
+:host { display: block; }
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+/* ── Page layout ── */
+.ln-page {
+  display: flex;
+  min-height: 100vh;
+  font-family: 'DM Sans', 'Noto Sans Arabic', sans-serif;
+}
+
+/* ── LEFT PANEL ── */
+.ln-panel {
+  display: none;
+  position: relative;
+  width: 52%;
+  overflow: hidden;
+}
+
+@media (min-width: 1024px) {
+  .ln-panel { display: block; }
+}
+
+.ln-panel-img {
+  position: absolute;
+  inset: 0;
+  width: 100%; height: 100%;
+  object-fit: cover;
+  transform: scale(1.03);
+  animation: subtleZoom 18s ease-in-out infinite alternate;
+}
+@keyframes subtleZoom {
+  from { transform: scale(1.03); }
+  to   { transform: scale(1.08); }
+}
+
+.ln-panel-overlay {
+  position: absolute; inset: 0;
+  background: linear-gradient(
+    160deg,
+    rgba(0, 0, 0, 0.72) 0%,
+    rgba(0, 0, 0, 0.45) 50%,
+    rgba(0, 0, 0, 0.75) 100%
+  );
+}
+
+.ln-panel-content {
+  position: absolute; inset: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  padding: 56px 52px;
+  animation: contentIn .8s cubic-bezier(.22,1,.36,1) .1s both;
+}
+@keyframes contentIn {
+  from { opacity: 0; transform: translateY(20px); }
+  to   { opacity: 1; transform: none; }
+}
+
+/* Badge */
+.ln-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: rgba(255,255,255,0.12);
+  backdrop-filter: blur(8px);
+  border: 1px solid rgba(255,255,255,0.2);
+  border-radius: 99px;
+  padding: 6px 14px;
+  font-size: 12px;
+  font-weight: 500;
+  color: rgba(255,255,255,0.9);
+  letter-spacing: .4px;
+  margin-bottom: 28px;
+  width: fit-content;
+}
+.ln-badge-dot {
+  width: 7px; height: 7px;
+  border-radius: 50%;
+  background: #69f0ae;
+  box-shadow: 0 0 6px #69f0ae;
+  animation: dotPulse 2s ease-in-out infinite;
+}
+@keyframes dotPulse {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50%       { opacity: .6; transform: scale(1.3); }
+}
+
+/* Title */
+.ln-panel-title {
+  font-family: 'Fraunces', 'Noto Sans Arabic', serif;
+  font-size: clamp(32px, 3.2vw, 46px);
+  font-weight: 700;
+  color: #ffffff;
+  line-height: 1.15;
+  margin-bottom: 18px;
+  letter-spacing: -.5px;
+}
+
+.ln-panel-sub {
+  font-size: 15px;
+  line-height: 1.65;
+  color: rgba(255,255,255,0.72);
+  max-width: 380px;
+  margin-bottom: 32px;
+}
+
+.ln-panel-divider {
+  width: 48px; height: 2px;
+  background: linear-gradient(90deg, #69f0ae, transparent);
+  border-radius: 99px;
+  margin-bottom: 28px;
+}
+
+/* Quote */
+.ln-quote { margin-bottom: 40px; }
+.ln-quote-text {
+  font-family: 'Fraunces', 'Noto Sans Arabic', serif;
+  font-style: italic;
+  font-size: 16px;
+  line-height: 1.65;
+  color: rgba(255,255,255,0.88);
+  margin-bottom: 10px;
+}
+.ln-quote-author {
+  font-size: 12px;
+  font-style: normal;
+  color: rgba(255,255,255,0.45);
+  letter-spacing: .5px;
+}
+
+/* Stats */
+.ln-stats {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  background: rgba(255,255,255,0.08);
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(255,255,255,0.13);
+  border-radius: 14px;
+  padding: 16px 24px;
+  width: fit-content;
+}
+.ln-stat {
+  display: flex; flex-direction: column;
+  align-items: center; gap: 3px;
+}
+.ln-stat-num {
+  font-family: 'Fraunces', 'Noto Sans Arabic', serif;
+  font-size: 20px;
+  font-weight: 700;
+  color: #ffffff;
+}
+.ln-stat-label {
+  font-size: 11px;
+  color: rgba(255,255,255,0.5);
+  letter-spacing: .4px;
+}
+.ln-stat-sep {
+  width: 1px; height: 32px;
+  background: rgba(255,255,255,0.18);
+}
+
+/* ── RIGHT PANEL ── */
+.ln-form-side {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #f5f7f5;
+  padding: 40px 24px;
+  position: relative;
+  overflow: hidden;
+}
+
+/* Subtle bg texture */
+.ln-form-side::before {
+  content: '';
+  position: absolute;
+  width: 500px; height: 500px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(46,125,50,0.06), transparent 70%);
+  top: -180px; right: -180px;
+  pointer-events: none;
+}
+.ln-form-side::after {
+  content: '';
+  position: absolute;
+  width: 380px; height: 380px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(46,125,50,0.05), transparent 70%);
+  bottom: -120px; left: -120px;
+  pointer-events: none;
+}
+
+/* ── Card ── */
+.ln-card {
+  background: #ffffff;
+  border-radius: 24px;
+  box-shadow:
+    0 2px 4px rgba(0,0,0,0.04),
+    0 12px 40px rgba(27,94,32,0.09),
+    0 0 0 1px rgba(0,0,0,0.04);
+  width: 100%;
+  max-width: 420px;
+  padding: 44px 40px;
+  position: relative;
+  z-index: 1;
+  animation: cardIn .5s cubic-bezier(.22,1,.36,1) both;
+}
+@keyframes cardIn {
+  from { opacity: 0; transform: translateY(20px) scale(.98); }
+  to   { opacity: 1; transform: none; }
+}
+
+/* Logo */
+.ln-logo-wrap {
+  display: flex;
+  justify-content: center;
+  margin-bottom: 24px;
+}
+.ln-logo {
+  height: 80px;
+  mix-blend-mode: multiply;
+}
+
+/* Headings */
+.ln-title {
+  font-family: 'Fraunces', 'Noto Sans Arabic', serif;
+  font-size: 26px;
+  font-weight: 700;
+  color: #1a2e1a;
+  margin-bottom: 6px;
+  letter-spacing: -.3px;
+}
+.ln-subtitle {
+  font-size: 14px;
+  color: #718074;
+  margin-bottom: 32px;
+  line-height: 1.5;
+}
+
+/* Form */
+.ln-form { display: flex; flex-direction: column; gap: 0; }
+
+.ln-field { margin-bottom: 18px; }
+
+.ln-label {
+  display: block;
+  font-size: 13px;
+  font-weight: 600;
+  color: #3a4a3a;
+  margin-bottom: 7px;
+  letter-spacing: .2px;
+}
+
+.ln-label-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 7px;
+}
+
+.ln-forgot {
+  font-size: 12px;
+  font-weight: 500;
+  color: #2e7d32;
+  text-decoration: none;
+  transition: color .15s;
+}
+.ln-forgot:hover { color: #1b5e20; text-decoration: underline; }
+
+/* Input */
+.ln-input-wrap { position: relative; }
+
+.ln-input-icon {
+  position: absolute;
+  left: 14px; top: 50%;
+  transform: translateY(-50%);
+  color: #9aaa9a;
+  pointer-events: none;
+  transition: color .15s;
+}
+
+.ln-input {
+  width: 100%;
+  padding: 12px 16px 12px 42px;
+  border: 2px solid #d8e4d8;
+  border-radius: 12px;
+  background: #fafcfa;
+  font-family: 'DM Sans', 'Noto Sans Arabic', sans-serif;
+  font-size: 14px;
+  color: #1a2e1a;
+  outline: none;
+  transition: border-color .18s, box-shadow .18s, background .18s;
+}
+.ln-input::placeholder { color: #b0c0b0; }
+.ln-input:focus {
+  border-color: #2e7d32;
+  background: #ffffff;
+  box-shadow: 0 0 0 4px rgba(46,125,50,.10);
+}
+.ln-input:focus + .ln-input-icon { color: #2e7d32; }
+.ln-input-wrap:focus-within .ln-input-icon { color: #2e7d32; }
+
+/* Alert */
+.ln-alert {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: #fff1f0;
+  border: 1px solid #ffcdd2;
+  color: #c62828;
+  border-radius: 10px;
+  padding: 10px 14px;
+  font-size: 13px;
+  font-weight: 500;
+  margin-bottom: 16px;
+  animation: alertIn .25s ease both;
+}
+@keyframes alertIn {
+  from { opacity: 0; transform: translateY(-5px); }
+  to   { opacity: 1; transform: none; }
+}
+
+/* Button */
+.ln-btn {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 14px;
+  border: none;
+  border-radius: 12px;
+  background: linear-gradient(135deg, #2e7d32 0%, #43a047 100%);
+  color: #ffffff;
+  font-family: 'DM Sans', 'Noto Sans Arabic', sans-serif;
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: .3px;
+  cursor: pointer;
+  box-shadow: 0 4px 16px rgba(46,125,50,.28);
+  transition: opacity .18s, transform .14s, box-shadow .18s;
+  margin-top: 4px;
+  margin-bottom: 24px;
+}
+.ln-btn:hover {
+  opacity: .92;
+  transform: translateY(-1px);
+  box-shadow: 0 6px 20px rgba(46,125,50,.36);
+}
+.ln-btn:active { transform: translateY(0); }
+
+/* Register row */
+.ln-register-row {
+  text-align: center;
+  font-size: 13px;
+  color: #9aaa9a;
+}
+.ln-register-link {
+  font-weight: 600;
+  color: #2e7d32;
+  text-decoration: none;
+  margin-left: 4px;
+  transition: color .15s;
+}
+.ln-register-link:hover { color: #1b5e20; text-decoration: underline; }
+</style>
