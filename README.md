@@ -56,7 +56,7 @@ Once a request is accepted, the two people can write to each other, see the rout
 
 ```mermaid
 flowchart LR
-  N["Browser"] --> W["nginx<br/>Angular 17"]
+  N["Browser"] --> W["nginx<br/>Angular 21"]
   W -- "/api" --> B["Spring Boot 3.5<br/>Java 21"]
   B --> D[("PostgreSQL")]
   B --> F["Photos"]
