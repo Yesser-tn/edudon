@@ -1563,8 +1563,7 @@
 /* Fewer than three real notes: keep them centred rather than stuck to the left. */
 .edu-testi-grid--live { grid-template-columns: repeat(auto-fit, minmax(280px, 380px)); justify-content: center; }
 
-/* Language switch in the welcome page bar and mobile menu */
-.edu-nav__actions { display: flex; align-items: center; gap: .75rem; }
+/* Language switch in the mobile menu (the bar's own layout is set with .edu-nav__actions above). */
 .edu-mobile-menu__lang { display: flex; justify-content: center; padding: .5rem 0 .25rem; }
 
 /* Arabic: the hero card sits on the left, so the bottom-left chip moves to its right edge. */

@@ -4,7 +4,7 @@
 
   <div class="flex pt-14 min-h-screen">
 
-    <aside class="w-56 bg-gray-900 min-h-screen fixed left-0 top-14 bottom-0 flex flex-col">
+    <aside class="admin-sidebar w-56 bg-gray-900 min-h-screen fixed left-0 top-14 bottom-0 flex flex-col">
 
       <nav class="p-3 flex-1">
 
@@ -14,133 +14,135 @@
 
         <!-- DASHBOARD -->
         <a routerLink="/admin/dashboard"
-           routerLinkActive="bg-gray-700 text-white"
-           class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-gray-400 hover:bg-gray-800 hover:text-white transition mb-1 text-sm">
+          routerLinkActive="bg-gray-700 text-white"
+          class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-gray-400 hover:bg-gray-800 hover:text-white transition mb-1 text-sm">
 
           <svg xmlns="http://www.w3.org/2000/svg"
-               class="w-4 h-4"
-               fill="none"
-               viewBox="0 0 24 24"
-               stroke="currentColor">
-
-            <path stroke-linecap="round"
-                  stroke-linejoin="round"
-                  stroke-width="2"
-                  d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/>
-          </svg>
-
-          Dashboard
-        </a>
-
-        <!-- GESTION -->
-        <p class="text-gray-500 text-xs uppercase tracking-wider px-3 mb-2 mt-4">
-          Gestion
-        </p>
-
-        <!-- USERS -->
-        <a routerLink="/admin/users"
-           routerLinkActive="bg-gray-700 text-white"
-           class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-gray-400 hover:bg-gray-800 hover:text-white transition mb-1 text-sm">
-
-          <svg xmlns="http://www.w3.org/2000/svg"
-               class="w-4 h-4"
-               fill="none"
-               viewBox="0 0 24 24"
-               stroke="currentColor">
-
-            <path stroke-linecap="round"
-                  stroke-linejoin="round"
-                  stroke-width="2"
-                  d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/>
-          </svg>
-
-          Utilisateurs
-        </a>
-
-        <!-- DONS MATERIELS -->
-        <a routerLink="/admin/dons-materiels"
-           routerLinkActive="bg-gray-700 text-white"
-           class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-gray-400 hover:bg-gray-800 hover:text-white transition mb-1 text-sm">
-
-          <svg xmlns="http://www.w3.org/2000/svg"
-               class="w-4 h-4"
-               fill="none"
-               viewBox="0 0 24 24"
-               stroke="currentColor">
-
-            <path stroke-linecap="round"
-                  stroke-linejoin="round"
-                  stroke-width="2"
-                  d="M20 13V7a2 2 0 00-2-2h-3V3H9v2H6a2 2 0 00-2 2v6m16 0v5a2 2 0 01-2 2H6a2 2 0 01-2-2v-5m16 0H4"/>
-          </svg>
-
-          Dons
-        </a>
-
-        <!-- SIGNALEMENTS -->
-        <a routerLink="/admin/signalements"
-           routerLinkActive="bg-gray-700 text-white"
-           class="flex items-center justify-between gap-3 px-3 py-2.5 rounded-lg text-gray-400 hover:bg-gray-800 hover:text-white transition mb-1 text-sm">
-          <span class="flex items-center gap-3">
-            <app-icon name="alert" [size]="16"></app-icon>
-            Signalements
-          </span>
-          <span *ngIf="reportCount > 0" class="bg-red-500 text-white text-[10px] font-bold px-1.5 py-0.5 rounded-full">{{ reportCount }}</span>
-        </a>
-
-        <!-- REMERCIEMENTS -->
-        <a routerLink="/admin/remerciements"
-           routerLinkActive="bg-gray-700 text-white"
-           class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-gray-400 hover:bg-gray-800 hover:text-white transition mb-1 text-sm">
-          <app-icon name="heart" [size]="16"></app-icon>
-          Remerciements
-        </a>
-
-        <!-- DEMANDES -->
-        <a routerLink="/admin/demandes"
-           routerLinkActive="bg-gray-700 text-white"
-           class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-gray-400 hover:bg-gray-800 hover:text-white transition mb-1 text-sm">
-
-          <svg xmlns="http://www.w3.org/2000/svg"
-               class="w-4 h-4"
-               fill="none"
-               viewBox="0 0 24 24"
-               stroke="currentColor">
-
-            <path stroke-linecap="round"
-                  stroke-linejoin="round"
-                  stroke-width="2"
-                  d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/>
-          </svg>
-
-          Demandes
-        </a>
-              <a routerLink="/admin/categories" routerLinkActive="bg-gray-700 text-white"
-        class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-gray-400 hover:bg-gray-800 hover:text-white transition mb-1 text-sm">
-
-        <svg xmlns="http://www.w3.org/2000/svg"
             class="w-4 h-4"
             fill="none"
             viewBox="0 0 24 24"
             stroke="currentColor">
 
-          <path stroke-linecap="round"
+            <path stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/>
+            </svg>
+
+            Dashboard
+          </a>
+
+          <!-- GESTION -->
+          <p class="text-gray-500 text-xs uppercase tracking-wider px-3 mb-2 mt-4">
+            Gestion
+          </p>
+
+          <!-- USERS -->
+          <a routerLink="/admin/users"
+            routerLinkActive="bg-gray-700 text-white"
+            class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-gray-400 hover:bg-gray-800 hover:text-white transition mb-1 text-sm">
+
+            <svg xmlns="http://www.w3.org/2000/svg"
+              class="w-4 h-4"
+              fill="none"
+              viewBox="0 0 24 24"
+              stroke="currentColor">
+
+              <path stroke-linecap="round"
                 stroke-linejoin="round"
                 stroke-width="2"
-                d="M7 7h10M7 12h10M7 17h10M4 7h.01M4 12h.01M4 17h.01"/>
-        </svg>
+                d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/>
+              </svg>
 
-        Catégories
-      </a>
+              Utilisateurs
+            </a>
 
-      </nav>
+            <!-- DONS MATERIELS -->
+            <a routerLink="/admin/dons-materiels"
+              routerLinkActive="bg-gray-700 text-white"
+              class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-gray-400 hover:bg-gray-800 hover:text-white transition mb-1 text-sm">
 
-    </aside>
+              <svg xmlns="http://www.w3.org/2000/svg"
+                class="w-4 h-4"
+                fill="none"
+                viewBox="0 0 24 24"
+                stroke="currentColor">
 
-    <main class="ml-56 flex-1 p-6">
-      <router-outlet></router-outlet>
-    </main>
+                <path stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                  d="M20 13V7a2 2 0 00-2-2h-3V3H9v2H6a2 2 0 00-2 2v6m16 0v5a2 2 0 01-2 2H6a2 2 0 01-2-2v-5m16 0H4"/>
+                </svg>
 
-  </div>
+                Dons
+              </a>
 
-</div>
+              <!-- SIGNALEMENTS -->
+              <a routerLink="/admin/signalements"
+                routerLinkActive="bg-gray-700 text-white"
+                class="flex items-center justify-between gap-3 px-3 py-2.5 rounded-lg text-gray-400 hover:bg-gray-800 hover:text-white transition mb-1 text-sm">
+                <span class="flex items-center gap-3">
+                  <app-icon name="alert" [size]="16"></app-icon>
+                  Signalements
+                </span>
+                @if (reportCount() > 0) {
+                  <span class="bg-red-500 text-white text-[10px] font-bold px-1.5 py-0.5 rounded-full">{{ reportCount() }}</span>
+                }
+              </a>
+
+              <!-- REMERCIEMENTS -->
+              <a routerLink="/admin/remerciements"
+                routerLinkActive="bg-gray-700 text-white"
+                class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-gray-400 hover:bg-gray-800 hover:text-white transition mb-1 text-sm">
+                <app-icon name="heart" [size]="16"></app-icon>
+                Remerciements
+              </a>
+
+              <!-- DEMANDES -->
+              <a routerLink="/admin/demandes"
+                routerLinkActive="bg-gray-700 text-white"
+                class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-gray-400 hover:bg-gray-800 hover:text-white transition mb-1 text-sm">
+
+                <svg xmlns="http://www.w3.org/2000/svg"
+                  class="w-4 h-4"
+                  fill="none"
+                  viewBox="0 0 24 24"
+                  stroke="currentColor">
+
+                  <path stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                    d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/>
+                  </svg>
+
+                  Demandes
+                </a>
+                <a routerLink="/admin/categories" routerLinkActive="bg-gray-700 text-white"
+                  class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-gray-400 hover:bg-gray-800 hover:text-white transition mb-1 text-sm">
+
+                  <svg xmlns="http://www.w3.org/2000/svg"
+                    class="w-4 h-4"
+                    fill="none"
+                    viewBox="0 0 24 24"
+                    stroke="currentColor">
+
+                    <path stroke-linecap="round"
+                      stroke-linejoin="round"
+                      stroke-width="2"
+                      d="M7 7h10M7 12h10M7 17h10M4 7h.01M4 12h.01M4 17h.01"/>
+                    </svg>
+
+                    Catégories
+                  </a>
+
+                </nav>
+
+              </aside>
+
+              <main class="ml-56 flex-1 p-6">
+                <router-outlet></router-outlet>
+              </main>
+
+            </div>
+
+          </div>

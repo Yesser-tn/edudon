@@ -1,70 +1,44 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, computed, inject, signal } from '@angular/core';
+import { rxResource } from '@angular/core/rxjs-interop';
 import { HttpClient } from '@angular/common/http';
-import { CommonModule } from '@angular/common';
+
 import { FormsModule } from '@angular/forms';
 import { environment } from '../../../environments/environment';
 
 import { IconComponent } from '../../../_shared/icon/icon.component';
+import { MiniaturePipe } from '../../../_shared/miniature.pipe';
 
 @Component({
-  selector: 'app-dons-materiels',
-  standalone: true,
-  imports: [CommonModule, FormsModule, IconComponent],
-  templateUrl: './dons-materiels.component.html',
-  styleUrls: ['./dons-materiels.component.css']
+    selector: 'app-dons-materiels',
+    imports: [MiniaturePipe, FormsModule, IconComponent],
+    templateUrl: './dons-materiels.component.html',
+    styleUrls: ['./dons-materiels.component.css']
 })
-export class DonsMaterielsComponent implements OnInit {
+export class DonsMaterielsComponent {
+  private http = inject(HttpClient);
 
-  dons: any[] = [];
-
-  loading = false;
-
-  selectedDon: any = null;
-
-  isModalOpen = false;
 
   apiUrl = environment.apiUrl;
 
+  private res = rxResource({ stream: () => this.http.get<any[]>(`${this.apiUrl}/dons`) });
+  dons = computed<any[]>(() => this.res.hasValue() ? this.res.value().filter(d => d.type === 'MATERIEL') : []);
+  loading = this.res.isLoading;
+
+  selectedDon = signal<any>(null);
+  isModalOpen = signal(false);
+
   // ── Filters ─────────────────────────────────────────────────────
-  searchQuery     = '';
-  statutFilter    = 'all';
-  decisionFilter  = 'all';
-  showSuspectOnly = false;
+  searchQuery     = signal('');
+  statutFilter    = signal('all');
+  decisionFilter  = signal('all');
+  showSuspectOnly = signal(false);
 
   // ── Pagination ───────────────────────────────────────────────────
-  currentPage = 1;
+  currentPage = signal(1);
   pageSize    = 10;
 
-  constructor(private http: HttpClient) {}
-
-  ngOnInit(): void {
-    this.loadDons();
-  }
-
-  // ── Original functions (unchanged) ──────────────────────────────
-
   loadDons(): void {
-
-    this.loading = true;
-
-    this.http.get<any[]>(`${this.apiUrl}/dons`).subscribe({
-
-      next: (data) => {
-
-        this.dons = data.filter(
-          d => d.type === 'MATERIEL'
-        );
-
-        this.loading = false;
-      },
-
-      error: (err) => {
-
-        console.error(err);
-
-        this.loading = false;
-      }
-    });
+    this.res.reload();
   }
 
   validerDon(id: number): void {
@@ -105,16 +79,14 @@ export class DonsMaterielsComponent implements OnInit {
 
   openModal(don: any): void {
 
-    this.selectedDon = don;
-
-    this.isModalOpen = true;
+    this.selectedDon.set(don);
+    this.isModalOpen.set(true);
   }
 
   closeModal(): void {
 
-    this.selectedDon = null;
-
-    this.isModalOpen = false;
+    this.selectedDon.set(null);
+    this.isModalOpen.set(false);
   }
 
   getStatutClass(statut: string): string {
@@ -140,13 +112,13 @@ export class DonsMaterielsComponent implements OnInit {
 
   getCount(statut: string): number {
 
-    return this.dons.filter(
+    return this.dons().filter(
       d => d.statut === statut
     ).length;
   }
 
   getSuspiciousCount(): number {
-  return this.dons.filter(
+  return this.dons().filter(
     d => d.statut === 'EN_ATTENTE'
     ).length;
   }
@@ -182,58 +154,56 @@ export class DonsMaterielsComponent implements OnInit {
   // ── Filter logic ─────────────────────────────────────────────────
 
   onFilterChange(): void {
-    this.currentPage = 1;
+    this.currentPage.set(1);
   }
 
   clearFilters(): void {
-    this.searchQuery     = '';
-    this.statutFilter    = 'all';
-    this.decisionFilter  = 'all';
-    this.showSuspectOnly = false;
-    this.currentPage     = 1;
+    this.searchQuery.set('');
+    this.statutFilter.set('all');
+    this.decisionFilter.set('all');
+    this.showSuspectOnly.set(false);
+    this.currentPage.set(1);
   }
 
   toggleSuspectOnly(): void {
-    this.showSuspectOnly = !this.showSuspectOnly;
-    this.currentPage = 1;
+    this.showSuspectOnly.update(v => !v);
+    this.currentPage.set(1);
   }
 
-  getFilteredDons(): any[] {
-
-    let result = [...this.dons];
-
-    if (this.showSuspectOnly) {
+  private filteredDons = computed(() => {
+    let result = this.dons();
+    if (this.showSuspectOnly()) {
       result = result.filter(d => d.statut === 'EN_ATTENTE');
     }
-
-    if (this.searchQuery.trim()) {
-      const q = this.searchQuery.toLowerCase();
+    const q = this.searchQuery().trim().toLowerCase();
+    if (q) {
       result = result.filter(d =>
         (d.nom ?? '').toLowerCase().includes(q) ||
         (d.categorie ?? '').toLowerCase().includes(q)
       );
     }
-
-    if (this.statutFilter !== 'all') {
-      result = result.filter(d => d.statut === this.statutFilter);
+    const statut = this.statutFilter();
+    if (statut !== 'all') {
+      result = result.filter(d => d.statut === statut);
     }
-
-    if (this.decisionFilter !== 'all') {
-     if (this.decisionFilter === 'EN_ATTENTE') {
+    const decision = this.decisionFilter();
+    if (decision === 'EN_ATTENTE') {
       result = result.filter(d => d.statut === 'EN_ATTENTE');
-    } else if (this.decisionFilter === 'OK') {
+    } else if (decision === 'OK') {
       result = result.filter(d => d.statut !== 'EN_ATTENTE');
-}
     }
-
     return result;
+  });
+
+  getFilteredDons(): any[] {
+    return this.filteredDons();
   }
 
   // ── Pagination ───────────────────────────────────────────────────
 
   getPaginatedDons(): any[] {
     const filtered = this.getFilteredDons();
-    const start    = (this.currentPage - 1) * this.pageSize;
+    const start    = (this.currentPage() - 1) * this.pageSize;
     return filtered.slice(start, start + this.pageSize);
   }
 
@@ -243,12 +213,12 @@ export class DonsMaterielsComponent implements OnInit {
 
   goToPage(page: number): void {
     if (page < 1 || page > this.getTotalPages()) return;
-    this.currentPage = page;
+    this.currentPage.set(page);
   }
 
   getPageNumbers(): number[] {
     const total   = this.getTotalPages();
-    const current = this.currentPage;
+    const current = this.currentPage();
     const delta   = 2;
     const pages: number[] = [];
     const start = Math.max(1, current - delta);

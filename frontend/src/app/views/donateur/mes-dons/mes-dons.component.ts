@@ -1,9 +1,10 @@
 import { DateFrPipe, GovPipe, TranslatePipe } from '../../../_i18n/t.pipe';
 import { tr } from '../../../_i18n/i18n.service';
 import { CategoryPipe } from '../../../_i18n/cat.pipe';
-import { Component, OnInit } from '@angular/core';
+import { Component, computed, inject, signal } from '@angular/core';
+import { rxResource } from '@angular/core/rxjs-interop';
 import { HttpClient } from '@angular/common/http';
-import { CommonModule } from '@angular/common';
+
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { DonService } from '../../../_services/don.service';
@@ -16,65 +17,45 @@ import { PhotoGalleryComponent } from '../../../_shared/photo-gallery/photo-gall
 
 import { IconComponent } from '../../../_shared/icon/icon.component';
 import { ConfirmService } from '../../../_shared/feedback/confirm.service';
+import { MiniaturePipe } from '../../../_shared/miniature.pipe';
 
 @Component({
-  selector: 'app-mes-dons',
-  templateUrl: './mes-dons.component.html',
-  styleUrls: ['./mes-dons.component.css'],
-  standalone: true,
-  imports: [CommonModule, FormsModule, PhotoGalleryComponent, IconComponent, TranslatePipe, CategoryPipe, GovPipe, DateFrPipe]
+    selector: 'app-mes-dons',
+    templateUrl: './mes-dons.component.html',
+    styleUrls: ['./mes-dons.component.css'],
+    imports: [MiniaturePipe, FormsModule, PhotoGalleryComponent, IconComponent, TranslatePipe, CategoryPipe, GovPipe, DateFrPipe]
 })
-export class MesDonsComponent implements OnInit {
+export class MesDonsComponent {
+  private http = inject(HttpClient);
+  private router = inject(Router);
+  private donService = inject(DonService);
+  private toastr = inject(ToastrService);
+  private confirm = inject(ConfirmService);
 
-  dons: any[] = [];
-  filteredDons: any[] = [];          // what the template iterates over
 
-  selectedDon: any = null;
-  isModalOpen = false;
-  isEditMode = false;
+  private mine = rxResource({ stream: () => this.donService.getMesDonsMateriel() });
+  dons = computed<any[]>(() => this.mine.hasValue() ? this.mine.value() : []);
+
+  selectedDon = signal<any>(null);
+  isModalOpen = signal(false);
+  isEditMode = signal(false);
   /** Edit mode: existing photos the donor removes, and new files to add. */
-  removedPhotos: string[] = [];
-  newPhotos: { file: File; preview: string }[] = [];
+  removedPhotos = signal<string[]>([]);
+  newPhotos = signal<{ file: File; preview: string }[]>([]);
   readonly MAX_PHOTOS = 5;
-  viewMode: 'grid' | 'list' = 'list';
-  gallery: { photos: string[]; index: number; title: string } | null = null;
+  viewMode = signal<'grid' | 'list'>('list');
+  gallery = signal<{ photos: string[]; index: number; title: string } | null>(null);
 
   // ── Search & filter state ─────────────────────────────────────────────────
-  searchQuery  = '';
-  activeStatus = '';    // '' | 'EN_ATTENTE' | 'DISPONIBLE' | 'ASSIGNE' | 'DISTRIBUE'
+  searchQuery  = signal('');
+  activeStatus = signal('');    // '' | 'EN_ATTENTE' | 'DISPONIBLE' | 'ASSIGNE' | 'DISTRIBUE'
 
-  readonly statuses = [
-    { value: 'EN_ATTENTE', color: 'yellow' },
-    { value: 'DISPONIBLE', color: 'green'  },
-    { value: 'ASSIGNE',    color: 'blue'   },
-    { value: 'DISTRIBUE',  color: 'gray'   },
-  ];
-
-  apiUrl       = environment.apiUrl;
-  imageBaseUrl = environment.apiUrl;
-
-  constructor(
-    private http: HttpClient,
-    private router: Router,
-    private donService: DonService,
-    private toastr: ToastrService,
-    private confirm: ConfirmService
-  ) {}
-
-  ngOnInit(): void {
-    this.loadMesDons();
-  }
-
-  // ── Search / filter ────────────────────────────────────────────────────────
-
-  applyFilters() {
-    const q = this.searchQuery.toLowerCase().trim();
-
-    this.filteredDons = this.dons.filter(don => {
-      // Status filter
-      if (this.activeStatus && don.statut !== this.activeStatus) return false;
-
-      // Text search across relevant fields
+  /** What the template iterates over. */
+  filteredDons = computed(() => {
+    const q = this.searchQuery().toLowerCase().trim();
+    const status = this.activeStatus();
+    return this.dons().filter(don => {
+      if (status && don.statut !== status) return false;
       if (q) {
         const haystack = [
           don.articleNom,
@@ -85,10 +66,19 @@ export class MesDonsComponent implements OnInit {
         ].join(' ').toLowerCase();
         if (!haystack.includes(q)) return false;
       }
-
       return true;
     });
-  }
+  });
+
+  readonly statuses = [
+    { value: 'EN_ATTENTE', color: 'yellow' },
+    { value: 'DISPONIBLE', color: 'green'  },
+    { value: 'ASSIGNE',    color: 'blue'   },
+    { value: 'DISTRIBUE',  color: 'gray'   },
+  ];
+
+  apiUrl       = environment.apiUrl;
+  imageBaseUrl = environment.apiUrl;
 
   // ── Status helpers ─────────────────────────────────────────────────────────
 
@@ -106,16 +96,9 @@ export class MesDonsComponent implements OnInit {
     }
   }
 
-  // ── Original functions (unchanged) ────────────────────────────────────────
-
-  loadMesDons() {
-    this.donService.getMesDonsMateriel().subscribe({
-      next: (data) => {
-        this.dons = data;
-        this.applyFilters();          // initialise filteredDons
-      },
-      error: (err) => console.error(err)
-    });
+  /** Replaces one don in the loaded list (or drops it when `updated` is null). */
+  private patchDon(id: number, updated: any | null) {
+    this.mine.value.update(list => (list ?? []).flatMap(d => d.id !== id ? [d] : updated ? [updated] : []));
   }
 
   /** One click keeps the listing honest: the don stays visible (or comes back). */
@@ -123,8 +106,7 @@ export class MesDonsComponent implements OnInit {
     this.donService.confirmerDisponible(don.id).subscribe({
       next: (updated) => {
         // The card itself shows the change: no toast needed.
-        this.dons = this.dons.map(d => d.id === don.id ? { ...d, ...updated } : d);
-        this.applyFilters();
+        this.patchDon(don.id, { ...don, ...updated });
       },
       error: (err) => this.toastr.error(err.error?.message || tr('dons.confErr'))
     });
@@ -138,8 +120,7 @@ export class MesDonsComponent implements OnInit {
     if (!ok) return;
     this.donService.archiveDon(id).subscribe({
       next: () => {
-        this.dons = this.dons.filter(d => d.id !== id);
-        this.applyFilters();
+        this.patchDon(id, null);
         this.closeModal();
         this.toastr.success(tr('dons.done'));
       },
@@ -148,25 +129,26 @@ export class MesDonsComponent implements OnInit {
   }
 
   openModal(don: any) {
-    this.selectedDon = { ...don };
-    this.isEditMode  = false;
-    this.isModalOpen = true;
+    this.selectedDon.set({ ...don });
+    this.isEditMode.set(false);
+    this.isModalOpen.set(true);
   }
 
   openEditModal(don: any) {
-    this.selectedDon  = { ...don };
-    this.isEditMode   = true;
-    this.isModalOpen  = true;
-    this.removedPhotos = [];
-    this.newPhotos = [];
+    // A copy: the edit form binds straight to its fields with ngModel.
+    this.selectedDon.set({ ...don });
+    this.isEditMode.set(true);
+    this.isModalOpen.set(true);
+    this.removedPhotos.set([]);
+    this.newPhotos.set([]);
   }
 
   closeModal() {
-    this.isModalOpen  = false;
-    this.selectedDon  = null;
-    this.isEditMode   = false;
-    this.removedPhotos = [];
-    this.newPhotos = [];
+    this.isModalOpen.set(false);
+    this.selectedDon.set(null);
+    this.isEditMode.set(false);
+    this.removedPhotos.set([]);
+    this.newPhotos.set([]);
   }
 
   /** Current photos of a don (cover first), falling back to the single legacy photo. */
@@ -175,25 +157,21 @@ export class MesDonsComponent implements OnInit {
   }
 
   /** Photos kept while editing (existing minus removed). */
-  get keptPhotos(): string[] {
-    return this.photosOf(this.selectedDon).filter(u => !this.removedPhotos.includes(u));
-  }
+  keptPhotos = computed(() =>
+    this.photosOf(this.selectedDon()).filter(u => !this.removedPhotos().includes(u)));
 
-  get photoSlotsLeft(): number {
-    return this.MAX_PHOTOS - this.keptPhotos.length - this.newPhotos.length;
-  }
+  photoSlotsLeft = computed(() =>
+    this.MAX_PHOTOS - this.keptPhotos().length - this.newPhotos().length);
 
   toggleRemove(url: string) {
-    this.removedPhotos = this.removedPhotos.includes(url)
-      ? this.removedPhotos.filter(u => u !== url)
-      : [...this.removedPhotos, url];
+    this.removedPhotos.update(list => list.includes(url) ? list.filter(u => u !== url) : [...list, url]);
   }
 
   onFileSelected(event: any) {
     const files: File[] = Array.from(event.target.files ?? []);
     event.target.value = '';
     for (const file of files) {
-      if (this.photoSlotsLeft <= 0) {
+      if (this.photoSlotsLeft() <= 0) {
         this.toastr.warning(tr('give.max', { n: this.MAX_PHOTOS }));
         break;
       }
@@ -202,40 +180,41 @@ export class MesDonsComponent implements OnInit {
         continue;
       }
       const entry = { file, preview: '' };
-      this.newPhotos.push(entry);
+      this.newPhotos.update(list => [...list, entry]);
       const reader = new FileReader();
-      reader.onload = (e: any) => entry.preview = e.target.result;
+      reader.onload = (e: any) => this.newPhotos.update(list =>
+        list.map(p => p === entry ? { ...p, preview: e.target.result } : p));
       reader.readAsDataURL(file);
     }
   }
 
   removeNewPhoto(i: number) {
-    this.newPhotos.splice(i, 1);
+    this.newPhotos.update(list => list.filter((_, j) => j !== i));
   }
 
   readonly etats = ETATS;
   readonly etatLabel = etatLabel;
 
   /** Governorates, plus the current value when an older don used free text (so it is not lost). */
-  get regionOptions(): readonly string[] {
-    const current = this.selectedDon?.regionDisponibilite;
+  regionOptions = computed<readonly string[]>(() => {
+    const current = this.selectedDon()?.regionDisponibilite;
     return current && !GOUVERNORATS.includes(current) ? [current, ...GOUVERNORATS] : GOUVERNORATS;
-  }
+  });
 
   updateDon() {
+    const don = this.selectedDon();
     const formData = new FormData();
     const donData = {
-      quantite:             this.selectedDon.quantite,
-      regionDisponibilite:  this.selectedDon.regionDisponibilite,
-      etat:                 this.selectedDon.etat || null,
-      removePhotos:         this.removedPhotos
+      quantite:             don.quantite,
+      regionDisponibilite:  don.regionDisponibilite,
+      etat:                 don.etat || null,
+      removePhotos:         this.removedPhotos()
     };
     formData.append('don', new Blob([JSON.stringify(donData)], { type: 'application/json' }));
-    this.newPhotos.forEach(p => formData.append('photos', p.file));
-    this.http.put<any>(`${this.apiUrl}/dons/${this.selectedDon.id}`, formData).subscribe({
+    this.newPhotos().forEach(p => formData.append('photos', p.file));
+    this.http.put<any>(`${this.apiUrl}/dons/${don.id}`, formData).subscribe({
       next: (updated) => {
-        this.dons = this.dons.map(d => d.id === updated.id ? updated : d);
-        this.applyFilters();
+        this.patchDon(updated.id, updated);
         this.closeModal();
         this.toastr.success(tr('dons.saved'));
       },
@@ -245,10 +224,10 @@ export class MesDonsComponent implements OnInit {
 
   openGallery(don: any, index = 0) {
     const photos = this.photosOf(don).map(u => this.imageBaseUrl + u);
-    if (photos.length) this.gallery = { photos, index, title: don.articleNom || '' };
+    if (photos.length) this.gallery.set({ photos, index, title: don.articleNom || '' });
   }
 
   closeGallery() {
-    this.gallery = null;
+    this.gallery.set(null);
   }
 }

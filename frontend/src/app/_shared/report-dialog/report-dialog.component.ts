@@ -1,5 +1,5 @@
-import { Component, EventEmitter, HostListener, Input, Output } from '@angular/core';
-import { CommonModule } from '@angular/common';
+import { Component, HostListener, inject, input, output, signal } from '@angular/core';
+
 import { FormsModule } from '@angular/forms';
 import { DonService } from '../../_services/don.service';
 import { TranslatePipe } from '../../_i18n/t.pipe';
@@ -8,51 +8,54 @@ import { IconComponent } from '../icon/icon.component';
 
 /** Lets a member tell us that a don looks wrong. One report per member and per don. */
 @Component({
-  selector: 'app-report-dialog',
-  standalone: true,
-  imports: [CommonModule, FormsModule, IconComponent, TranslatePipe],
-  template: `
+    selector: 'app-report-dialog',
+    imports: [FormsModule, IconComponent, TranslatePipe],
+    template: `
     <div class="rd-backdrop" (click)="close()">
       <form class="rd" (click)="$event.stopPropagation()" (ngSubmit)="send()" role="dialog" aria-modal="true"
-            aria-labelledby="rd-title">
+        aria-labelledby="rd-title">
         <header class="rd-head">
           <div>
             <h2 id="rd-title">{{ 'rep.title' | t }}</h2>
-            <p>« {{ title }} » — {{ 'rep.anon' | t }}</p>
+            <p>« {{ title() }} » — {{ 'rep.anon' | t }}</p>
           </div>
           <button type="button" class="rd-x" (click)="close()" [attr.aria-label]="'common.close' | t"><app-icon name="x" [size]="16"></app-icon></button>
         </header>
-
+    
         <fieldset class="rd-options">
           <legend>{{ 'rep.what' | t }}</legend>
-          <label *ngFor="let m of motifs" class="rd-option" [class.rd-option--on]="motif === m">
-            <input type="radio" name="motif" [value]="m" [(ngModel)]="motif" />
-            <span>
-              <strong>{{ ('rep.' + m) | t }}</strong>
-              <small>{{ ('rep.' + m + 'h') | t }}</small>
-            </span>
-          </label>
+          @for (m of motifs; track m) {
+            <label class="rd-option" [class.rd-option--on]="motif() === m">
+              <input type="radio" name="motif" [value]="m" [(ngModel)]="motif" />
+              <span>
+                <strong>{{ ('rep.' + m) | t }}</strong>
+                <small>{{ ('rep.' + m + 'h') | t }}</small>
+              </span>
+            </label>
+          }
         </fieldset>
-
+    
         <label class="rd-comment">
-          <span>{{ 'rep.more' | t }} ({{ (motif === 'AUTRE' ? 'rep.req' : 'rep.opt') | t }})</span>
+          <span>{{ 'rep.more' | t }} ({{ (motif() === 'AUTRE' ? 'rep.req' : 'rep.opt') | t }})</span>
           <textarea name="commentaire" [(ngModel)]="commentaire" rows="3" maxlength="500"
-                    [attr.placeholder]="'rep.ph' | t"></textarea>
-          <small class="rd-count">{{ commentaire.length }}/500</small>
+          [attr.placeholder]="'rep.ph' | t"></textarea>
+          <small class="rd-count">{{ commentaire().length }}/500</small>
         </label>
-
-        <p *ngIf="error" class="rd-error"><app-icon name="alert" [size]="14"></app-icon> {{ error }}</p>
-
+    
+        @if (error()) {
+          <p class="rd-error"><app-icon name="alert" [size]="14"></app-icon> {{ error() }}</p>
+        }
+    
         <footer class="rd-actions">
           <button type="button" class="rd-btn rd-btn--ghost" (click)="close()">{{ 'common.cancel' | t }}</button>
-          <button type="submit" class="rd-btn rd-btn--danger" [disabled]="!canSend || sending">
-            {{ (sending ? 'rep.sending' : 'rep.send') | t }}
+          <button type="submit" class="rd-btn rd-btn--danger" [disabled]="!canSend || sending()">
+            {{ (sending() ? 'rep.sending' : 'rep.send') | t }}
           </button>
         </footer>
       </form>
     </div>
-  `,
-  styles: [`
+    `,
+    styles: [`
     .rd-backdrop { position: fixed; inset: 0; z-index: 250; background: rgba(15,23,42,.5);
       display: flex; align-items: center; justify-content: center; padding: 16px; }
     .rd { width: min(520px, 100%); max-height: calc(100vh - 32px); overflow-y: auto; background: #fff;
@@ -85,42 +88,42 @@ import { IconComponent } from '../icon/icon.component';
   `]
 })
 export class ReportDialogComponent {
-  @Input() donId!: number;
-  @Input() title = '';
-  @Output() closed = new EventEmitter<void>();
-  @Output() reported = new EventEmitter<string>();
+  private donService = inject(DonService);
+
+  readonly donId = input.required<number>();
+  readonly title = input('');
+  readonly closed = output<void>();
+  readonly reported = output<string>();
 
   readonly motifs = ['PHOTO_TROMPEUSE', 'ARTICLE_NON_SCOLAIRE', 'CONTENU_INAPPROPRIE', 'ARNAQUE', 'AUTRE'];
 
-  motif = '';
-  commentaire = '';
-  sending = false;
-  error = '';
-
-  constructor(private donService: DonService) {}
+  motif = signal('');
+  commentaire = signal('');
+  sending = signal(false);
+  error = signal('');
 
   get canSend(): boolean {
-    return !!this.motif && (this.motif !== 'AUTRE' || this.commentaire.trim().length > 0);
+    return !!this.motif() && (this.motif() !== 'AUTRE' || this.commentaire().trim().length > 0);
   }
 
   send(): void {
     if (!this.canSend) return;
-    this.sending = true;
-    this.error = '';
-    this.donService.signaler(this.donId, this.motif, this.commentaire.trim()).subscribe({
+    this.sending.set(true);
+    this.error.set('');
+    this.donService.signaler(this.donId(), this.motif(), this.commentaire().trim()).subscribe({
       next: () => {
-        this.sending = false;
+        this.sending.set(false);
         this.reported.emit(tr('rep.thanks'));
       },
       error: (err) => {
-        this.sending = false;
-        this.error = err.error?.message || tr('rep.err');
+        this.sending.set(false);
+        this.error.set(err.error?.message || tr('rep.err'));
       }
     });
   }
 
   close(): void {
-    if (!this.sending) this.closed.emit();
+    if (!this.sending()) this.closed.emit();
   }
 
   @HostListener('document:keydown.escape')

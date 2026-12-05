@@ -1,4 +1,4 @@
-import { Component, ElementRef, HostListener, OnDestroy, OnInit, ViewChild } from '@angular/core';
+import { Component, ElementRef, HostListener, OnDestroy, OnInit, ViewChild, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
@@ -14,6 +14,7 @@ import { ConfirmService } from '../../_shared/feedback/confirm.service';
 import { HandoverBarComponent } from '../../_shared/handover-bar/handover-bar.component';
 import { IconComponent } from '../../_shared/icon/icon.component';
 import { MeetingMapComponent } from '../../_shared/meeting-map/meeting-map.component';
+import { MiniaturePipe } from '../../_shared/miniature.pipe';
 
 type State = 'pending' | 'active' | 'done' | 'closed';
 
@@ -22,13 +23,19 @@ type State = 'pending' | 'active' | 'done' | 'closed';
  * /messages/:demandeId, so the address always says which conversation is on screen.
  */
 @Component({
-  selector: 'app-messages',
-  standalone: true,
-  imports: [CommonModule, FormsModule, RouterLink, HandoverBarComponent, IconComponent, MeetingMapComponent, TranslatePipe],
-  templateUrl: './messages.component.html',
-  styleUrls: ['./messages.component.css']
+    selector: 'app-messages',
+    imports: [MiniaturePipe, CommonModule, FormsModule, RouterLink, HandoverBarComponent, IconComponent, MeetingMapComponent, TranslatePipe],
+    templateUrl: './messages.component.html',
+    styleUrls: ['./messages.component.css']
 })
 export class MessagesComponent implements OnInit, OnDestroy {
+  private chatService = inject(ChatService);
+  private authService = inject(AuthService);
+  private router = inject(Router);
+  private route = inject(ActivatedRoute);
+  private toastr = inject(ToastrService);
+  private confirm = inject(ConfirmService);
+
 
   @ViewChild('scrollContainer') private scroller?: ElementRef<HTMLElement>;
   @ViewChild('box') private box?: ElementRef<HTMLTextAreaElement>;
@@ -37,16 +44,16 @@ export class MessagesComponent implements OnInit, OnDestroy {
   readonly ago = timeAgo;
   readonly time = messageTime;
 
-  chats: any[] = [];
-  selectedChat: any = null;
-  messages: any[] = [];
-  newMessage = '';
-  searchQuery = '';
+  chats = signal<any[]>([]);
+  selectedChat = signal<any>(null);
+  messages = signal<any[]>([]);
+  newMessage = signal('');
+  searchQuery = signal('');
   currentUserId!: number;
-  loading = true;    // the list
-  loaded = false;    // the open conversation
-  sending = false;
-  showMenu = false;
+  loading = signal(true);    // the list
+  loaded = signal(false);    // the open conversation
+  sending = signal(false);
+  showMenu = signal(false);
   readonly space: 'donateur' | 'beneficiaire';
 
   /** What was being written in each conversation, kept while looking at another one. */
@@ -56,14 +63,9 @@ export class MessagesComponent implements OnInit, OnDestroy {
   private poll: ReturnType<typeof setInterval> | null = null;
   private ticks = 0;
 
-  constructor(
-    private chatService: ChatService,
-    private authService: AuthService,
-    private router: Router,
-    private route: ActivatedRoute,
-    private toastr: ToastrService,
-    private confirm: ConfirmService
-  ) {
+  constructor() {
+    const route = this.route;
+
     this.space = route.parent?.snapshot.data['space'] === 'donateur' ? 'donateur' : 'beneficiaire';
   }
 
@@ -72,11 +74,11 @@ export class MessagesComponent implements OnInit, OnDestroy {
       this.currentUserId = user.id;
       this.subs.add(this.chatService.getMyChats().subscribe({
         next: chats => {
-          this.chats = chats;
-          this.loading = false;
+          this.chats.set(chats);
+          this.loading.set(false);
           this.subs.add(this.route.paramMap.subscribe(p => this.show(Number(p.get('demandeId')) || null)));
         },
-        error: () => { this.loading = false; this.toastr.error(tr('err.server')); }
+        error: () => { this.loading.set(false); this.toastr.error(tr('err.server')); }
       }));
     }));
     this.poll = setInterval(() => this.refresh(), 5000);
@@ -99,17 +101,17 @@ export class MessagesComponent implements OnInit, OnDestroy {
     if (!demandeId) {
       // Computers show the latest conversation; phones show the list first, since opening
       // a conversation marks it as read.
-      if (this.chats.length && !this.isPhone) this.go(this.chats[0].demande.id, true);
+      if (this.chats().length && !this.isPhone) this.go(this.chats()[0].demande.id, true);
       else this.select(null);
       return;
     }
-    const known = this.chats.find(c => c.demande?.id === demandeId);
+    const known = this.chats().find(c => c.demande?.id === demandeId);
     if (known) { this.select(known); return; }
     // Not in the list: first contact, or a conversation this member had removed.
     this.select(null);
     this.subs.add(this.chatService.getChatByDemande(demandeId).subscribe({
       next: (chat: any) => {
-        if (!this.chats.some(c => c.id === chat.id)) this.chats = [chat, ...this.chats];
+        if (!this.chats().some(c => c.id === chat.id)) this.chats.set([chat, ...this.chats()]);
         if (this.wanted === demandeId) this.select(chat);
       },
       error: err => {
@@ -132,15 +134,15 @@ export class MessagesComponent implements OnInit, OnDestroy {
   }
 
   private select(chat: any): void {
-    this.showMenu = false;
-    if (chat && chat.id === this.selectedChat?.id) return;
-    if (this.selectedChat) this.drafts.set(this.selectedChat.id, this.newMessage);
-    this.selectedChat = chat;
-    this.messages = [];
-    this.loaded = false;
-    this.newMessage = chat ? this.drafts.get(chat.id) ?? '' : '';
+    this.showMenu.set(false);
+    if (chat && chat.id === this.selectedChat()?.id) return;
+    if (this.selectedChat()) this.drafts.set(this.selectedChat().id, this.newMessage());
+    this.selectedChat.set(chat);
+    this.messages.set([]);
+    this.loaded.set(false);
+    this.newMessage.set(chat ? this.drafts.get(chat.id) ?? '' : '');
     if (!chat) return;
-    this.chats = this.chats.map(c => c.id === chat.id ? { ...c, nonLus: 0 } : c);
+    this.chats.set(this.chats().map(c => c.id === chat.id ? { ...c, nonLus: 0 } : c));
     this.loadMessages(true);
     setTimeout(() => this.grow());
   }
@@ -148,15 +150,15 @@ export class MessagesComponent implements OnInit, OnDestroy {
   // ── Messages ──────────────────────────────────────────────────────────────
 
   private loadMessages(first = false): void {
-    const id = this.selectedChat?.id;
+    const id = this.selectedChat()?.id;
     if (!id) return;
     this.chatService.getMessages(id).subscribe({
       next: list => {
-        if (this.selectedChat?.id !== id) return;   // closed or changed meanwhile
-        const grew = list[list.length - 1]?.id !== this.messages[this.messages.length - 1]?.id;
+        if (this.selectedChat()?.id !== id) return;   // closed or changed meanwhile
+        const grew = list[list.length - 1]?.id !== this.messages()[this.messages().length - 1]?.id;
         const atEnd = this.atEnd();
-        this.messages = list;
-        this.loaded = true;
+        this.messages.set(list);
+        this.loaded.set(true);
         // Never pull someone away from older messages they are reading.
         if (first || (grew && atEnd)) this.toEnd();
       },
@@ -165,23 +167,23 @@ export class MessagesComponent implements OnInit, OnDestroy {
   }
 
   send(): void {
-    const chat = this.selectedChat;
-    const text = this.newMessage.trim();
-    if (!chat || !text || this.sending) return;
-    this.sending = true;
+    const chat = this.selectedChat();
+    const text = this.newMessage().trim();
+    if (!chat || !text || this.sending()) return;
+    this.sending.set(true);
     this.chatService.sendMessage(chat.id, text).subscribe({
       next: (saved: any) => {
-        this.sending = false;
+        this.sending.set(false);
         this.drafts.delete(chat.id);
-        this.chats = this.chats.map(c => c.id === chat.id ? { ...c, lastMessage: text, lastMessageAt: saved.createdAt } : c);
-        if (this.selectedChat?.id !== chat.id) return;
-        if (!this.messages.some(m => m.id === saved.id)) this.messages = [...this.messages, saved];
-        if (this.newMessage.trim() === text) this.newMessage = '';   // unless they went on writing
+        this.chats.set(this.chats().map(c => c.id === chat.id ? { ...c, lastMessage: text, lastMessageAt: saved.createdAt } : c));
+        if (this.selectedChat()?.id !== chat.id) return;
+        if (!this.messages().some(m => m.id === saved.id)) this.messages.set([...this.messages(), saved]);
+        if (this.newMessage().trim() === text) this.newMessage.set('');   // unless they went on writing
         this.toEnd();
         setTimeout(() => this.grow());
       },
       error: err => {
-        this.sending = false;
+        this.sending.set(false);
         this.toastr.error(err.error?.message || tr('msg.notSent'));
       }
     });
@@ -206,26 +208,26 @@ export class MessagesComponent implements OnInit, OnDestroy {
   // ── Ready-made sentences, for people who find writing hard ────────────────
 
   get showSuggestions(): boolean {
-    return this.loaded && !this.newMessage.trim() && this.stateOf(this.selectedChat) === 'active';
+    return this.loaded() && !this.newMessage().trim() && this.stateOf(this.selectedChat()) === 'active';
   }
 
   private readonly donorSentences = ['qWhen', 'qWhereDonor', 'qHere', 'qOk'];
   private readonly receiverSentences = ['qHello', 'qWhen', 'qWhere', 'qOk'];
 
   get suggestions(): string[] {
-    return this.isDonor(this.selectedChat) ? this.donorSentences : this.receiverSentences;
+    return this.isDonor(this.selectedChat()) ? this.donorSentences : this.receiverSentences;
   }
 
   /** Fills the box: nothing is sent until the person presses send. */
   suggest(key: string): void {
-    this.newMessage = tr('msg.' + key);
+    this.newMessage.set(tr('msg.' + key));
     setTimeout(() => { this.grow(); this.box?.nativeElement.focus(); });
   }
 
   // ── Live refresh ──────────────────────────────────────────────────────────
 
   private refresh(): void {
-    if (document.hidden || this.loading) return;
+    if (document.hidden || this.loading()) return;
     this.loadMessages();
     if (++this.ticks % 3 === 0) this.refreshList();
   }
@@ -233,31 +235,31 @@ export class MessagesComponent implements OnInit, OnDestroy {
   private refreshList(): void {
     this.chatService.getMyChats().subscribe({
       next: fresh => {
-        const openId = this.selectedChat?.id;
-        this.chats = fresh.map(c => c.id === openId ? { ...c, nonLus: 0 } : c);
-        const same = this.chats.find(c => c.id === openId);
-        if (same) this.selectedChat = { ...this.selectedChat, ...same };   // accepted, confirmed, online…
+        const openId = this.selectedChat()?.id;
+        this.chats.set(fresh.map(c => c.id === openId ? { ...c, nonLus: 0 } : c));
+        const same = this.chats().find(c => c.id === openId);
+        if (same) this.selectedChat.set({ ...this.selectedChat(), ...same });   // accepted, confirmed, online…
       },
       error: () => {}
     });
   }
 
   onHandoverUpdated(updated: any): void {
-    this.selectedChat = { ...this.selectedChat, ...updated };
-    this.chats = this.chats.map(c => c.id === updated.id ? { ...c, ...updated } : c);
+    this.selectedChat.set({ ...this.selectedChat(), ...updated });
+    this.chats.set(this.chats().map(c => c.id === updated.id ? { ...c, ...updated } : c));
   }
 
   async hideConversation(): Promise<void> {
-    this.showMenu = false;
-    const chat = this.selectedChat;
+    this.showMenu.set(false);
+    const chat = this.selectedChat();
     const ok = await this.confirm.ask({
       title: tr('msg.hideQ'), message: tr('msg.hideMsg'), confirmLabel: tr('common.delete'), tone: 'danger'
     });
     if (!ok || !chat) return;
     this.chatService.hideConversation(chat.id).subscribe({
       next: () => {
-        this.chats = this.chats.filter(c => c.id !== chat.id);
-        if (this.selectedChat?.id === chat.id) { this.newMessage = ''; this.go(null, true); }
+        this.chats.set(this.chats().filter(c => c.id !== chat.id));
+        if (this.selectedChat()?.id === chat.id) { this.newMessage.set(''); this.go(null, true); }
         this.drafts.delete(chat.id);
       },
       error: err => this.toastr.error(err.error?.message || tr('err.generic'))
@@ -266,22 +268,22 @@ export class MessagesComponent implements OnInit, OnDestroy {
 
   /** Why nobody can write here now. */
   get closedReason(): string {
-    return ({ pending: 'msg.closedPending', active: 'msg.closedOther', done: 'msg.closedDone', closed: 'msg.closedOther' } as const)[this.stateOf(this.selectedChat)];
+    return ({ pending: 'msg.closedPending', active: 'msg.closedOther', done: 'msg.closedDone', closed: 'msg.closedOther' } as const)[this.stateOf(this.selectedChat())];
   }
 
   // ── For the template ──────────────────────────────────────────────────────
 
   @HostListener('document:click')
   @HostListener('document:keydown.escape')
-  closeMenu(): void { this.showMenu = false; }
+  closeMenu(): void { this.showMenu.set(false); }
 
   filteredChats(): any[] {
-    const q = this.searchQuery.trim().toLowerCase();
-    if (!q) return this.chats;
-    return this.chats.filter(c => (this.nameOf(this.other(c)) + ' ' + (c.demande?.don?.articleNom ?? '')).toLowerCase().includes(q));
+    const q = this.searchQuery().trim().toLowerCase();
+    if (!q) return this.chats();
+    return this.chats().filter(c => (this.nameOf(this.other(c)) + ' ' + (c.demande?.don?.articleNom ?? '')).toLowerCase().includes(q));
   }
 
-  get totalNonLus(): number { return this.chats.reduce((n, c) => n + (c.nonLus || 0), 0); }
+  get totalNonLus(): number { return this.chats().reduce((n, c) => n + (c.nonLus || 0), 0); }
 
   isDonor(chat: any): boolean { return chat?.donateur?.id === this.currentUserId; }
   other(chat: any): any { return this.isDonor(chat) ? chat.beneficiaire : chat.donateur; }
@@ -299,12 +301,12 @@ export class MessagesComponent implements OnInit, OnDestroy {
 
   showTime(i: number): boolean {
     if (i === 0) return true;
-    return new Date(this.messages[i].createdAt).getTime() - new Date(this.messages[i - 1].createdAt).getTime() >= 5 * 60000;
+    return new Date(this.messages()[i].createdAt).getTime() - new Date(this.messages()[i - 1].createdAt).getTime() >= 5 * 60000;
   }
 
   /** My last message: the only one that says whether it was read. */
   get lastOwnIndex(): number {
-    for (let i = this.messages.length - 1; i >= 0; i--) if (this.isMine(this.messages[i])) return i;
+    for (let i = this.messages().length - 1; i >= 0; i--) if (this.isMine(this.messages()[i])) return i;
     return -1;
   }
 

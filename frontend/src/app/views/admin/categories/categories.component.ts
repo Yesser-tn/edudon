@@ -1,8 +1,9 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, computed, inject, signal } from '@angular/core';
+import { rxResource } from '@angular/core/rxjs-interop';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { HttpClient } from '@angular/common/http';
-import { Observable } from 'rxjs';
+import { Observable, tap } from 'rxjs';
 import { ToastrService } from 'ngx-toastr';
 import { environment } from '../../../environments/environment';
 import { CategoryNames } from '../../../_i18n/cat.pipe';
@@ -12,48 +13,42 @@ interface SousCategorie { id: number; nom: string; nomEn: string | null; nomAr: 
 interface Categorie { id: number; nom: string; nomEn: string | null; nomAr: string | null; sousCategories: SousCategorie[]; }
 
 @Component({
-  selector: 'app-categories',
-  standalone: true,
-  imports: [CommonModule, FormsModule],
-  templateUrl: './categories.component.html',
-  styleUrls: ['./categories.component.css']
+    selector: 'app-categories',
+    imports: [CommonModule, FormsModule],
+    templateUrl: './categories.component.html',
+    styleUrls: ['./categories.component.css']
 })
-export class CategoriesComponent implements OnInit {
+export class CategoriesComponent {
+  private http = inject(HttpClient);
+  private confirm = inject(ConfirmService);
+  private toastr = inject(ToastrService);
+  private names = inject(CategoryNames);
 
-  categories: Categorie[] = [];
-  nom = '';
-  sousCategorieNom: { [key: number]: string } = {};
-  loading = false;
-  saving = false;
-
-  /** The row being edited: "c7" for a category, "s12" for a subcategory. */
-  editing = '';
-  form = { nom: '', nomEn: '', nomAr: '' };
 
   private readonly url = `${environment.apiUrl}/categories`;
 
-  constructor(private http: HttpClient, private confirm: ConfirmService,
-              private toastr: ToastrService, private names: CategoryNames) {}
+  private res = rxResource({
+    stream: () => this.http.get<Categorie[]>(this.url).pipe(
+      tap({ error: () => this.toastr.error("Les catégories n'ont pas pu être chargées.") }))
+  });
+  categories = computed<Categorie[]>(() => this.res.hasValue() ? this.res.value() : []);
+  /** First load only; reloads after a change count as saving. */
+  loading = computed(() => this.res.status() === 'loading');
+  private sending = signal(false);
+  saving = computed(() => this.sending() || this.res.status() === 'reloading');
 
-  ngOnInit(): void {
-    this.loading = true;
-    this.load();
-  }
+  nom = signal('');
+  /** Form buffers for "new subcategory", one per category (bound with ngModel). */
+  sousCategorieNom: { [key: number]: string } = {};
 
-  load(): void {
-    this.http.get<Categorie[]>(this.url).subscribe({
-      next: data => { this.categories = data; this.loading = false; this.saving = false; },
-      error: () => {
-        this.loading = false;
-        this.saving = false;
-        this.toastr.error("Les catégories n'ont pas pu être chargées.");
-      }
-    });
-  }
+  /** The row being edited: "c7" for a category, "s12" for a subcategory. */
+  editing = signal('');
+  /** Form buffer for the row being edited (bound with ngModel). */
+  form = { nom: '', nomEn: '', nomAr: '' };
 
   addCategory(): void {
-    const nom = this.nom.trim();
-    if (nom) this.run(this.http.post(this.url, { nom }), () => this.nom = '');
+    const nom = this.nom().trim();
+    if (nom) this.run(this.http.post(this.url, { nom }), () => this.nom.set(''));
   }
 
   addSousCategorie(id: number): void {
@@ -62,19 +57,20 @@ export class CategoriesComponent implements OnInit {
   }
 
   edit(key: string, item: Categorie | SousCategorie): void {
-    this.editing = key;
+    this.editing.set(key);
     this.form = { nom: item.nom, nomEn: item.nomEn ?? '', nomAr: item.nomAr ?? '' };
   }
 
   save(): void {
     if (!this.form.nom.trim()) return;
-    const id = this.editing.slice(1);
-    const path = this.editing[0] === 'c' ? id : `sous-categories/${id}`;
-    this.run(this.http.put(`${this.url}/${path}`, this.form), () => this.editing = '');
+    const editing = this.editing();
+    const id = editing.slice(1);
+    const path = editing[0] === 'c' ? id : `sous-categories/${id}`;
+    this.run(this.http.put(`${this.url}/${path}`, this.form), () => this.editing.set(''));
   }
 
   moveCategory(i: number, step: number): void {
-    this.run(this.http.put(`${this.url}/ordre`, this.moved(this.categories, i, step)));
+    this.run(this.http.put(`${this.url}/ordre`, this.moved(this.categories(), i, step)));
   }
 
   moveSous(c: Categorie, i: number, step: number): void {
@@ -101,7 +97,7 @@ export class CategoriesComponent implements OnInit {
   }
 
   getTotalSousCategories(): number {
-    return this.categories.reduce((total, c) => total + c.sousCategories.length, 0);
+    return this.categories().reduce((total, c) => total + c.sousCategories.length, 0);
   }
 
   trackId(_: number, item: { id: number }): number { return item.id; }
@@ -113,12 +109,12 @@ export class CategoriesComponent implements OnInit {
   }
 
   private run(request: Observable<unknown>, done?: () => void): void {
-    if (this.saving) return;
-    this.saving = true;
+    if (this.saving()) return;
+    this.sending.set(true);
     request.subscribe({
-      next: () => { done?.(); this.load(); this.names.reload(); },
+      next: () => { this.sending.set(false); done?.(); this.res.reload(); this.names.reload(); },
       error: err => {
-        this.saving = false;
+        this.sending.set(false);
         this.toastr.error(err.error?.message || "La modification n'a pas pu être enregistrée.");
       }
     });

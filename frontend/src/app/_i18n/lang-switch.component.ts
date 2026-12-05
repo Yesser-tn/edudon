@@ -1,20 +1,21 @@
-import { Component, Input } from '@angular/core';
-import { NgFor } from '@angular/common';
+import { Component, inject, input } from '@angular/core';
+
 import { I18nService, LANGS } from './i18n.service';
 
 /** FR · ع segmented switch. `tone="dark"` for dark backgrounds. */
 @Component({
-  selector: 'app-lang-switch',
-  standalone: true,
-  imports: [NgFor],
-  template: `
-    <div class="ls" [class.ls--dark]="tone === 'dark'" role="radiogroup" aria-label="Langue / اللغة">
-      <button *ngFor="let l of langs" type="button" role="radio" class="ls-btn"
-              [class.ls-btn--on]="i18n.lang() === l.code" [attr.aria-checked]="i18n.lang() === l.code"
-              [attr.lang]="l.code" [title]="l.label" (click)="i18n.set(l.code)">{{ l.short }}</button>
+    selector: 'app-lang-switch',
+    imports: [],
+    template: `
+    <div class="ls" [class.ls--dark]="tone() === 'dark'" role="radiogroup" aria-label="Langue / اللغة">
+      @for (l of langs; track l) {
+        <button type="button" role="radio" class="ls-btn"
+          [class.ls-btn--on]="i18n.lang() === l.code" [attr.aria-checked]="i18n.lang() === l.code"
+        [attr.lang]="l.code" [title]="l.label" (click)="i18n.set(l.code)">{{ l.short }}</button>
+      }
     </div>
-  `,
-  styles: [`
+    `,
+    styles: [`
     .ls { display: inline-flex; padding: 3px; gap: 2px; border-radius: 10px; background: #f1f5f9; border: 1px solid #e2e8f0; direction: ltr; }
     .ls-btn { min-width: 32px; height: 28px; padding: 0 8px; border: 0; border-radius: 7px; background: transparent;
       font: inherit; font-size: 12px; font-weight: 700; color: #64748b; cursor: pointer; transition: background .15s, color .15s; }
@@ -27,7 +28,8 @@ import { I18nService, LANGS } from './i18n.service';
   `]
 })
 export class LangSwitchComponent {
-  @Input() tone: 'light' | 'dark' = 'light';
+  i18n = inject(I18nService);
+
+  readonly tone = input<'light' | 'dark'>('light');
   readonly langs = LANGS;
-  constructor(public i18n: I18nService) {}
 }

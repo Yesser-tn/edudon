@@ -11,7 +11,7 @@
 [![CI](https://github.com/Yesser-tn/edudon/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Yesser-tn/edudon/actions/workflows/ci.yml)
 ![Java 21](https://img.shields.io/badge/Java-21-1b5e20)
 ![Spring Boot 3.5](https://img.shields.io/badge/Spring%20Boot-3.5-2e7d32)
-![Angular 17](https://img.shields.io/badge/Angular-17-1f6fb5)
+![Angular 21](https://img.shields.io/badge/Angular-21-1f6fb5)
 ![PostgreSQL](https://img.shields.io/badge/PostgreSQL-16%2B-1f6fb5)
 
 </div>
@@ -27,8 +27,8 @@ EduDon connects people who have school supplies to give with pupils, students an
 
 | Give | Receive |
 |---|---|
-| Publish an item with up to 5 photos | Search by category or keyword, in French or Arabic |
-| Choose who receives it | Request an item, or say what you are missing |
+| Publish an item with up to 5 photos | Search by category, keyword or region (your own governorate first), in French or Arabic |
+| Choose who receives it, or reserve it for someone who asked for it | Request an item, or say what you are missing |
 | Be notified when someone requests it | Be notified when an item matches your need |
 | Receive a thank-you note | Say thank you, with or without anonymous publication |
 
@@ -49,8 +49,9 @@ Once a request is accepted, the two people can write to each other, see the rout
 
 - **Two languages**, including simple Arabic: pages, errors, notifications and emails.
 - **Privacy**: phone number, email and date of birth are not shown to other members; GPS location is removed from photos; sharing your position is a choice, approximate by default and erased after the handover.
-- **Safety**: you can only write to someone once the donor has accepted. An item reported by three members is hidden until it is reviewed.
+- **Safety**: you can only write to someone once the donor has accepted. An item reported by three members is hidden until it is reviewed. Administrators are notified of every report, of handovers stuck for two weeks, and get a daily summary of new members.
 - **Simplicity**: large buttons, and ready-made sentences for people who find writing difficult.
+- **Installable**: on Android and computers, the browser offers to install EduDon like an app (icon on the home screen, full screen). iPhone users are shown how to add it from the Share menu. Screens open without a connection, and a new version is announced with a reload button.
 
 ## Architecture
 
@@ -83,7 +84,7 @@ The app is then available at http://localhost. Full guide (in French): [docs/DEP
 
 ### For development
 
-You need Java 21, Node 20 and PostgreSQL 16 or newer.
+You need Java 21, Node 22 or newer (CI uses 24) and PostgreSQL 16 or newer.
 
 ```bash
 createdb -U postgres smartschool_donate
@@ -100,18 +101,17 @@ npm ci
 npm start                # http://localhost:4200
 ```
 
+The installable-app part (service worker) only runs in a production build (`npm run build`), served over HTTPS or on localhost; `npm start` leaves it off so you always see your latest code.
+
 Flyway creates the tables on first start. Without `ADMIN_PASSWORD`, the first administrator gets a random password, shown only once in the logs.
 
 ## Quality
 
 - `npm run build` fails if a text is not translated.
 - A test fails if a server message has no Arabic version.
-- On every push to GitHub: build, tests and Docker images.
+- Frontend unit tests: `cd frontend && npm test`.
+- On every push to GitHub: build, backend and frontend tests, and Docker images.
 
 ## Contributing and reporting
 
 [Contribution guide (in French)](CONTRIBUTING.md) · [Report a security vulnerability (in French)](SECURITY.md)
-
-## Licence
-
-[AGPL-3.0](LICENSE). Anyone who runs a modified version for other people must share its source code. The EduDon name and logo are not covered by the licence.

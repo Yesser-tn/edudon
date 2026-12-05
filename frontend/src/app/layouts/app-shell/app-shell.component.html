@@ -1,74 +1,86 @@
-<app-navbar [showMenuButton]="true" [space]="space" (menuToggle)="sidebarOpen = !sidebarOpen"></app-navbar>
+<app-navbar [showMenuButton]="true" [space]="space()" (menuToggle)="sidebarOpen.set(!sidebarOpen())"></app-navbar>
 
 <div class="shell">
 
   <!-- Dark overlay behind the sidebar on small screens -->
-  <div class="shell-overlay" *ngIf="sidebarOpen" (click)="sidebarOpen = false"></div>
+  @if (sidebarOpen()) {
+    <div class="shell-overlay" (click)="sidebarOpen.set(false)"></div>
+  }
 
-  <aside class="shell-sidebar" [class.shell-sidebar--open]="sidebarOpen" [attr.aria-label]="'menu.title' | t">
+  <aside class="shell-sidebar" [class.shell-sidebar--open]="sidebarOpen()" [attr.aria-label]="'menu.title' | t">
 
     <!-- Who am I -->
     <div class="shell-user">
-      <div class="shell-avatar" [class.shell-avatar--blue]="space === 'beneficiaire'">{{ userInitials }}</div>
+      <div class="shell-avatar" [class.shell-avatar--blue]="space() === 'beneficiaire'">{{ userInitials() }}</div>
       <div class="shell-user-text">
-        <p class="shell-user-name">{{ userName }}</p>
-        <p class="shell-user-role">{{ spaceLabel | t }}</p>
+        <p class="shell-user-name">{{ userName() }}</p>
+        <p class="shell-user-role">{{ spaceLabel() | t }}</p>
       </div>
     </div>
 
     <!-- Giving / receiving switch: always visible, always one click -->
     <div class="shell-switch" role="tablist" [attr.aria-label]="'menu.chooseSpace' | t">
       <button type="button" role="tab"
-              class="shell-switch-btn"
-              [class.shell-switch-btn--active]="space === 'donateur'"
-              [attr.aria-selected]="space === 'donateur'"
-              [disabled]="switching"
-              (click)="switchTo('donateur')">
+        class="shell-switch-btn"
+        [class.shell-switch-btn--active]="space() === 'donateur'"
+        [attr.aria-selected]="space() === 'donateur'"
+        [disabled]="switching()"
+        (click)="switchTo('donateur')">
         <app-icon name="gift" [size]="15"></app-icon> {{ 'menu.iGive' | t }}
       </button>
       <button type="button" role="tab"
-              class="shell-switch-btn shell-switch-btn--blue"
-              [class.shell-switch-btn--active]="space === 'beneficiaire'"
-              [attr.aria-selected]="space === 'beneficiaire'"
-              [disabled]="switching"
-              (click)="switchTo('beneficiaire')">
+        class="shell-switch-btn shell-switch-btn--blue"
+        [class.shell-switch-btn--active]="space() === 'beneficiaire'"
+        [attr.aria-selected]="space() === 'beneficiaire'"
+        [disabled]="switching()"
+        (click)="switchTo('beneficiaire')">
         <app-icon name="inbox" [size]="15"></app-icon> {{ 'menu.iReceive' | t }}
       </button>
     </div>
-    <p class="shell-switch-help" *ngIf="space === 'user'">
-      {{ 'menu.spaceHelp' | t }}
-    </p>
+    @if (space() === 'user') {
+      <p class="shell-switch-help">
+        {{ 'menu.spaceHelp' | t }}
+      </p>
+    }
 
     <!-- Space menu -->
     <nav class="shell-nav">
-      <p class="shell-nav-title">{{ (space === 'donateur' ? 'menu.give' : space === 'beneficiaire' ? 'menu.receive' : 'menu.menu') | t }}</p>
-      <a *ngFor="let item of items"
-         class="shell-link"
-         [routerLink]="link(item.path)"
-         routerLinkActive="shell-link--active">
-        <svg class="shell-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-             stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path [attr.d]="item.icon"/></svg>
-        <span class="shell-link-text">
-          {{ item.label | t }}
-          <small *ngIf="item.hint">{{ item.hint | t }}</small>
-        </span>
-        <span *ngIf="item.badge && item.badge() > 0" class="shell-badge">{{ item.badge() }}</span>
-      </a>
+      <p class="shell-nav-title">{{ (space() === 'donateur' ? 'menu.give' : space() === 'beneficiaire' ? 'menu.receive' : 'menu.menu') | t }}</p>
+      @for (item of items(); track item) {
+        <a
+          class="shell-link"
+          [routerLink]="link(item.path)"
+          routerLinkActive="shell-link--active">
+          <svg class="shell-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+          stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path [attr.d]="item.icon"/></svg>
+          <span class="shell-link-text">
+            {{ item.label | t }}
+            @if (item.hint) {
+              <small>{{ item.hint | t }}</small>
+            }
+          </span>
+          @if (item.badge && item.badge() > 0) {
+            <span class="shell-badge">{{ item.badge() }}</span>
+          }
+        </a>
+      }
 
       <p class="shell-nav-title">{{ 'menu.account' | t }}</p>
-      <a *ngFor="let item of accountMenu"
-         class="shell-link"
-         [routerLink]="link(item.path)"
-         routerLinkActive="shell-link--active">
-        <svg class="shell-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-             stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path [attr.d]="item.icon"/></svg>
-        <span class="shell-link-text">{{ item.label | t }}</span>
-      </a>
+      @for (item of accountMenu; track item) {
+        <a
+          class="shell-link"
+          [routerLink]="link(item.path)"
+          routerLinkActive="shell-link--active">
+          <svg class="shell-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+          stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path [attr.d]="item.icon"/></svg>
+          <span class="shell-link-text">{{ item.label | t }}</span>
+        </a>
+      }
     </nav>
 
     <button type="button" class="shell-logout" (click)="logout()">
       <svg class="shell-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-           stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
         <path d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/>
       </svg>
       {{ 'menu.logout' | t }}

@@ -1,22 +1,23 @@
-import { Component } from '@angular/core';
-import { NgFor } from '@angular/common';
+import { Component, inject } from '@angular/core';
+
 import { I18nService, LANGS } from './i18n.service';
 
 /** First visit: one question, two big buttons, each in its own language. */
 @Component({
-  selector: 'app-lang-chooser',
-  standalone: true,
-  imports: [NgFor],
-  template: `
+    selector: 'app-lang-chooser',
+    imports: [],
+    template: `
     <div class="lc" role="dialog" aria-modal="true" aria-labelledby="lc-title">
       <div class="lc-card">
-        <img src="assets/images/logo.png" alt="" class="lc-logo" />
+        <img src="assets/images/logo.webp" alt="" class="lc-logo" />
         <h2 id="lc-title"><span lang="ar" dir="rtl">اختر لغتك</span><span lang="fr" dir="ltr">Choisissez votre langue</span></h2>
-        <button *ngFor="let l of langs" type="button" class="lc-btn" [attr.lang]="l.code" (click)="i18n.set(l.code)">{{ l.label }}</button>
+        @for (l of langs; track l) {
+          <button type="button" class="lc-btn" [attr.lang]="l.code" (click)="i18n.set(l.code)">{{ l.label }}</button>
+        }
       </div>
     </div>
-  `,
-  styles: [`
+    `,
+    styles: [`
     .lc { position: fixed; inset: 0; z-index: 1000; display: flex; align-items: center; justify-content: center; padding: 16px;
       background: rgba(15,23,42,.6); }
     .lc-card { width: min(380px, 100%); background: #fff; border-radius: 20px; padding: 28px 24px; display: flex;
@@ -29,6 +30,7 @@ import { I18nService, LANGS } from './i18n.service';
   `]
 })
 export class LangChooserComponent {
-  readonly langs = [...LANGS].reverse();   // Arabic first
-  constructor(public i18n: I18nService) {}
+  i18n = inject(I18nService);
+
+  readonly langs = [...LANGS].reverse();
 }

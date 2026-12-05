@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { testProviders } from '../../../testing/test-providers';
 
 import { VerifyEmailComponent } from './verify-email.component';
 
@@ -8,7 +9,8 @@ describe('VerifyEmailComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [VerifyEmailComponent]
+      imports: [VerifyEmailComponent],
+      providers: testProviders
     })
     .compileComponents();
     

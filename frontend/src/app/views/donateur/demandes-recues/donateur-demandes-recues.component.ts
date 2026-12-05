@@ -1,13 +1,15 @@
 import { GovPipe, TranslatePipe } from '../../../_i18n/t.pipe';
 import { tr } from '../../../_i18n/i18n.service';
 import { CategoryPipe } from '../../../_i18n/cat.pipe';
-import { Component, OnInit, OnDestroy } from '@angular/core';
-import { CommonModule } from '@angular/common';
+import { Component, computed, inject, signal } from '@angular/core';
+import { rxResource } from '@angular/core/rxjs-interop';
+
 import { DemandeService } from '../../../_services/demande.service';
 import { environment } from '../../../environments/environment';
 import { ActivatedRoute, Router } from '@angular/router';
 import { confianceBeneficiaire, membreDepuis } from '../../../_helpers/confiance';
 import { ToastrService } from 'ngx-toastr';
+import { MiniaturePipe } from '../../../_shared/miniature.pipe';
 
 interface ModalState {
   visible:  boolean;
@@ -19,95 +21,86 @@ interface ModalState {
 }
 
 @Component({
-  selector: 'app-donateur-demandes-recues',
-  standalone: true,
-  imports: [CommonModule, CategoryPipe, TranslatePipe, GovPipe],
-  templateUrl: './donateur-demandes-recues.component.html',
-  styleUrl: './donateur-demandes-recues.component.css'
+    selector: 'app-donateur-demandes-recues',
+    imports: [MiniaturePipe, CategoryPipe, TranslatePipe, GovPipe],
+    templateUrl: './donateur-demandes-recues.component.html',
+    styleUrl: './donateur-demandes-recues.component.css'
 })
-export class DonateurDemandesRecuesComponent implements OnInit, OnDestroy {
+export class DonateurDemandesRecuesComponent {
+  private demandeService = inject(DemandeService);
+  private route = inject(ActivatedRoute);
+  private router = inject(Router);
+  private toastr = inject(ToastrService);
 
-  groupedDemandes: any[] = [];
-  loading = true;
+
+  private received = rxResource({ stream: () => this.demandeService.getReceivedDemandes() });
+  groupedDemandes = computed<any[]>(() => this.received.hasValue() ? this.received.value() : []);
+  loading = this.received.isLoading;
   apiUrl  = environment.apiUrl;
 
-  modal: ModalState = { visible: false, action: null, targetId: null, title: '', desc: '', loading: false };
+  modal = signal<ModalState>({ visible: false, action: null, targetId: null, title: '', desc: '', loading: false });
 
 
-  // Family track record helpers (template)
+  // Beneficiary track record helpers (template)
   readonly confianceBeneficiaire = confianceBeneficiaire;
   readonly membreDepuis = membreDepuis;
 
-  constructor(
-    private demandeService: DemandeService,
-    private route: ActivatedRoute,
-    private router: Router,
-    private toastr: ToastrService
-  ) {}
-
-  ngOnInit(): void { this.loadDemandes(); }
-
-  ngOnDestroy(): void {
-  }
 
   // ── Data ──────────────────────────────────────────────────────
   loadDemandes(): void {
-    this.loading = true;
-    this.demandeService.getReceivedDemandes().subscribe({
-      next:  (data) => { this.groupedDemandes = data; this.loading = false; },
-      error: ()     => { this.loading = false; }
-    });
+    this.received.reload();
   }
 
   // ── Called by existing HTML buttons (acceptRequest / rejectRequest) ──
   acceptRequest(id: number): void {
-    this.modal = {
+    this.modal.set({
       visible:  true,
       action:   'accept',
       targetId: id,
       title:    tr('recv.yesQ'),
       desc:     tr('recv.yesT'),
       loading:  false
-    };
+    });
   }
 
   rejectRequest(id: number): void {
-    this.modal = {
+    this.modal.set({
       visible:  true,
       action:   'reject',
       targetId: id,
       title:    tr('recv.noQ'),
       desc:     tr('recv.noT'),
       loading:  false
-    };
+    });
   }
 
   // ── Modal controls (wired in HTML below) ─────────────────────
   closeModal(): void {
-    if (this.modal.loading) return;
-    this.modal.visible = false;
+    if (this.modal().loading) return;
+    this.modal.update(m => ({ ...m, visible: false }));
   }
 
   confirmModal(): void {
-    if (!this.modal.targetId || !this.modal.action) return;
-    this.modal.loading = true;
+    const { action, targetId } = this.modal();
+    if (!targetId || !action) return;
+    this.modal.update(m => ({ ...m, loading: true }));
 
-    const action$ = this.modal.action === 'accept'
-      ? this.demandeService.acceptDemande(this.modal.targetId)
-      : this.demandeService.rejectDemande(this.modal.targetId);
+    const action$ = action === 'accept'
+      ? this.demandeService.acceptDemande(targetId)
+      : this.demandeService.rejectDemande(targetId);
 
-    const successMsg = this.modal.action === 'accept'
+    const successMsg = action === 'accept'
       ? tr('recv.yesOk')
       : tr('recv.noOk');
 
     action$.subscribe({
       next: () => {
-        this.modal.visible = false;
+        this.modal.update(m => ({ ...m, visible: false }));
         this.showToast(successMsg, 'success');
         this.loadDemandes();
       },
       error: (err) => {
-        this.modal.loading = false;
+        this.modal.update(m => ({ ...m, loading: false }));
         this.showToast(err.error?.message || tr('err.generic'), 'error');
       }
     });

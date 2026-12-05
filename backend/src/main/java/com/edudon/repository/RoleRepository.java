@@ -1,0 +1,9 @@
+package com.edudon.repository;
+
+import org.springframework.data.jpa.repository.JpaRepository;
+
+import com.edudon.model.Role;
+
+public interface RoleRepository extends JpaRepository<Role, Long> {
+    Role findByNom(String nom);
+}

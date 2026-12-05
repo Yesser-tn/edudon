@@ -1,5 +1,5 @@
-import { Component, effect, untracked } from '@angular/core';
-import { CommonModule } from '@angular/common';
+import { Component, computed, effect, untracked, inject, signal } from '@angular/core';
+
 import { AppNotification, NotificationService } from '../../_services/notification.service';
 import { IconComponent } from '../../_shared/icon/icon.component';
 import { timeAgo } from '../../_helpers/time-ago';
@@ -10,36 +10,36 @@ interface Group { label: string; items: AppNotification[]; }
 
 /** Notification centre: filters, day groups, open / mark read / delete. */
 @Component({
-  selector: 'app-notifications',
-  standalone: true,
-  imports: [CommonModule, IconComponent, TranslatePipe],
-  templateUrl: './notifications.component.html',
-  styleUrl: './notifications.component.css'
+    selector: 'app-notifications',
+    imports: [IconComponent, TranslatePipe],
+    templateUrl: './notifications.component.html',
+    styleUrl: './notifications.component.css'
 })
 export class NotificationsComponent {
-  notifications: AppNotification[] = [];
-  filter: 'all' | 'unread' = 'all';
-  loading = true;
+  private notificationService = inject(NotificationService);
+  i18n = inject(I18nService);
 
-  constructor(private notificationService: NotificationService, public i18n: I18nService) {
+  notifications = signal<AppNotification[]>([]);
+  filter = signal<'all' | 'unread'>('all');
+  loading = signal(true);
+
+  constructor() {
     // The server words notifications: ask again when the language changes.
     effect(() => { this.i18n.lang(); untracked(() => this.load()); });
   }
 
   private load(): void {
     this.notificationService.getNotifications().subscribe({
-      next: n => { this.notifications = n; this.loading = false; },
-      error: () => this.loading = false
+      next: n => { this.notifications.set(n); this.loading.set(false); },
+      error: () => this.loading.set(false)
     });
   }
 
-  get unreadCount(): number {
-    return this.notifications.filter(n => !n.read).length;
-  }
+  unreadCount = computed(() => this.notifications().filter(n => !n.read).length);
 
   /** Today, yesterday, this week, earlier: newest first. */
-  get groups(): Group[] {
-    const list = this.filter === 'unread' ? this.notifications.filter(n => !n.read) : this.notifications;
+  groups = computed<Group[]>(() => {
+    const list = this.filter() === 'unread' ? this.notifications().filter(n => !n.read) : this.notifications();
     const startOfToday = new Date(); startOfToday.setHours(0, 0, 0, 0);
     const day = 86_400_000;
     const buckets: Group[] = [
@@ -53,7 +53,7 @@ export class NotificationsComponent {
       buckets[i].items.push(n);
     }
     return buckets.filter(g => g.items.length > 0);
-  }
+  });
 
   meta(n: AppNotification) {
     return this.notificationService.meta(n);
@@ -64,27 +64,32 @@ export class NotificationsComponent {
   }
 
   open(n: AppNotification): void {
+    if (!n.read) this.setRead(n.id, true);
     this.notificationService.open(n);
   }
 
   markRead(n: AppNotification, event: Event): void {
     event.stopPropagation();
     if (n.read) return;
-    n.read = true;
-    this.notificationService.markRead(n.id).subscribe({ error: () => n.read = false });
+    this.setRead(n.id, true);
+    this.notificationService.markRead(n.id).subscribe({ error: () => this.setRead(n.id, false) });
   }
 
   markAllRead(): void {
     this.notificationService.markAllAsRead().subscribe(() => {
-      this.notifications = this.notifications.map(n => ({ ...n, read: true }));
+      this.notifications.update(list => list.map(n => ({ ...n, read: true })));
     });
   }
 
   delete(n: AppNotification, event: Event): void {
     event.stopPropagation();
-    const before = this.notifications;
-    this.notifications = this.notifications.filter(x => x.id !== n.id);
-    this.notificationService.deleteNotification(n.id).subscribe({ error: () => this.notifications = before });
+    const before = this.notifications();
+    this.notifications.set(this.notifications().filter(x => x.id !== n.id));
+    this.notificationService.deleteNotification(n.id).subscribe({ error: () => this.notifications.set(before) });
+  }
+
+  private setRead(id: number, read: boolean): void {
+    this.notifications.update(list => list.map(n => n.id === id ? { ...n, read } : n));
   }
 
   trackById(_: number, n: AppNotification): number {

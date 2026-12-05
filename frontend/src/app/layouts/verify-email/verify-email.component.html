@@ -5,101 +5,105 @@
   <div class="ve-orb ve-orb-1"></div>
   <div class="ve-orb ve-orb-2"></div>
 
-  <div class="ve-card" [class.ve-card--success]="verified">
+  <div class="ve-card" [class.ve-card--success]="verified()">
 
     <!-- ── UNVERIFIED STATE ── -->
-    <div *ngIf="!verified" class="ve-body">
-
-      <!-- Icon -->
-      <div class="ve-icon-wrap">
-        <div class="ve-icon-ring"></div>
-        <span class="ve-icon"><app-icon name="mail" [size]="26"></app-icon></span>
+    @if (!verified()) {
+      <div class="ve-body">
+        <!-- Icon -->
+        <div class="ve-icon-wrap">
+          <div class="ve-icon-ring"></div>
+          <span class="ve-icon"><app-icon name="mail" [size]="26"></app-icon></span>
+        </div>
+        <!-- Heading -->
+        <h1 class="ve-title">{{ 'pw.verify' | t }}</h1>
+        <p class="ve-subtitle">
+          {{ 'pw.verifyS' | t }}<br/>
+          <span class="ve-email">{{ email() }}</span>
+        </p>
+        <!-- OTP inputs -->
+        <form (ngSubmit)="onVerify()" autocomplete="off">
+          <div class="ve-otp-row" role="group" dir="ltr" [attr.aria-label]="'pw.code6' | t">
+            @for (i of [0,1,2,3,4,5]; track i) {
+              <input [attr.aria-label]="'pw.digit' | t: { n: i + 1 }" [attr.autocomplete]="i === 0 ? 'one-time-code' : 'off'"
+                type="text"
+                inputmode="numeric"
+                maxlength="1"
+                class="ve-otp-cell"
+                [class.ve-otp-cell--filled]="digits()[i]"
+                [value]="digits()[i]"
+                (input)="onDigitInput($event, i)"
+                (keydown)="onDigitKeydown($event, i)"
+                (paste)="onPaste($event)"
+                #digitInput
+                />
+            }
+          </div>
+          <!-- Error -->
+          @if (errorMessage()) {
+            <div class="ve-alert ve-alert--error">
+              <span class="ve-alert-icon"><app-icon name="alert" [size]="15"></app-icon></span>
+              {{ errorMessage() }}
+            </div>
+          }
+          <!-- Resend success -->
+          @if (resendSuccess()) {
+            <div class="ve-alert ve-alert--success">
+              <span class="ve-alert-icon"><app-icon name="check" [size]="15"></app-icon></span>
+              {{ 'pw.newCode' | t }}
+            </div>
+          }
+          <button
+            type="submit"
+            class="ve-btn-primary"
+            [disabled]="code().length < 6">
+            @if (!loading()) {
+              <span>{{ 'pw.check' | t }}</span>
+            }
+            @if (loading()) {
+              <span class="ve-spinner"></span>
+            }
+          </button>
+        </form>
+        <!-- Resend -->
+        <div class="ve-resend-row">
+          <span class="ve-resend-label">{{ 'pw.notGot' | t }}</span>
+          <button
+            class="ve-resend-btn"
+            (click)="onResend()"
+            [disabled]="resendLoading() || countdown() > 0">
+            @if (resendLoading()) {
+              <span class="ve-spinner ve-spinner--sm"></span>
+            }
+            @if (!resendLoading() && countdown() === 0) {
+              <span>{{ 'pw.resend' | t }}</span>
+            }
+            @if (!resendLoading() && countdown() > 0) {
+              <span>{{ 'pw.resendIn' | t: { n: countdown() } }}</span>
+            }
+          </button>
+        </div>
+        <p class="ve-hint">{{ 'pw.spam' | t }}</p>
       </div>
-
-      <!-- Heading -->
-      <h1 class="ve-title">{{ 'pw.verify' | t }}</h1>
-      <p class="ve-subtitle">
-        {{ 'pw.verifyS' | t }}<br/>
-        <span class="ve-email">{{ email }}</span>
-      </p>
-
-      <!-- OTP inputs -->
-      <form (ngSubmit)="onVerify()" autocomplete="off">
-
-        <div class="ve-otp-row" role="group" dir="ltr" [attr.aria-label]="'pw.code6' | t">
-          <input [attr.aria-label]="'pw.digit' | t: { n: i + 1 }" [attr.autocomplete]="i === 0 ? 'one-time-code' : 'off'"
-            *ngFor="let i of [0,1,2,3,4,5]"
-            type="text"
-            inputmode="numeric"
-            maxlength="1"
-            class="ve-otp-cell"
-            [class.ve-otp-cell--filled]="digits[i]"
-            [value]="digits[i]"
-            (input)="onDigitInput($event, i)"
-            (keydown)="onDigitKeydown($event, i)"
-            (paste)="onPaste($event)"
-            #digitInput
-          />
-        </div>
-
-        <!-- Error -->
-        <div *ngIf="errorMessage" class="ve-alert ve-alert--error">
-          <span class="ve-alert-icon"><app-icon name="alert" [size]="15"></app-icon></span>
-          {{ errorMessage }}
-        </div>
-
-        <!-- Resend success -->
-        <div *ngIf="resendSuccess" class="ve-alert ve-alert--success">
-          <span class="ve-alert-icon"><app-icon name="check" [size]="15"></app-icon></span>
-          {{ 'pw.newCode' | t }}
-        </div>
-
-        <button
-          type="submit"
-          class="ve-btn-primary"
-          [disabled]="code.length < 6">
-          <span *ngIf="!loading">{{ 'pw.check' | t }}</span>
-          <span *ngIf="loading" class="ve-spinner"></span>
-        </button>
-
-      </form>
-
-      <!-- Resend -->
-      <div class="ve-resend-row">
-        <span class="ve-resend-label">{{ 'pw.notGot' | t }}</span>
-        <button
-          class="ve-resend-btn"
-          (click)="onResend()"
-          [disabled]="resendLoading || countdown > 0">
-          <span *ngIf="resendLoading" class="ve-spinner ve-spinner--sm"></span>
-          <span *ngIf="!resendLoading && countdown === 0">{{ 'pw.resend' | t }}</span>
-          <span *ngIf="!resendLoading && countdown > 0">{{ 'pw.resendIn' | t: { n: countdown } }}</span>
-        </button>
-      </div>
-
-      <p class="ve-hint">{{ 'pw.spam' | t }}</p>
-
-    </div>
+    }
 
     <!-- ── VERIFIED STATE ── -->
-    <div *ngIf="verified" class="ve-body ve-body--center">
-
-      <div class="ve-success-icon">
-        <svg viewBox="0 0 52 52" class="ve-checkmark">
-          <circle class="ve-checkmark-circle" cx="26" cy="26" r="25" fill="none"/>
-          <path class="ve-checkmark-check" fill="none" d="M14 27l8 8 16-16"/>
-        </svg>
+    @if (verified()) {
+      <div class="ve-body ve-body--center">
+        <div class="ve-success-icon">
+          <svg viewBox="0 0 52 52" class="ve-checkmark">
+            <circle class="ve-checkmark-circle" cx="26" cy="26" r="25" fill="none"/>
+            <path class="ve-checkmark-check" fill="none" d="M14 27l8 8 16-16"/>
+          </svg>
+        </div>
+        <h1 class="ve-title ve-title--success">{{ 'pw.ok' | t }}</h1>
+        <p class="ve-subtitle">{{ 'pw.okS' | t }}</p>
+        <p class="ve-redirect-label">{{ 'pw.redirect' | t }}</p>
+        <div class="ve-progress-track">
+          <div class="ve-progress-bar"></div>
+        </div>
       </div>
-
-      <h1 class="ve-title ve-title--success">{{ 'pw.ok' | t }}</h1>
-      <p class="ve-subtitle">{{ 'pw.okS' | t }}</p>
-      <p class="ve-redirect-label">{{ 'pw.redirect' | t }}</p>
-
-      <div class="ve-progress-track">
-        <div class="ve-progress-bar"></div>
-      </div>
-
-    </div>
+    }
 
   </div>
 

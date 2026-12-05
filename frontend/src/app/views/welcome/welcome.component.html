@@ -1,9 +1,9 @@
 
-<nav class="edu-nav" [class.edu-nav--scrolled]="isScrolled">
+<nav class="edu-nav" [class.edu-nav--scrolled]="isScrolled()">
   <div class="edu-nav__inner">
 
     <a routerLink="/" class="edu-nav__logo">
-      <img src="assets/images/logo_transpaernt.png" alt="EduDon" class="edu-nav__logo-img" />
+      <img src="assets/images/logo_transpaernt.webp" alt="EduDon" class="edu-nav__logo-img" />
     </a>
 
     <div class="edu-nav__links">
@@ -19,13 +19,13 @@
       <a routerLink="/register" class="edu-btn edu-btn--primary">{{ 'home.nav.signup' | t }}</a>
     </div>
 
-    <button class="edu-hamburger" [class.edu-hamburger--open]="mobileMenuOpen"
-            (click)="toggleMobileMenu()" [attr.aria-label]="'menu.title' | t">
+    <button class="edu-hamburger" [class.edu-hamburger--open]="mobileMenuOpen()"
+      (click)="toggleMobileMenu()" [attr.aria-label]="'menu.title' | t">
       <span></span><span></span><span></span>
     </button>
   </div>
 
-  <div class="edu-mobile-menu" [class.edu-mobile-menu--open]="mobileMenuOpen">
+  <div class="edu-mobile-menu" [class.edu-mobile-menu--open]="mobileMenuOpen()">
     <a href="#accueil"           class="edu-mobile-menu__link" (click)="closeMobileMenu()">{{ 'home.nav.home' | t }}</a>
     <a href="#fonctionnalites"   class="edu-mobile-menu__link" (click)="closeMobileMenu()">{{ 'home.nav.features' | t }}</a>
     <a href="#comment-ca-marche" class="edu-mobile-menu__link" (click)="closeMobileMenu()">{{ 'home.nav.how' | t }}</a>
@@ -40,8 +40,8 @@
 
 
 <!-- ────────────────────────────────────────────────────────────────
-     HERO
-     ──────────────────────────────────────────────────────────────── -->
+HERO
+──────────────────────────────────────────────────────────────── -->
 <section id="accueil" class="edu-hero">
 
   <!-- Ambient background shapes -->
@@ -75,7 +75,7 @@
           {{ 'home.hero.cta' | t }}
         </a>
         <a href="#fonctionnalites" class="edu-btn edu-btn--hero-secondary"
-           (click)="scrollTo('fonctionnalites',$event)">
+          (click)="scrollTo('fonctionnalites',$event)">
           {{ 'home.hero.discover' | t }}
           <svg class="rtl-flip" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3"/></svg>
         </a>
@@ -120,12 +120,12 @@
           </div>
         </div>
 
-        <ng-container *ngIf="impact && impact.donsPublies > 0">
+        @if (impact() && impact()!.donsPublies > 0) {
           <div class="edu-progress">
-            <div class="edu-progress__bar" [style.--fill]="tauxRemise + '%'"></div>
+            <div class="edu-progress__bar" [style.--fill]="tauxRemise() + '%'"></div>
           </div>
-          <p class="edu-progress__label">{{ 'home.hero.rate' | t: { n: tauxRemise } }}</p>
-        </ng-container>
+          <p class="edu-progress__label">{{ 'home.hero.rate' | t: { n: tauxRemise() } }}</p>
+        }
       </div>
 
       <!-- Floating chips -->
@@ -149,10 +149,12 @@
         </div>
       </div>
 
-      <div class="edu-chip edu-chip--live" *ngIf="impact && impact.donsCeMois > 0">
-        <span class="edu-live-dot"></span>
-        {{ i18n.tn('home.hero.newThisMonth', impact.donsCeMois, { n: formatCount(impact.donsCeMois) }) }}
-      </div>
+      @if (impact() && impact()!.donsCeMois > 0) {
+        <div class="edu-chip edu-chip--live">
+          <span class="edu-live-dot"></span>
+          {{ i18n.tn('home.hero.newThisMonth', impact()!.donsCeMois, { n: formatCount(impact()!.donsCeMois) }) }}
+        </div>
+      }
 
     </div>
   </div>
@@ -165,8 +167,8 @@
 
 
 <!-- ────────────────────────────────────────────────────────────────
-     STATISTICS
-     ──────────────────────────────────────────────────────────────── -->
+STATISTICS
+──────────────────────────────────────────────────────────────── -->
 <section class="edu-stats">
   <div class="edu-container">
 
@@ -181,43 +183,51 @@
         <div class="edu-stat-card__icon-wrap" style="--icon-bg: #eff6ff; --icon-color: #3b82f6;">
           <app-icon name="gift" [size]="24"></app-icon>
         </div>
-        <div class="edu-stat-card__number">{{ formatCount(shown.donsPublies) }}</div>
+        <div class="edu-stat-card__number">{{ formatCount(shown().donsPublies) }}</div>
         <div class="edu-stat-card__label">{{ 'home.stats.offered' | t }}</div>
-        <div class="edu-stat-card__trend" *ngIf="impact && impact.donsCeMois > 0">
-          <app-icon name="trendUp" [size]="12"></app-icon> {{ 'home.stats.thisMonth' | t: { n: formatCount(impact.donsCeMois) } }}
-        </div>
+        @if (impact() && impact()!.donsCeMois > 0) {
+          <div class="edu-stat-card__trend">
+            <app-icon name="trendUp" [size]="12"></app-icon> {{ 'home.stats.thisMonth' | t: { n: formatCount(impact()!.donsCeMois) } }}
+          </div>
+        }
       </div>
 
       <div class="edu-stat-card edu-fade-up" style="--delay:.1s">
         <div class="edu-stat-card__icon-wrap" style="--icon-bg: #f0fdf4; --icon-color: #22c55e;">
           <app-icon name="handshake" [size]="24"></app-icon>
         </div>
-        <div class="edu-stat-card__number">{{ formatCount(shown.remisesTerminees) }}</div>
+        <div class="edu-stat-card__number">{{ formatCount(shown().remisesTerminees) }}</div>
         <div class="edu-stat-card__label">{{ 'home.stats.handovers' | t }}</div>
-        <div class="edu-stat-card__trend" *ngIf="impact && impact.remisesCeMois > 0">
-          <app-icon name="trendUp" [size]="12"></app-icon> {{ 'home.stats.thisMonth' | t: { n: formatCount(impact.remisesCeMois) } }}
-        </div>
-        <div class="edu-stat-card__trend edu-stat-card__trend--muted" *ngIf="impact && impact.remisesCeMois === 0">
-          {{ 'home.stats.confirmedBoth' | t }}
-        </div>
+        @if (impact() && impact()!.remisesCeMois > 0) {
+          <div class="edu-stat-card__trend">
+            <app-icon name="trendUp" [size]="12"></app-icon> {{ 'home.stats.thisMonth' | t: { n: formatCount(impact()!.remisesCeMois) } }}
+          </div>
+        }
+        @if (impact() && impact()!.remisesCeMois === 0) {
+          <div class="edu-stat-card__trend edu-stat-card__trend--muted">
+            {{ 'home.stats.confirmedBoth' | t }}
+          </div>
+        }
       </div>
 
       <div class="edu-stat-card edu-fade-up" style="--delay:.2s">
         <div class="edu-stat-card__icon-wrap" style="--icon-bg: #faf5ff; --icon-color: #8b5cf6;">
           <app-icon name="heart" [size]="24"></app-icon>
         </div>
-        <div class="edu-stat-card__number">{{ formatCount(shown.famillesAidees) }}</div>
+        <div class="edu-stat-card__number">{{ formatCount(shown().famillesAidees) }}</div>
         <div class="edu-stat-card__label">{{ 'home.stats.families' | t }}</div>
-        <div class="edu-stat-card__trend edu-stat-card__trend--muted" *ngIf="impact && impact.donateursAyantDonne > 0">
-          {{ i18n.tn('home.stats.thanksTo', impact.donateursAyantDonne, { n: formatCount(impact.donateursAyantDonne) }) }}
-        </div>
+        @if (impact() && impact()!.donateursAyantDonne > 0) {
+          <div class="edu-stat-card__trend edu-stat-card__trend--muted">
+            {{ i18n.tn('home.stats.thanksTo', impact()!.donateursAyantDonne, { n: formatCount(impact()!.donateursAyantDonne) }) }}
+          </div>
+        }
       </div>
 
       <div class="edu-stat-card edu-fade-up" style="--delay:.3s">
         <div class="edu-stat-card__icon-wrap" style="--icon-bg: #fffbeb; --icon-color: #f59e0b;">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"/></svg>
         </div>
-        <div class="edu-stat-card__number">{{ formatCount(shown.membres) }}</div>
+        <div class="edu-stat-card__number">{{ formatCount(shown().membres) }}</div>
         <div class="edu-stat-card__label">{{ 'home.stats.members' | t }}</div>
         <div class="edu-stat-card__trend edu-stat-card__trend--muted">{{ 'home.stats.membersSub' | t }}</div>
       </div>
@@ -225,39 +235,44 @@
     </div>
 
     <!-- Live activity: real, anonymous (sub-category + governorate only) -->
-    <div class="edu-live" *ngIf="hasActivity">
-      <div class="edu-live__head">
-        <span class="edu-live-dot"></span>
-        <h3>{{ 'home.stats.live' | t }}</h3>
+    @if (hasActivity()) {
+      <div class="edu-live">
+        <div class="edu-live__head">
+          <span class="edu-live-dot"></span>
+          <h3>{{ 'home.stats.live' | t }}</h3>
+        </div>
+        <ul class="edu-live__list">
+          @for (a of impact()!.activite; track trackActivite($index, a)) {
+            <li class="edu-live__item">
+              <span class="edu-live__icon" [class.edu-live__icon--remise]="a.type === 'REMISE'">
+                <app-icon [name]="a.type === 'REMISE' ? 'handshake' : 'gift'" [size]="16"></app-icon>
+              </span>
+              <span class="edu-live__text">
+                @if (a.type === 'REMISE') {
+                  {{ (a.region ? 'home.stats.liveHandoverAt' : 'home.stats.liveHandover') | t: { article: (a.article | cat), region: gov(a.region) } }}
+                } @else {
+                  {{ (a.region ? 'home.stats.liveNewAt' : 'home.stats.liveNew') | t: { article: (a.article | cat), region: gov(a.region) } }}
+                }
+              </span>
+              <span class="edu-live__time">{{ ago(a) }}</span>
+            </li>
+          }
+        </ul>
       </div>
-      <ul class="edu-live__list">
-        <li class="edu-live__item" *ngFor="let a of impact!.activite; trackBy: trackActivite">
-          <span class="edu-live__icon" [class.edu-live__icon--remise]="a.type === 'REMISE'">
-            <app-icon [name]="a.type === 'REMISE' ? 'handshake' : 'gift'" [size]="16"></app-icon>
-          </span>
-          <span class="edu-live__text">
-            <ng-container *ngIf="a.type === 'REMISE'; else offre">
-              {{ (a.region ? 'home.stats.liveHandoverAt' : 'home.stats.liveHandover') | t: { article: (a.article | cat), region: gov(a.region) } }}
-            </ng-container>
-            <ng-template #offre>
-              {{ (a.region ? 'home.stats.liveNewAt' : 'home.stats.liveNew') | t: { article: (a.article | cat), region: gov(a.region) } }}
-            </ng-template>
-          </span>
-          <span class="edu-live__time">{{ ago(a) }}</span>
-        </li>
-      </ul>
-    </div>
+    }
 
-    <p class="edu-stats__empty" *ngIf="impact && impact.donsPublies === 0">
-      {{ 'home.stats.empty' | t }}
-    </p>
+    @if (impact() && impact()!.donsPublies === 0) {
+      <p class="edu-stats__empty">
+        {{ 'home.stats.empty' | t }}
+      </p>
+    }
   </div>
 </section>
 
 
 <!-- ────────────────────────────────────────────────────────────────
-     AI FEATURES
-     ──────────────────────────────────────────────────────────────── -->
+AI FEATURES
+──────────────────────────────────────────────────────────────── -->
 <section id="fonctionnalites" class="edu-ai-section">
 
   <div class="edu-container">
@@ -349,8 +364,8 @@
 
 
 <!-- ────────────────────────────────────────────────────────────────
-     HOW IT WORKS
-     ──────────────────────────────────────────────────────────────── -->
+HOW IT WORKS
+──────────────────────────────────────────────────────────────── -->
 <section id="comment-ca-marche" class="edu-steps-section">
   <div class="edu-container">
 
@@ -414,8 +429,8 @@
 
 
 <!-- ────────────────────────────────────────────────────────────────
-     PLATFORM FEATURES
-     ──────────────────────────────────────────────────────────────── -->
+PLATFORM FEATURES
+──────────────────────────────────────────────────────────────── -->
 <section class="edu-features-section">
   <div class="edu-container">
 
@@ -434,7 +449,9 @@
         <div class="edu-feat-card__body">
           <h3>{{ 'home.features.f1' | t }}</h3>
           <p>{{ 'home.features.f1Text' | t }}</p>
-          <div class="edu-feat-card__tags"><span *ngFor="let tag of tags('home.features.f1Tags')">{{ tag }}</span></div>
+          <div class="edu-feat-card__tags">@for (tag of tags('home.features.f1Tags'); track tag) {
+            <span>{{ tag }}</span>
+          }</div>
         </div>
       </div>
 
@@ -445,7 +462,9 @@
         <div class="edu-feat-card__body">
           <h3>{{ 'home.features.f2' | t }}</h3>
           <p>{{ 'home.features.f2Text' | t }}</p>
-          <div class="edu-feat-card__tags"><span *ngFor="let tag of tags('home.features.f2Tags')">{{ tag }}</span></div>
+          <div class="edu-feat-card__tags">@for (tag of tags('home.features.f2Tags'); track tag) {
+            <span>{{ tag }}</span>
+          }</div>
         </div>
       </div>
 
@@ -456,7 +475,9 @@
         <div class="edu-feat-card__body">
           <h3>{{ 'home.features.f3' | t }}</h3>
           <p>{{ 'home.features.f3Text' | t }}</p>
-          <div class="edu-feat-card__tags"><span *ngFor="let tag of tags('home.features.f3Tags')">{{ tag }}</span></div>
+          <div class="edu-feat-card__tags">@for (tag of tags('home.features.f3Tags'); track tag) {
+            <span>{{ tag }}</span>
+          }</div>
         </div>
       </div>
 
@@ -467,7 +488,9 @@
         <div class="edu-feat-card__body">
           <h3>{{ 'home.features.f4' | t }}</h3>
           <p>{{ 'home.features.f4Text' | t }}</p>
-          <div class="edu-feat-card__tags"><span *ngFor="let tag of tags('home.features.f4Tags')">{{ tag }}</span></div>
+          <div class="edu-feat-card__tags">@for (tag of tags('home.features.f4Tags'); track tag) {
+            <span>{{ tag }}</span>
+          }</div>
         </div>
       </div>
 
@@ -478,7 +501,9 @@
         <div class="edu-feat-card__body">
           <h3>{{ 'home.features.f5' | t }}</h3>
           <p>{{ 'home.features.f5Text' | t }}</p>
-          <div class="edu-feat-card__tags"><span *ngFor="let tag of tags('home.features.f5Tags')">{{ tag }}</span></div>
+          <div class="edu-feat-card__tags">@for (tag of tags('home.features.f5Tags'); track tag) {
+            <span>{{ tag }}</span>
+          }</div>
         </div>
       </div>
 
@@ -489,7 +514,9 @@
         <div class="edu-feat-card__body">
           <h3>{{ 'home.features.f6' | t }}</h3>
           <p>{{ 'home.features.f6Text' | t }}</p>
-          <div class="edu-feat-card__tags"><span *ngFor="let tag of tags('home.features.f6Tags')">{{ tag }}</span></div>
+          <div class="edu-feat-card__tags">@for (tag of tags('home.features.f6Tags'); track tag) {
+            <span>{{ tag }}</span>
+          }</div>
         </div>
       </div>
 
@@ -499,40 +526,42 @@
 
 
 <!-- ────────────────────────────────────────────────────────────────
-     TESTIMONIALS
-     ──────────────────────────────────────────────────────────────── -->
-<section class="edu-testimonials" *ngIf="mercis.length > 0">
-  <div class="edu-container">
-
-    <div class="edu-section-head">
-      <p class="edu-eyebrow">{{ 'home.mercis.eyebrow' | t }}</p>
-      <h2 class="edu-section-title">{{ 'home.mercis.title' | t }}</h2>
-      <p class="edu-section-subtitle">{{ 'home.mercis.text' | t }}</p>
+TESTIMONIALS
+──────────────────────────────────────────────────────────────── -->
+@if (mercis().length > 0) {
+  <section class="edu-testimonials">
+    <div class="edu-container">
+      <div class="edu-section-head">
+        <p class="edu-eyebrow">{{ 'home.mercis.eyebrow' | t }}</p>
+        <h2 class="edu-section-title">{{ 'home.mercis.title' | t }}</h2>
+        <p class="edu-section-subtitle">{{ 'home.mercis.text' | t }}</p>
+      </div>
+      <div class="edu-testi-grid edu-testi-grid--live">
+        @for (m of mercis(); track m; let i = $index) {
+          <figure class="edu-testi-card edu-testi-card--live"
+            [style.--delay]="(i * 0.08) + 's'">
+            <div class="edu-testi-card__quote">"</div>
+            <blockquote class="edu-testi-card__text" dir="auto">{{ m.message }}</blockquote>
+            <figcaption class="edu-testi-card__author">
+              <div class="edu-testi-card__avatar" [style.background]="avatarGradient(i)">
+                <app-icon name="heart" [size]="16"></app-icon>
+              </div>
+              <div>
+                <strong>{{ m.region ? ('home.mercis.familyFrom' | t: { region: gov(m.region) }) : ('home.mercis.family' | t) }}</strong>
+                <span>{{ m.article ? ('home.mercis.received' | t: { article: (m.article | cat) }) : ('home.mercis.beneficiary' | t) }} · {{ agoDate(m.createdAt) }}</span>
+              </div>
+            </figcaption>
+          </figure>
+        }
+      </div>
     </div>
-
-    <div class="edu-testi-grid edu-testi-grid--live">
-      <figure class="edu-testi-card edu-testi-card--live" *ngFor="let m of mercis; let i = index"
-              [style.--delay]="(i * 0.08) + 's'">
-        <div class="edu-testi-card__quote">"</div>
-        <blockquote class="edu-testi-card__text" dir="auto">{{ m.message }}</blockquote>
-        <figcaption class="edu-testi-card__author">
-          <div class="edu-testi-card__avatar" [style.background]="avatarGradient(i)">
-            <app-icon name="heart" [size]="16"></app-icon>
-          </div>
-          <div>
-            <strong>{{ m.region ? ('home.mercis.familyFrom' | t: { region: gov(m.region) }) : ('home.mercis.family' | t) }}</strong>
-            <span>{{ m.article ? ('home.mercis.received' | t: { article: (m.article | cat) }) : ('home.mercis.beneficiary' | t) }} · {{ agoDate(m.createdAt) }}</span>
-          </div>
-        </figcaption>
-      </figure>
-    </div>
-  </div>
-</section>
+  </section>
+}
 
 
 <!-- ────────────────────────────────────────────────────────────────
-     FINAL CTA
-     ──────────────────────────────────────────────────────────────── -->
+FINAL CTA
+──────────────────────────────────────────────────────────────── -->
 <section class="edu-cta">
   <div class="edu-cta__orb edu-cta__orb--1"></div>
   <div class="edu-cta__orb edu-cta__orb--2"></div>
@@ -563,8 +592,8 @@
 
 
 <!-- ────────────────────────────────────────────────────────────────
-     FOOTER
-     ──────────────────────────────────────────────────────────────── -->
+FOOTER
+──────────────────────────────────────────────────────────────── -->
 <footer id="contact" class="edu-footer">
   <div class="edu-container">
 
@@ -572,7 +601,7 @@
 
       <!-- Brand -->
       <div class="edu-footer__brand">
-        <img src="assets/images/logo_transpaernt.png" alt="EduDon" class="edu-footer__logo" />        <p>{{ 'home.footer.tagline' | t }}</p>
+        <img src="assets/images/logo_transpaernt.webp" alt="EduDon" class="edu-footer__logo" />        <p>{{ 'home.footer.tagline' | t }}</p>
         <div class="edu-footer__social">
           <a href="#" class="edu-social-btn" aria-label="Facebook">
             <svg viewBox="0 0 24 24" fill="currentColor"><path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/></svg>

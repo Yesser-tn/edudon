@@ -1,54 +1,61 @@
-import { Component, OnInit } from '@angular/core';
-import { CommonModule } from '@angular/common';
+import { Component, computed, inject, linkedSignal, signal } from '@angular/core';
+import { rxResource } from '@angular/core/rxjs-interop';
+
 import { FormsModule } from '@angular/forms';
 import { DemandeService } from '../../../_services/demande.service';
 
 import { ToastrService } from 'ngx-toastr';
 import { ConfirmService } from '../../../_shared/feedback/confirm.service';
 @Component({
-  selector: 'app-admin-demandes',
-  standalone: true,
-  imports: [CommonModule, FormsModule],
-  templateUrl: './admin-demandes.component.html',
-  styleUrl: './admin-demandes.component.css'
+    selector: 'app-admin-demandes',
+    imports: [FormsModule],
+    templateUrl: './admin-demandes.component.html',
+    styleUrl: './admin-demandes.component.css'
 })
-export class AdminDemandesComponent implements OnInit {
+export class AdminDemandesComponent {
+  private demandeService = inject(DemandeService);
+  private toastr = inject(ToastrService);
+  private confirm = inject(ConfirmService);
 
-  demandes: any[] = [];
-  filteredDemandes: any[] = [];
 
-  loading = true;
+  private res = rxResource({ stream: () => this.demandeService.getAllDemandes() });
+  demandes = computed<any[]>(() => this.res.hasValue() ? this.res.value() : []);
+  loading = this.res.isLoading;
 
   // ── Filters ─────────────────────────────────────────────────────
-  searchTerm   = '';
-  filterStatut = '';
-  filterType   = '';
+  searchTerm   = signal('');
+  filterStatut = signal('');
+  filterType   = signal('');
 
-  // ── Pagination ───────────────────────────────────────────────────
-  currentPage = 1;
+  filteredDemandes = computed(() => {
+    let result = this.demandes();
+    const q = this.searchTerm().trim().toLowerCase();
+    if (q) {
+      result = result.filter(d =>
+        (d.articleNom      ?? '').toLowerCase().includes(q) ||
+        (d.donArticleNom   ?? '').toLowerCase().includes(q) ||
+        (d.sousCategorie   ?? '').toLowerCase().includes(q) ||
+        (d.justification   ?? '').toLowerCase().includes(q) ||
+        (d.beneficiaireNom ?? '').toLowerCase().includes(q) ||
+        (d.beneficiairePrenom ?? '').toLowerCase().includes(q)
+      );
+    }
+    const statut = this.filterStatut();
+    if (statut) result = result.filter(d => d.statut === statut);
+    const type = this.filterType();
+    if (type) result = result.filter(d => d.type === type);
+    return result;
+  });
+
+  // ── Pagination (back to page 1 whenever the filtered list changes) ──
+  currentPage = linkedSignal({ source: this.filteredDemandes, computation: () => 1 });
   pageSize    = 10;
 
   // ── Confirm modal ────────────────────────────────────────────────
-  confirmModal: { open: boolean; demande: any } = { open: false, demande: null };
-
-  constructor(private demandeService: DemandeService, private toastr: ToastrService, private confirm: ConfirmService) {}
-
-  ngOnInit(): void {
-    this.loadDemandes();
-  }
-
-  // ── Original functions (unchanged) ──────────────────────────────
+  confirmModal = signal<{ open: boolean; demande: any }>({ open: false, demande: null });
 
   loadDemandes(): void {
-    this.loading = true;
-    this.demandeService.getAllDemandes().subscribe({
-      next: (data) => {
-        this.demandes = data;
-        this.applyFilters();
-        this.loading = false;
-      },
-      error: () => this.loading = false
-    });
+    this.res.reload();
   }
 
   async archiveDemande(id: number): Promise<void> {
@@ -75,46 +82,18 @@ export class AdminDemandesComponent implements OnInit {
 
   // ── New helper functions ─────────────────────────────────────────
 
-  applyFilters(): void {
-    let result = [...this.demandes];
-
-    if (this.searchTerm.trim()) {
-      const q = this.searchTerm.toLowerCase();
-      result = result.filter(d =>
-        (d.articleNom      ?? '').toLowerCase().includes(q) ||
-        (d.donArticleNom   ?? '').toLowerCase().includes(q) ||
-        (d.sousCategorie   ?? '').toLowerCase().includes(q) ||
-        (d.justification   ?? '').toLowerCase().includes(q) ||
-        (d.beneficiaireNom ?? '').toLowerCase().includes(q) ||
-        (d.beneficiairePrenom ?? '').toLowerCase().includes(q)
-      );
-    }
-
-    if (this.filterStatut) {
-      result = result.filter(d => d.statut === this.filterStatut);
-    }
-
-    if (this.filterType) {
-      result = result.filter(d => d.type === this.filterType);
-    }
-
-    this.filteredDemandes = result;
-    this.currentPage = 1;
-  }
-
   clearFilters(): void {
-    this.searchTerm   = '';
-    this.filterStatut = '';
-    this.filterType   = '';
-    this.applyFilters();
+    this.searchTerm.set('');
+    this.filterStatut.set('');
+    this.filterType.set('');
   }
 
   getCountByStatut(statut: string): number {
-    return this.demandes.filter(d => d.statut === statut).length;
+    return this.demandes().filter(d => d.statut === statut).length;
   }
 
   getCountByType(type: string): number {
-    return this.demandes.filter(d => d.type === type).length;
+    return this.demandes().filter(d => d.type === type).length;
   }
 
   getStatusKey(statut: string): string {
@@ -140,16 +119,17 @@ export class AdminDemandesComponent implements OnInit {
   // ── Confirm modal ────────────────────────────────────────────────
 
   confirmArchive(demande: any): void {
-    this.confirmModal = { open: true, demande };
+    this.confirmModal.set({ open: true, demande });
   }
 
   closeConfirm(): void {
-    this.confirmModal = { open: false, demande: null };
+    this.confirmModal.set({ open: false, demande: null });
   }
 
   executeArchive(): void {
-    if (!this.confirmModal.demande) return;
-    const id = this.confirmModal.demande.id;
+    const demande = this.confirmModal().demande;
+    if (!demande) return;
+    const id = demande.id;
     this.closeConfirm();
     this.demandeService.archiveDemande(id).subscribe({
       next: () => this.loadDemandes(),
@@ -160,22 +140,22 @@ export class AdminDemandesComponent implements OnInit {
   // ── Pagination ───────────────────────────────────────────────────
 
   getPaginatedDemandes(): any[] {
-    const start = (this.currentPage - 1) * this.pageSize;
-    return this.filteredDemandes.slice(start, start + this.pageSize);
+    const start = (this.currentPage() - 1) * this.pageSize;
+    return this.filteredDemandes().slice(start, start + this.pageSize);
   }
 
   getTotalPages(): number {
-    return Math.ceil(this.filteredDemandes.length / this.pageSize);
+    return Math.ceil(this.filteredDemandes().length / this.pageSize);
   }
 
   goToPage(page: number): void {
     if (page < 1 || page > this.getTotalPages()) return;
-    this.currentPage = page;
+    this.currentPage.set(page);
   }
 
   getPageNumbers(): number[] {
     const total   = this.getTotalPages();
-    const current = this.currentPage;
+    const current = this.currentPage();
     const pages: number[] = [];
     const start = Math.max(1, current - 2);
     const end   = Math.min(total, current + 2);

@@ -183,3 +183,37 @@ Ce mot de passe est trop facile à deviner. Choisissez-en un autre.	كلمة ا�
 Une erreur est survenue. Réessayez dans un instant.	حدث خطأ. أعد المحاولة بعد قليل.
 Cette action vient d'être faite ou n'est plus possible. Rechargez la page.	تمت هذه العملية للتو أو لم تعد ممكنة. أعد تحميل الصفحة.
 Vous pouvez écrire seulement quand le donateur a accepté la demande.	يمكنك الكتابة فقط بعد أن يقبل المتبرّع الطلب.
+« {0} » vous est attribué	«{0}» أصبح لك
+Bonne nouvelle : le don vous est attribué	خبر سار: التبرّع أصبح لك
+{0} vous a attribué « {1} ». Il vous est désormais réservé.	خصّص لك {0} «{1}»، وهو الآن محجوز لك.
+Écrivez-lui dans Messages pour convenir ensemble du lieu et du moment de la remise.	راسله من الرسائل لتتّفقا على مكان التسليم وموعده.
+Ouvrir la conversation	افتح المحادثة
+Cette remise ne peut plus être annulée	لم يعد ممكنًا إلغاء هذا التسليم
+La remise a déjà été confirmée : elle ne peut plus être annulée	تم تأكيد التسليم، فلا يمكن إلغاؤه
+« {0} » est de nouveau disponible : votre demande attend à nouveau la réponse du donateur.	«{0}» متوفر من جديد: طلبك ينتظر جواب المتبرّع مرة أخرى.
+{0} a annulé la remise de « {1} ». D'autres dons similaires sont peut-être disponibles.	ألغى {0} تسليم «{1}». قد تجد أغراضًا مشابهة.
+La remise de « {0} » est annulée	أُلغي تسليم «{0}»
+La remise est annulée	أُلغي التسليم
+{0} a annulé la remise de « {1} ». L'article ne vous est donc plus réservé.	ألغى {0} تسليم «{1}»، فلم يعد محجوزًا لك.
+D'autres dons similaires sont peut-être disponibles : n'hésitez pas à regarder.	قد تجد أغراضًا مشابهة، ألقِ نظرة.
+Trouver un article	ابحث عن غرض
+{0} a annulé la remise de « {1} ». L'article est de nouveau visible par les bénéficiaires.	ألغى {0} تسليم «{1}». الغرض ظاهر من جديد للمستفيدين.
+Des demandes pour cet article attendent votre réponse dans « Demandes reçues ».	توجد طلبات على هذا الغرض تنتظر جوابك في «الطلبات الواردة».
+Vous n'avez rien à faire : de nouvelles demandes pourront arriver.	لا شيء عليك فعله: قد تصلك طلبات جديدة.
+Voir les demandes	شاهد الطلبات
+Voir mes dons	شاهد تبرّعاتي
+Où en est la remise de « {0} » ? Si elle n'est plus possible, vous pouvez l'annuler dans Messages : l'article redeviendra disponible.	أين وصل تسليم «{0}»؟ إذا لم يعد ممكنًا، يمكنك إلغاؤه من الرسائل وسيعود الغرض متوفرًا.
+Où en est la remise de « {0} » ?	أين وصل تسليم «{0}»؟
+Où en est la remise ?	أين وصل التسليم؟
+« {0} » a été attribué il y a une semaine, mais la remise n'a pas encore été confirmée.	خُصّص «{0}» منذ أسبوع، لكن التسليم لم يُؤكَّد بعد.
+Si vous avez convenu d'un rendez-vous, parfait. Sinon, écrivez à l'autre personne dans Messages. Si la remise n'est plus possible, annulez-la : l'article redeviendra disponible pour quelqu'un d'autre.	إذا اتّفقتما على موعد فهذا جيد. وإلا راسل الشخص الآخر من الرسائل. وإذا لم يعد التسليم ممكنًا فألغِه ليعود الغرض متوفرًا لغيرك.
+Toujours pas de remise pour « {0} » après deux semaines. Sans nouvelles, vous pouvez annuler la remise dans Messages pour proposer l'article à quelqu'un d'autre.	لم يتم تسليم «{0}» بعد أسبوعين. إذا لم تصلك أخبار، يمكنك إلغاء التسليم من الرسائل لتعرضه على شخص آخر.
+« {0} » attend toujours sa remise	«{0}» ما زال ينتظر التسليم
+Proposer l'article à quelqu'un d'autre ?	تعرض الغرض على شخص آخر؟
+Cela fait deux semaines que « {0} » est réservé pour {1}, et la remise n'a toujours pas eu lieu.	«{0}» محجوز لـ{1} منذ أسبوعين، ولم يتم التسليم بعد.
+Si vous n'avez plus de nouvelles, vous pouvez annuler la remise depuis la conversation : l'article redeviendra visible et d'autres personnes pourront le demander.	إذا لم تصلك أخبار، يمكنك إلغاء التسليم من المحادثة: سيظهر الغرض من جديد ويمكن لغيره طلبه.
+Merci de confirmer la remise de « {0} »	يرجى تأكيد تسليم «{0}»
+Une confirmation manque	ينقص تأكيد
+Une fois la remise confirmée des deux côtés, l'échange est terminé.	بعد تأكيد التسليم من الطرفين ينتهي التبادل.
+Photo introuvable	الصورة غير موجودة
+Largeur non prise en charge	عرض غير مدعوم

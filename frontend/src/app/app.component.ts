@@ -1,7 +1,8 @@
-import { Component, effect, OnInit } from '@angular/core';
+import { Component, DestroyRef, effect, OnInit, inject, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { RouterOutlet, RouterLink, Router, NavigationEnd } from '@angular/router';
 import { AuthService } from './_services/auth.service';
-import { CommonModule } from '@angular/common';
+
 import { filter } from 'rxjs/operators';
 import { isTokenExpired } from './_helpers/jwt';
 import { ConfirmDialogComponent } from './_shared/feedback/confirm-dialog.component';
@@ -10,16 +11,22 @@ import { environment } from './environments/environment';
 import { LangChooserComponent } from './_i18n/lang-chooser.component';
 import { TranslatePipe } from './_i18n/t.pipe';
 import { I18nService } from './_i18n/i18n.service';
+import { PwaPromptsComponent } from './_shared/pwa/pwa-prompts.component';
 
 @Component({
-  selector: 'app-root',
-  standalone: true,
-  imports: [RouterOutlet, RouterLink, CommonModule, ConfirmDialogComponent, LangChooserComponent, TranslatePipe],
-  templateUrl: './app.component.html',
+    selector: 'app-root',
+    imports: [RouterOutlet, RouterLink, ConfirmDialogComponent, LangChooserComponent, TranslatePipe, PwaPromptsComponent],
+    templateUrl: './app.component.html'
 })
 export class AppComponent implements OnInit {
+  private authService = inject(AuthService);
+  private router = inject(Router);
+  i18n = inject(I18nService);
+  private http = inject(HttpClient);
+  private destroyRef = inject(DestroyRef);
 
-  showNavbar = true;
+
+  showNavbar = signal(true);
 
   private authRoutes = [
   '/login', '/register', '/verify-email',
@@ -28,8 +35,7 @@ export class AppComponent implements OnInit {
 ];  
 
   // I18nService is created here so the saved language (and RTL) apply from the first screen.
-  constructor(private authService: AuthService, private router: Router, public i18n: I18nService,
-              private http: HttpClient) {
+  constructor() {
     // The account remembers the language, so emails and reminders use it too.
     effect(() => { this.i18n.chosen(); this.saveLanguage(); });
   }
@@ -46,14 +52,15 @@ export class AppComponent implements OnInit {
       localStorage.removeItem('token');
     }
 
-    this.authService.authChange$.subscribe(() => this.saveLanguage());
+    this.authService.authChange$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => this.saveLanguage());
 
     this.router.events.pipe(
-      filter(event => event instanceof NavigationEnd)
+      filter(event => event instanceof NavigationEnd),
+      takeUntilDestroyed(this.destroyRef)
     ).subscribe((event: any) => {
-      this.showNavbar = !this.authRoutes.some(route => 
+      this.showNavbar.set(!this.authRoutes.some(route => 
         event.urlAfterRedirects.startsWith(route)
-      );
+      ));
     });
   }
 

@@ -1,4 +1,4 @@
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { environment } from '../environments/environment';
 import { Subject } from 'rxjs';
@@ -7,6 +7,8 @@ import { Subject } from 'rxjs';
   providedIn: 'root'
 })
 export class AuthService {
+  private http = inject(HttpClient);
+
 
   private authUrl = environment.apiUrl + '/auth';
   private userUrl = environment.apiUrl + '/users';
@@ -14,8 +16,6 @@ export class AuthService {
   /** Emits whenever the authenticated user changes (login or logout) */
   private authChangeSubject = new Subject<void>();
   authChange$ = this.authChangeSubject.asObservable();
-
-  constructor(private http: HttpClient) {}
 
   login(email: string, password: string) {
     return this.http.post(`${this.authUrl}/login`, {

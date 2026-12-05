@@ -1,32 +1,35 @@
-import { AfterViewChecked, Component, ElementRef, HostListener, ViewChild } from '@angular/core';
-import { NgIf } from '@angular/common';
+import { AfterViewChecked, Component, ElementRef, HostListener, ViewChild, inject } from '@angular/core';
+
 import { ConfirmService } from './confirm.service';
 import { IconComponent } from '../icon/icon.component';
 import { TranslatePipe } from '../../_i18n/t.pipe';
 
 /** The single confirmation dialog of the app (see ConfirmService). */
 @Component({
-  selector: 'app-confirm-dialog',
-  standalone: true,
-  imports: [NgIf, IconComponent, TranslatePipe],
-  template: `
-    <div *ngIf="confirm.current() as d" class="cd-overlay" (click)="confirm.answer(false)">
-      <div class="cd-box" role="alertdialog" aria-modal="true" aria-labelledby="cd-title"
-           [attr.aria-describedby]="d.message ? 'cd-msg' : null" (click)="$event.stopPropagation()">
-        <span class="cd-icon" [class.cd-icon--danger]="d.tone === 'danger'">
-          <app-icon [name]="d.tone === 'danger' ? 'alert' : 'info'" [size]="22"></app-icon>
-        </span>
-        <h2 id="cd-title" class="cd-title">{{ d.title }}</h2>
-        <p id="cd-msg" class="cd-msg" *ngIf="d.message">{{ d.message }}</p>
-        <div class="cd-actions">
-          <button type="button" class="cd-btn cd-btn--ghost" (click)="confirm.answer(false)">{{ d.cancelLabel || ('common.cancel' | t) }}</button>
-          <button #ok type="button" class="cd-btn" [class.cd-btn--danger]="d.tone === 'danger'"
-                  (click)="confirm.answer(true)">{{ d.confirmLabel || ('common.confirm' | t) }}</button>
+    selector: 'app-confirm-dialog',
+    imports: [IconComponent, TranslatePipe],
+    template: `
+    @if (confirm.current(); as d) {
+      <div class="cd-overlay" (click)="confirm.answer(false)">
+        <div class="cd-box" role="alertdialog" aria-modal="true" aria-labelledby="cd-title"
+          [attr.aria-describedby]="d.message ? 'cd-msg' : null" (click)="$event.stopPropagation()">
+          <span class="cd-icon" [class.cd-icon--danger]="d.tone === 'danger'">
+            <app-icon [name]="d.tone === 'danger' ? 'alert' : 'info'" [size]="22"></app-icon>
+          </span>
+          <h2 id="cd-title" class="cd-title">{{ d.title }}</h2>
+          @if (d.message) {
+            <p id="cd-msg" class="cd-msg">{{ d.message }}</p>
+          }
+          <div class="cd-actions">
+            <button type="button" class="cd-btn cd-btn--ghost" (click)="confirm.answer(false)">{{ d.cancelLabel || ('common.cancel' | t) }}</button>
+            <button #ok type="button" class="cd-btn" [class.cd-btn--danger]="d.tone === 'danger'"
+            (click)="confirm.answer(true)">{{ d.confirmLabel || ('common.confirm' | t) }}</button>
+          </div>
         </div>
       </div>
-    </div>
-  `,
-  styles: [`
+    }
+    `,
+    styles: [`
     .cd-overlay { position: fixed; inset: 0; z-index: 10000; background: rgba(15, 23, 42, .45); backdrop-filter: blur(3px);
       display: flex; align-items: center; justify-content: center; padding: 16px; animation: cdFade .18s ease both; }
     .cd-box { width: 100%; max-width: 400px; background: #fff; border-radius: 20px; padding: 28px 26px 22px;
@@ -50,10 +53,10 @@ import { TranslatePipe } from '../../_i18n/t.pipe';
   `]
 })
 export class ConfirmDialogComponent implements AfterViewChecked {
+  confirm = inject(ConfirmService);
+
   @ViewChild('ok') okButton?: ElementRef<HTMLButtonElement>;
   private focused = false;
-
-  constructor(public confirm: ConfirmService) {}
 
   /** Focus the main action when the dialog opens (keyboard users can answer at once). */
   ngAfterViewChecked(): void {

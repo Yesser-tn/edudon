@@ -37,8 +37,51 @@ for (const [k, v] of fr) {
 for (const k of ar.keys()) if (!fr.has(k)) problems.push(`${k}: missing in French`);
 
 // ── Screens ─────────────────────────────────────────────────────────────────
+/**
+ * Removes Angular block syntax (@if (...) {, } @else {, @for (...; track x) {, @switch, @case,
+ * @let x = ...;) so its expressions are not taken for text. Strings inside the conditions are
+ * still checked, like any other expression.
+ */
+function stripBlocks(file, html) {
+  let out = '';
+  let i = 0;
+  const head = /@(?:else\s+if|if|for|switch|case|defer|default|else|empty|placeholder|loading|error|let)\b/y;
+  while (i < html.length) {
+    head.lastIndex = i;
+    const m = html[i] === '@' ? head.exec(html) : null;
+    if (!m) { out += html[i++]; continue; }
+    let j = i + m[0].length;
+    while (/\s/.test(html[j] ?? '')) j++;
+    if (m[0] === '@let') {                       // @let name = expression;
+      const end = html.indexOf(';', j);
+      checkExpression(file, html.slice(j, end));
+      i = end + 1;
+      continue;
+    }
+    if (html[j] === '(') {                       // balanced (...) condition
+      let depth = 0, k = j;
+      for (; k < html.length; k++) {
+        if (html[k] === '(') depth++;
+        else if (html[k] === ')' && --depth === 0) break;
+      }
+      checkExpression(file, html.slice(j + 1, k));
+      j = k + 1;
+      while (/\s/.test(html[j] ?? '')) j++;
+    }
+    if (html[j] === '{') j++;
+    out += '\n';
+    i = j;
+  }
+  return out.replace(/^\s*\}\s*$/gm, '');
+}
+
+function checkExpression(file, expr) {
+  for (const s of expr.matchAll(/'((?:\\'|[^'])*)'/g)) if (looksFrench(s[1])) problems.push(`${file}: '${s[1]}'`);
+}
+
 function checkTemplate(file, html) {
   html = html.replace(/<style[\s\S]*?<\/style>/g, '').replace(/<!--[\s\S]*?-->/g, '');
+  html = stripBlocks(file, html);
   for (const m of html.matchAll(/\s(?:placeholder|title|aria-label|alt)="([^"]*)"/g)) {
     if (WORD.test(m[1].replaceAll('EduDon', ''))) problems.push(`${file}: ${m[0].trim()}`);
   }

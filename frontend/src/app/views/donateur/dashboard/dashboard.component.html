@@ -15,185 +15,182 @@
   </div>
 
   <!-- ── LOADING ── -->
-  <div *ngIf="loading" class="dash-loading">
-    <div class="dash-loading-ring"></div>
-    <p class="dash-loading-text">{{ 'common.loading' | t }}</p>
-  </div>
-
-  <div *ngIf="!loading" class="dash-body">
-
-    <!-- ── STAT CARDS ── -->
-    <div class="dash-stats">
-
-      <div class="dash-stat">
-        <div class="dash-stat-top">
-          <span class="dash-stat-label">{{ 'dhome.total' | t }}</span>
-          <div class="dash-stat-icon dash-stat-icon--blue">
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M20 12V22H4V12"/><path d="M22 7H2v5h20V7z"/><path d="M12 22V7"/></svg>
-          </div>
-        </div>
-        <p class="dash-stat-value">{{ totalDons }}</p>
-        <p class="dash-stat-sub">{{ 'dhome.totalS' | t }}</p>
-      </div>
-
-      <div class="dash-stat">
-        <div class="dash-stat-top">
-          <span class="dash-stat-label">{{ 'dhome.avail' | t }}</span>
-          <div class="dash-stat-icon dash-stat-icon--green">
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><polyline points="20 6 9 17 4 12"/></svg>
-          </div>
-        </div>
-        <p class="dash-stat-value">{{ donsApprouves }}</p>
-        <p class="dash-stat-sub">{{ 'dhome.availS' | t }}</p>
-      </div>
-
-      <div class="dash-stat">
-        <div class="dash-stat-top">
-          <span class="dash-stat-label">{{ 'dhome.res' | t }}</span>
-          <div class="dash-stat-icon dash-stat-icon--purple">
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87"/><path d="M16 3.13a4 4 0 010 7.75"/></svg>
-          </div>
-        </div>
-        <p class="dash-stat-value">{{ donsAssignes }}</p>
-        <p class="dash-stat-sub">{{ 'dhome.resS' | t }}</p>
-      </div>
-
-      <div class="dash-stat dash-stat--clickable"
-           (click)="navigateTo('/donateur/demandes-recues')">
-        <div class="dash-stat-top">
-          <span class="dash-stat-label">{{ 'dhome.req' | t }}</span>
-          <div class="dash-stat-icon dash-stat-icon--amber">
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 01-3.46 0"/></svg>
-          </div>
-        </div>
-        <p class="dash-stat-value">
-          {{ pendingDemandes }}
-          <span *ngIf="pendingDemandes > 0" class="dash-pulse-dot"></span>
-        </p>
-        <p class="dash-stat-sub">{{ 'dhome.reqS' | t }}</p>
-      </div>
-
+  @if (loading()) {
+    <div class="dash-loading">
+      <div class="dash-loading-ring"></div>
+      <p class="dash-loading-text">{{ 'common.loading' | t }}</p>
     </div>
+  }
 
-
-
-    <!-- ── QUICK ACTIONS ── -->
-    <div class="dash-section">
-      <p class="dash-section-title">{{ 'dhome.quick' | t }}</p>
-      <div class="dash-actions">
-
-        <div class="dash-action" (click)="navigateTo('/donateur/ajouter-don')">
-          <div class="dash-action-icon dash-action-icon--green">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M20 12V22H4V12"/><path d="M22 7H2v5h20V7z"/><path d="M12 22V7"/></svg>
+  @if (!loading()) {
+    <div class="dash-body">
+      <!-- ── STAT CARDS ── -->
+      <div class="dash-stats">
+        <div class="dash-stat">
+          <div class="dash-stat-top">
+            <span class="dash-stat-label">{{ 'dhome.total' | t }}</span>
+            <div class="dash-stat-icon dash-stat-icon--blue">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M20 12V22H4V12"/><path d="M22 7H2v5h20V7z"/><path d="M12 22V7"/></svg>
+            </div>
           </div>
-          <p class="dash-action-name">{{ 'dhome.new' | t }}</p>
-          <p class="dash-action-sub">{{ 'dhome.giveS' | t }}</p>
-          <span class="dash-action-cta dash-action-cta--green">{{ 'dhome.go' | t }}</span>
+          <p class="dash-stat-value">{{ totalDons() }}</p>
+          <p class="dash-stat-sub">{{ 'dhome.totalS' | t }}</p>
         </div>
-
-
-
-        <div class="dash-action" (click)="navigateTo('/donateur/mes-dons')">
-          <div class="dash-action-icon dash-action-icon--gray">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="1"/></svg>
+        <div class="dash-stat">
+          <div class="dash-stat-top">
+            <span class="dash-stat-label">{{ 'dhome.avail' | t }}</span>
+            <div class="dash-stat-icon dash-stat-icon--green">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><polyline points="20 6 9 17 4 12"/></svg>
+            </div>
           </div>
-          <p class="dash-action-name">{{ 'dhome.total' | t }}</p>
-          <p class="dash-action-sub">{{ 'dhome.hist' | t }}</p>
-          <span class="dash-action-cta dash-action-cta--gray">{{ 'dhome.go' | t }}</span>
+          <p class="dash-stat-value">{{ donsApprouves() }}</p>
+          <p class="dash-stat-sub">{{ 'dhome.availS' | t }}</p>
         </div>
-
-        <div class="dash-action dash-action--relative" (click)="navigateTo('/donateur/demandes-recues')">
-          <span *ngIf="pendingDemandes > 0" class="dash-action-badge">{{ pendingDemandes }}</span>
-          <div class="dash-action-icon dash-action-icon--amber">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 01-3.46 0"/></svg>
+        <div class="dash-stat">
+          <div class="dash-stat-top">
+            <span class="dash-stat-label">{{ 'dhome.res' | t }}</span>
+            <div class="dash-stat-icon dash-stat-icon--purple">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87"/><path d="M16 3.13a4 4 0 010 7.75"/></svg>
+            </div>
           </div>
-          <p class="dash-action-name">{{ 'dhome.req' | t }}</p>
-          <p class="dash-action-sub">{{ 'dhome.reqA' | t }}</p>
-          <span class="dash-action-cta dash-action-cta--amber">{{ 'dhome.go' | t }}</span>
+          <p class="dash-stat-value">{{ donsAssignes() }}</p>
+          <p class="dash-stat-sub">{{ 'dhome.resS' | t }}</p>
         </div>
-
-      </div>
-    </div>
-
-    <!-- ── RECENT DONATIONS ── -->
-    <!-- Thank-you notes from families -->
-    <div class="dash-section" *ngIf="remerciements.length > 0">
-      <div class="dash-section-header">
-        <p class="dash-section-title">{{ 'dhome.mercis' | t }}</p>
-        <span class="dash-merci-total">{{ 'dhome.got' | t: { n: remerciements.length } }}</span>
-      </div>
-      <div class="dash-merci-list">
-        <figure class="dash-merci" *ngFor="let r of remerciements.slice(0, 4)" [class.dash-merci--new]="!r.lu">
-          <blockquote class="dash-merci-text" dir="auto">« {{ r.message }} »</blockquote>
-          <figcaption class="dash-merci-meta">
-            <strong>{{ r.auteurPrenom }}</strong>
-            <ng-container *ngIf="r.article"> · {{ 'dhome.forItem' | t: { a: r.article } }}</ng-container>
-            · {{ ago(r.createdAt) }}
-            <span *ngIf="!r.lu" class="dash-merci-badge">{{ 'dhome.isNew' | t }}</span>
-          </figcaption>
-        </figure>
-      </div>
-    </div>
-
-    <div class="dash-section">
-      <div class="dash-section-header">
-        <p class="dash-section-title">{{ 'dhome.recent' | t }}</p>
-        <button class="dash-see-all" (click)="navigateTo('/donateur/mes-dons')">{{ 'rhome.seeAll' | t }}</button>
-      </div>
-
-      <!-- Empty -->
-      <div *ngIf="recentDons.length === 0" class="dash-recent-empty">
-        <div class="dash-recent-empty-icon">
-          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M20 12V22H4V12"/><path d="M22 7H2v5h20V7z"/></svg>
+        <div class="dash-stat dash-stat--clickable"
+          (click)="navigateTo('/donateur/demandes-recues')">
+          <div class="dash-stat-top">
+            <span class="dash-stat-label">{{ 'dhome.req' | t }}</span>
+            <div class="dash-stat-icon dash-stat-icon--amber">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 01-3.46 0"/></svg>
+            </div>
+          </div>
+          <p class="dash-stat-value">
+            {{ pendingDemandes() }}
+            @if (pendingDemandes() > 0) {
+              <span class="dash-pulse-dot"></span>
+            }
+          </p>
+          <p class="dash-stat-sub">{{ 'dhome.reqS' | t }}</p>
         </div>
-        <p>{{ 'dhome.none' | t }}</p>
       </div>
-
-      <!-- Table -->
-      <div *ngIf="recentDons.length > 0" class="dash-table-wrap">
-        <table class="dash-table">
-          <thead>
-            <tr>
-              <th></th>
-              <th>{{ 'dhome.item' | t }}</th>
-              <th>{{ 'dhome.date' | t }}</th>
-              <th>{{ 'dhome.status' | t }}</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr *ngFor="let don of recentDons; let i = index"
-                [style.animation-delay]="(i * 0.06) + 's'"
-                class="dash-table-row">
-
-              <td>
-                <div class="dash-type-icon dash-type-icon--green">
-                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M20 12V22H4V12"/><path d="M22 7H2v5h20V7z"/></svg>
-                </div>
-              </td>
-
-              <td>
-                <p class="dash-td-name">{{ don.articleNom || ((don.categorie | cat) + ' — ' + (don.sousCategorie | cat)) }}</p>
-                <p class="dash-td-sub">{{ don.sousCategorie | cat }} · {{ 'find.qty' | t: { n: don.quantite } }}</p>
-              </td>
-
-              <td class="dash-td-date">{{ don.dateDon | fdate: true }}</td>
-
-              <td>
-                <span class="dash-status-pill"
-                  [class.dash-status-pill--yellow]="don.statut === 'EN_ATTENTE'"
-                  [class.dash-status-pill--green]="don.statut === 'DISPONIBLE'"
-                  [class.dash-status-pill--blue]="don.statut === 'ASSIGNE'"
-                  [class.dash-status-pill--gray]="don.statut === 'DISTRIBUE' || don.statut === 'REJETE'">
-                  {{ getStatusLabel(don.statut) }}
-                </span>
-              </td>
-
-            </tr>
-          </tbody>
-        </table>
+      <!-- ── QUICK ACTIONS ── -->
+      <div class="dash-section">
+        <p class="dash-section-title">{{ 'dhome.quick' | t }}</p>
+        <div class="dash-actions">
+          <div class="dash-action" (click)="navigateTo('/donateur/ajouter-don')">
+            <div class="dash-action-icon dash-action-icon--green">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M20 12V22H4V12"/><path d="M22 7H2v5h20V7z"/><path d="M12 22V7"/></svg>
+            </div>
+            <p class="dash-action-name">{{ 'dhome.new' | t }}</p>
+            <p class="dash-action-sub">{{ 'dhome.giveS' | t }}</p>
+            <span class="dash-action-cta dash-action-cta--green">{{ 'dhome.go' | t }}</span>
+          </div>
+          <div class="dash-action" (click)="navigateTo('/donateur/mes-dons')">
+            <div class="dash-action-icon dash-action-icon--gray">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="1"/></svg>
+            </div>
+            <p class="dash-action-name">{{ 'dhome.total' | t }}</p>
+            <p class="dash-action-sub">{{ 'dhome.hist' | t }}</p>
+            <span class="dash-action-cta dash-action-cta--gray">{{ 'dhome.go' | t }}</span>
+          </div>
+          <div class="dash-action dash-action--relative" (click)="navigateTo('/donateur/demandes-recues')">
+            @if (pendingDemandes() > 0) {
+              <span class="dash-action-badge">{{ pendingDemandes() }}</span>
+            }
+            <div class="dash-action-icon dash-action-icon--amber">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 01-3.46 0"/></svg>
+            </div>
+            <p class="dash-action-name">{{ 'dhome.req' | t }}</p>
+            <p class="dash-action-sub">{{ 'dhome.reqA' | t }}</p>
+            <span class="dash-action-cta dash-action-cta--amber">{{ 'dhome.go' | t }}</span>
+          </div>
+        </div>
+      </div>
+      <!-- ── RECENT DONATIONS ── -->
+      <!-- Thank-you notes from beneficiaries -->
+      @if (remerciements().length > 0) {
+        <div class="dash-section">
+          <div class="dash-section-header">
+            <p class="dash-section-title">{{ 'dhome.mercis' | t }}</p>
+            <span class="dash-merci-total">{{ 'dhome.got' | t: { n: remerciements().length } }}</span>
+          </div>
+          <div class="dash-merci-list">
+            @for (r of remerciements().slice(0, 4); track r) {
+              <figure class="dash-merci" [class.dash-merci--new]="!r.lu">
+                <blockquote class="dash-merci-text" dir="auto">« {{ r.message }} »</blockquote>
+                <figcaption class="dash-merci-meta">
+                  <strong>{{ r.auteurPrenom }}</strong>
+                  @if (r.article) {
+                    · {{ 'dhome.forItem' | t: { a: r.article } }}
+                  }
+                  · {{ ago(r.createdAt) }}
+                  @if (!r.lu) {
+                    <span class="dash-merci-badge">{{ 'dhome.isNew' | t }}</span>
+                  }
+                </figcaption>
+              </figure>
+            }
+          </div>
+        </div>
+      }
+      <div class="dash-section">
+        <div class="dash-section-header">
+          <p class="dash-section-title">{{ 'dhome.recent' | t }}</p>
+          <button class="dash-see-all" (click)="navigateTo('/donateur/mes-dons')">{{ 'rhome.seeAll' | t }}</button>
+        </div>
+        <!-- Empty -->
+        @if (recentDons().length === 0) {
+          <div class="dash-recent-empty">
+            <div class="dash-recent-empty-icon">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M20 12V22H4V12"/><path d="M22 7H2v5h20V7z"/></svg>
+            </div>
+            <p>{{ 'dhome.none' | t }}</p>
+          </div>
+        }
+        <!-- Table -->
+        @if (recentDons().length > 0) {
+          <div class="dash-table-wrap">
+            <table class="dash-table">
+              <thead>
+                <tr>
+                  <th></th>
+                  <th>{{ 'dhome.item' | t }}</th>
+                  <th>{{ 'dhome.date' | t }}</th>
+                  <th>{{ 'dhome.status' | t }}</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (don of recentDons(); track don; let i = $index) {
+                  <tr
+                    [style.animation-delay]="(i * 0.06) + 's'"
+                    class="dash-table-row">
+                    <td>
+                      <div class="dash-type-icon dash-type-icon--green">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M20 12V22H4V12"/><path d="M22 7H2v5h20V7z"/></svg>
+                      </div>
+                    </td>
+                    <td>
+                      <p class="dash-td-name">{{ don.articleNom || ((don.categorie | cat) + ' — ' + (don.sousCategorie | cat)) }}</p>
+                      <p class="dash-td-sub">{{ don.sousCategorie | cat }} · {{ 'find.qty' | t: { n: don.quantite } }}</p>
+                    </td>
+                    <td class="dash-td-date">{{ don.dateDon | fdate: true }}</td>
+                    <td>
+                      <span class="dash-status-pill"
+                        [class.dash-status-pill--yellow]="don.statut === 'EN_ATTENTE'"
+                        [class.dash-status-pill--green]="don.statut === 'DISPONIBLE'"
+                        [class.dash-status-pill--blue]="don.statut === 'ASSIGNE'"
+                        [class.dash-status-pill--gray]="don.statut === 'DISTRIBUE' || don.statut === 'REJETE'">
+                        {{ getStatusLabel(don.statut) }}
+                      </span>
+                    </td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        }
       </div>
     </div>
-
-  </div>
+  }
 </div>
 

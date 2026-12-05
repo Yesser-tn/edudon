@@ -5,44 +5,54 @@
       <h1 class="sg-title">Remerciements</h1>
       <p class="sg-subtitle">
         Les mots laissés après une remise. Ceux que leur auteur a accepté de partager
-        apparaissent sans son nom sur la page d'accueil ({{ publicCount }} actuellement) :
+        apparaissent sans son nom sur la page d'accueil ({{ publicCount() }} actuellement) :
         vous pouvez en retirer un à tout moment.
       </p>
     </div>
-    <button type="button" class="sg-refresh" (click)="load()" [disabled]="loading">
+    <button type="button" class="sg-refresh" (click)="load()" [disabled]="loading()">
       <app-icon name="undo" [size]="14"></app-icon> Actualiser
     </button>
   </header>
 
-  <div *ngIf="loading" class="sg-empty">Chargement…</div>
+  @if (loading()) {
+    <div class="sg-empty">Chargement…</div>
+  }
 
-  <div *ngIf="!loading && items.length === 0" class="sg-empty">
-    <span class="sg-empty-icon"><app-icon name="heart" [size]="26"></app-icon></span>
-    <p class="sg-empty-title">Aucun mot pour le moment</p>
-    <p class="sg-empty-sub">Les bénéficiaires peuvent remercier le donateur une fois la remise confirmée.</p>
-  </div>
+  @if (!loading() && items().length === 0) {
+    <div class="sg-empty">
+      <span class="sg-empty-icon"><app-icon name="heart" [size]="26"></app-icon></span>
+      <p class="sg-empty-title">Aucun mot pour le moment</p>
+      <p class="sg-empty-sub">Les bénéficiaires peuvent remercier le donateur une fois la remise confirmée.</p>
+    </div>
+  }
 
   <div class="sg-list">
-    <article *ngFor="let r of items" class="sg-card rm-card" [class.sg-card--hidden]="r.masque">
-      <div class="sg-body">
-        <div class="sg-top">
-          <div>
-            <p class="sg-name">{{ r.auteur }} → {{ r.destinataire }}</p>
-            <p class="sg-meta">
-              <ng-container *ngIf="r.article">« {{ r.article }} » · </ng-container>{{ r.createdAt | date:'dd/MM/yyyy à HH:mm' }}
-            </p>
+    @for (r of items(); track r) {
+      <article class="sg-card rm-card" [class.sg-card--hidden]="r.masque">
+        <div class="sg-body">
+          <div class="sg-top">
+            <div>
+              <p class="sg-name">{{ r.auteur }} → {{ r.destinataire }}</p>
+              <p class="sg-meta">
+                @if (r.article) {
+                  « {{ r.article }} » ·
+                  }{{ r.createdAt | date:'dd/MM/yyyy à HH:mm' }}
+                </p>
+              </div>
+              <span class="sg-state" [class.sg-state--hidden]="r.masque" [class.rm-state--public]="r.publicConsent && !r.masque">
+                {{ !r.publicConsent ? 'Privé' : (r.masque ? "Retiré de l'accueil" : "Affiché sur l'accueil") }}
+              </span>
+            </div>
+            <blockquote class="rm-text">« {{ r.message }} »</blockquote>
+            @if (r.publicConsent) {
+              <div class="rm-actions">
+                <button type="button" class="sg-refresh" (click)="toggle(r)" [disabled]="busyId() === r.id">
+                  {{ r.masque ? "Remettre sur l'accueil" : "Retirer de l'accueil" }}
+                </button>
+              </div>
+            }
           </div>
-          <span class="sg-state" [class.sg-state--hidden]="r.masque" [class.rm-state--public]="r.publicConsent && !r.masque">
-            {{ !r.publicConsent ? 'Privé' : (r.masque ? "Retiré de l'accueil" : "Affiché sur l'accueil") }}
-          </span>
-        </div>
-        <blockquote class="rm-text">« {{ r.message }} »</blockquote>
-        <div class="rm-actions" *ngIf="r.publicConsent">
-          <button type="button" class="sg-refresh" (click)="toggle(r)" [disabled]="busyId === r.id">
-            {{ r.masque ? "Remettre sur l'accueil" : "Retirer de l'accueil" }}
-          </button>
-        </div>
-      </div>
-    </article>
+        </article>
+      }
+    </div>
   </div>
-</div>

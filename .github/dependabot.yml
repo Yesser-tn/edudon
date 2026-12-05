@@ -2,18 +2,13 @@ version: 2
 updates:
   - package-ecosystem: maven
     directory: /backend
+    target-branch: stable-clean
     schedule: { interval: monthly }
     groups: { backend: { patterns: ["*"], update-types: [minor, patch] } }
-    # 0.x: a minor update changes the API (JwtService must be adapted first)
-    ignore:
-      - { dependency-name: "*", update-types: ["version-update:semver-major"] }
-      - { dependency-name: "io.jsonwebtoken:*", update-types: ["version-update:semver-minor"] }
+    ignore: [{ dependency-name: "*", update-types: ["version-update:semver-major"] }]
   - package-ecosystem: npm
     directory: /frontend
+    target-branch: stable-clean
     schedule: { interval: monthly }
     groups: { frontend: { patterns: ["*"], update-types: [minor, patch] } }
-    # Tied to the Angular version: updated together with it
-    ignore:
-      - { dependency-name: "*", update-types: ["version-update:semver-major"] }
-      - { dependency-name: "typescript", update-types: ["version-update:semver-minor"] }
-      - { dependency-name: "zone.js", update-types: ["version-update:semver-minor"] }
+    ignore: [{ dependency-name: "*", update-types: ["version-update:semver-major"] }]

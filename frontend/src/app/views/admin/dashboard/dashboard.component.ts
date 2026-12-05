@@ -1,75 +1,45 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, computed, inject } from '@angular/core';
+import { rxResource } from '@angular/core/rxjs-interop';
 import { HttpClient } from '@angular/common/http';
 import { CommonModule, DatePipe } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { environment } from '../../../environments/environment';
 
 @Component({
-  selector: 'app-dashboard',
-  standalone: true,
-  imports: [CommonModule, RouterLink, DatePipe],
-  templateUrl: './dashboard.component.html',
-  styleUrls: ['./dashboard.component.css']
+    selector: 'app-dashboard',
+    imports: [CommonModule, RouterLink, DatePipe],
+    templateUrl: './dashboard.component.html',
+    styleUrls: ['./dashboard.component.css']
 })
-export class DashboardComponent implements OnInit {
+export class DashboardComponent {
+  private http = inject(HttpClient);
 
-  totalUsers        = 0;
-  totalDonateurs    = 0;
-  totalBeneficiaires = 0;
-  totalBlocked      = 0;
-  totalDons         = 0;
-  donsEnAttente     = 0;
-  donsAttribues     = 0;
-  recentDons: any[] = [];
-
-  loading = true;
-  today   = new Date();
 
   private apiUrl = environment.apiUrl;
 
-  constructor(private http: HttpClient) {}
+  private usersRes = rxResource({ stream: () => this.http.get<any[]>(`${this.apiUrl}/users`) });
+  private donsRes  = rxResource({ stream: () => this.http.get<any[]>(`${this.apiUrl}/dons`) });
+  private users = computed<any[]>(() => this.usersRes.hasValue() ? this.usersRes.value() : []);
+  private dons  = computed<any[]>(() => this.donsRes.hasValue() ? this.donsRes.value() : []);
 
-  ngOnInit() {
-    this.loadStats();
-  }
+  totalUsers         = computed(() => this.users().length);
+  totalDonateurs     = computed(() => this.users().filter(u => u.role === 'DONATEUR').length);
+  totalBeneficiaires = computed(() => this.users().filter(u => u.role === 'BENEFICIAIRE').length);
+  totalBlocked       = computed(() => this.users().filter(u => !u.actif).length);
+  totalDons          = computed(() => this.dons().length);
+  donsEnAttente      = computed(() => this.dons().filter(d => d.statut === 'EN_ATTENTE').length);
+  donsAttribues      = computed(() => this.dons().filter(d => d.statut === 'ASSIGNE' || d.statut === 'DISTRIBUE').length);
+  recentDons = computed(() => [...this.dons()]
+    .sort((a, b) => new Date(b.dateDon).getTime() - new Date(a.dateDon).getTime())
+    .slice(0, 5));
 
+  /** True until both lists have answered (or failed). */
+  loading = computed(() => this.usersRes.isLoading() || this.donsRes.isLoading());
+  today   = new Date();
 
   loadStats() {
-    this.loading = true;
-
-    this.http.get<any[]>(`${this.apiUrl}/users`).subscribe({
-      next: (users) => {
-        this.totalUsers        = users.length;
-        this.totalDonateurs    = users.filter(u => u.role === 'DONATEUR').length;
-        this.totalBeneficiaires = users.filter(u => u.role === 'BENEFICIAIRE').length;
-        this.totalBlocked      = users.filter(u => !u.actif).length;
-        this.usersLoaded = true;
-        this.checkLoadingDone();
-      },
-      error: () => { this.usersLoaded = true; this.checkLoadingDone(); }
-    });
-
-    this.http.get<any[]>(`${this.apiUrl}/dons`).subscribe({
-      next: (dons) => {
-        this.totalDons     = dons.length;
-        this.donsEnAttente = dons.filter(d => d.statut === 'EN_ATTENTE').length;
-        this.donsAttribues = dons.filter(d => d.statut === 'ASSIGNE' || d.statut === 'DISTRIBUE').length;
-        this.recentDons = [...dons]
-          .sort((a, b) => new Date(b.dateDon).getTime() - new Date(a.dateDon).getTime())
-          .slice(0, 5);
-        this.donsLoaded = true;
-        this.checkLoadingDone();
-      },
-      error: () => { this.donsLoaded = true; this.checkLoadingDone(); }
-    });
-  }
-
-
-  private usersLoaded = false;
-  private donsLoaded  = false;
-
-  private checkLoadingDone(): void {
-    this.loading = !(this.usersLoaded && this.donsLoaded);
+    this.usersRes.reload();
+    this.donsRes.reload();
   }
 
   getStatusKey(statut: string): string {

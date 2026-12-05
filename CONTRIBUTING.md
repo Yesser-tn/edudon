@@ -1,13 +1,13 @@
 # Contribuer
 
-1. Partez de `main` et créez une branche : `feat/…`, `fix/…`.
+1. Partez de `stable-clean` et créez une branche : `feat/…`, `fix/…`.
 2. Faites une chose à la fois, avec un message clair : `fix(messages): …`, `feat(profile): …`.
 3. Vérifiez avant d'envoyer :
    ```bash
    cd backend  && ./mvnw test -Dtest=TraductionsTest
    cd frontend && npm run build
    ```
-4. Ouvrez une pull request vers `main`.
+4. Ouvrez une pull request vers `stable-clean`. `main` ne reçoit que ce qui est prêt à être mis en ligne.
 
 ## Règles du projet
 

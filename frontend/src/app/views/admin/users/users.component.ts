@@ -1,86 +1,75 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, computed, inject, linkedSignal, signal } from '@angular/core';
+import { rxResource } from '@angular/core/rxjs-interop';
 import { HttpClient } from '@angular/common/http';
-import { CommonModule } from '@angular/common';
+
 import { FormsModule } from '@angular/forms';
 import { environment } from '../../../environments/environment';
 import { ConfirmService } from '../../../_shared/feedback/confirm.service';
 import { ToastrService } from 'ngx-toastr';
 
 @Component({
-  selector: 'app-users',
-  standalone: true,
-  imports: [CommonModule, FormsModule],
-  templateUrl: './users.component.html',
-  styleUrls: ['./users.component.css']
+    selector: 'app-users',
+    imports: [FormsModule],
+    templateUrl: './users.component.html',
+    styleUrls: ['./users.component.css']
 })
-export class UsersComponent implements OnInit {
+export class UsersComponent {
+  private http = inject(HttpClient);
+  private confirm = inject(ConfirmService);
+  private toastr = inject(ToastrService);
 
-  users: any[] = [];
-  filteredUsers: any[] = [];
 
-  searchTerm     = '';
-  selectedRole   = '';
-  selectedStatus = '';
+  private res = rxResource({ stream: () => this.http.get<any[]>(environment.apiUrl + '/users') });
+  /** Admin accounts are not managed here. */
+  users = computed<any[]>(() => this.res.hasValue() ? this.res.value().filter(u => u.role !== 'ADMIN') : []);
+  loading = this.res.isLoading;
 
-  loading = true;
+  searchTerm     = signal('');
+  selectedRole   = signal('');
+  selectedStatus = signal('');
 
-  // ── Pagination ───────────────────────────────────────────────────
-  currentPage = 1;
+  filteredUsers = computed(() => {
+    const q = this.searchTerm().toLowerCase();
+    const role = this.selectedRole();
+    const status = this.selectedStatus();
+    return this.users().filter(user => {
+      const matchesSearch = !q ||
+        user.nom.toLowerCase().includes(q) ||
+        user.prenom.toLowerCase().includes(q) ||
+        user.email.toLowerCase().includes(q);
+      const matchesRole   = !role || user.role === role;
+      const matchesStatus = !status ||
+        (status === 'ACTIF'  && user.actif) ||
+        (status === 'BLOQUE' && !user.actif);
+      return matchesSearch && matchesRole && matchesStatus;
+    });
+  });
+
+  // ── Pagination (back to page 1 whenever the filtered list changes) ──
+  currentPage = linkedSignal({ source: this.filteredUsers, computation: () => 1 });
   pageSize    = 10;
 
   // ── Confirm modal state ──────────────────────────────────────────
-  confirmModal: {
+  confirmModal = signal<{
     open: boolean;
     type: 'toggle' | 'delete' | null;
     user: any;
-  } = { open: false, type: null, user: null };
-
-  constructor(private http: HttpClient, private confirm: ConfirmService, private toastr: ToastrService) {}
-
-  ngOnInit() {
-    this.loadUsers();
-  }
-
-  // ── Original functions (unchanged) ──────────────────────────────
+  }>({ open: false, type: null, user: null });
 
   loadUsers() {
-    this.loading = true;
-    this.http.get<any[]>(environment.apiUrl + '/users').subscribe({
-      next: (data) => {
-        this.users = data.filter(u => u.role !== 'ADMIN');
-        this.applyFilters();
-        this.loading = false;
-      },
-      error: () => {
-        this.loading = false;
-      }
-    });
+    this.res.reload();
   }
 
-  applyFilters() {
-    this.filteredUsers = this.users.filter(user => {
-      const matchesSearch = !this.searchTerm ||
-        user.nom.toLowerCase().includes(this.searchTerm.toLowerCase()) ||
-        user.prenom.toLowerCase().includes(this.searchTerm.toLowerCase()) ||
-        user.email.toLowerCase().includes(this.searchTerm.toLowerCase());
-      const matchesRole   = !this.selectedRole   || user.role === this.selectedRole;
-      const matchesStatus = !this.selectedStatus ||
-        (this.selectedStatus === 'ACTIF'   && user.actif) ||
-        (this.selectedStatus === 'BLOQUE'  && !user.actif);
-      return matchesSearch && matchesRole && matchesStatus;
-    });
-    this.currentPage = 1;
+  /** Changes the loaded list without asking the server again. */
+  private patchUsers(change: (list: any[]) => any[]): void {
+    this.res.value.update(list => change(list ?? []));
   }
 
   toggleActif(user: any) {
     this.http.put<any>(`${environment.apiUrl}/users/${user.id}/toggle-actif`, {})
       .subscribe({
         next: (updatedUser) => {
-          const index = this.users.findIndex(u => u.id === user.id);
-          if (index !== -1) {
-            this.users[index].actif = updatedUser.actif;
-          }
-          this.applyFilters();
+          this.patchUsers(list => list.map(u => u.id === user.id ? { ...u, actif: updatedUser.actif } : u));
         },
         error: (err) => {
           console.log('Toggle failed:', err);
@@ -98,8 +87,7 @@ export class UsersComponent implements OnInit {
       { responseType: 'text' as 'json' }
     ).subscribe({
       next: () => {
-        this.users = this.users.filter(u => u.id !== id);
-        this.applyFilters();
+        this.patchUsers(list => list.filter(u => u.id !== id));
         this.toastr.success('Compte archivé');
       },
       error: (err) => this.toastr.error(err.error?.message || 'Réessayez dans un instant.', "L'archivage a échoué")
@@ -115,8 +103,7 @@ export class UsersComponent implements OnInit {
     this.http.delete(`${environment.apiUrl}/users/${id}`, { responseType: 'text' as 'json' })
       .subscribe({
         next: () => {
-          this.users = this.users.filter(u => u.id !== id);
-          this.applyFilters();
+          this.patchUsers(list => list.filter(u => u.id !== id));
           this.toastr.success('Compte supprimé');
         },
         error: (err) => this.toastr.error(err.error?.message || 'Réessayez dans un instant.', 'La suppression a échoué')
@@ -135,18 +122,17 @@ export class UsersComponent implements OnInit {
   // ── New helper functions ─────────────────────────────────────────
 
   clearFilters(): void {
-    this.searchTerm     = '';
-    this.selectedRole   = '';
-    this.selectedStatus = '';
-    this.applyFilters();
+    this.searchTerm.set('');
+    this.selectedRole.set('');
+    this.selectedStatus.set('');
   }
 
   getCountByStatus(actif: boolean): number {
-    return this.users.filter(u => u.actif === actif).length;
+    return this.users().filter(u => u.actif === actif).length;
   }
 
   getCountByRole(role: string): number {
-    return this.users.filter(u => u.role === role).length;
+    return this.users().filter(u => u.role === role).length;
   }
 
   getRoleBadgeKey(role: string): string {
@@ -170,32 +156,33 @@ export class UsersComponent implements OnInit {
   // ── Confirm modal ────────────────────────────────────────────────
 
   confirmToggle(user: any): void {
-    this.confirmModal = { open: true, type: 'toggle', user };
+    this.confirmModal.set({ open: true, type: 'toggle', user });
   }
 
   confirmDelete(user: any): void {
-    this.confirmModal = { open: true, type: 'delete', user };
+    this.confirmModal.set({ open: true, type: 'delete', user });
   }
 
   closeConfirm(): void {
-    this.confirmModal = { open: false, type: null, user: null };
+    this.confirmModal.set({ open: false, type: null, user: null });
   }
 
   executeToggle(): void {
-    if (!this.confirmModal.user) return;
-    this.toggleActif(this.confirmModal.user);
+    const user = this.confirmModal().user;
+    if (!user) return;
+    this.toggleActif(user);
     this.closeConfirm();
   }
 
   executeDelete(): void {
-    if (!this.confirmModal.user) return;
-    const id = this.confirmModal.user.id;
+    const user = this.confirmModal().user;
+    if (!user) return;
+    const id = user.id;
     this.closeConfirm();
     this.http.delete(`${environment.apiUrl}/users/${id}`, { responseType: 'text' as 'json' })
       .subscribe({
         next: () => {
-          this.users = this.users.filter(u => u.id !== id);
-          this.applyFilters();
+          this.patchUsers(list => list.filter(u => u.id !== id));
         },
         error: (err) => console.log('Delete error:', err)
       });
@@ -204,22 +191,22 @@ export class UsersComponent implements OnInit {
   // ── Pagination ───────────────────────────────────────────────────
 
   getPaginatedUsers(): any[] {
-    const start = (this.currentPage - 1) * this.pageSize;
-    return this.filteredUsers.slice(start, start + this.pageSize);
+    const start = (this.currentPage() - 1) * this.pageSize;
+    return this.filteredUsers().slice(start, start + this.pageSize);
   }
 
   getTotalPages(): number {
-    return Math.ceil(this.filteredUsers.length / this.pageSize);
+    return Math.ceil(this.filteredUsers().length / this.pageSize);
   }
 
   goToPage(page: number): void {
     if (page < 1 || page > this.getTotalPages()) return;
-    this.currentPage = page;
+    this.currentPage.set(page);
   }
 
   getPageNumbers(): number[] {
     const total   = this.getTotalPages();
-    const current = this.currentPage;
+    const current = this.currentPage();
     const pages: number[] = [];
     const start = Math.max(1, current - 2);
     const end   = Math.min(total, current + 2);

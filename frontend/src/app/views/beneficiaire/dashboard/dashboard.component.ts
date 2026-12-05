@@ -1,52 +1,28 @@
 import { CategoryPipe } from '../../../_i18n/cat.pipe';
 import { DateFrPipe, TranslatePipe } from '../../../_i18n/t.pipe';
 import { tr } from '../../../_i18n/i18n.service';
-import { Component, OnInit } from '@angular/core';
+import { Component, computed, inject } from '@angular/core';
+import { rxResource } from '@angular/core/rxjs-interop';
 import { CommonModule } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { DemandeService } from '../../../_services/demande.service';
 
 @Component({
-  selector: 'app-dashboard',
-  standalone: true,
-  imports: [CommonModule, RouterLink, CategoryPipe, TranslatePipe, DateFrPipe],
-  templateUrl: './dashboard.component.html'
+    selector: 'app-dashboard',
+    imports: [CommonModule, RouterLink, CategoryPipe, TranslatePipe, DateFrPipe],
+    templateUrl: './dashboard.component.html'
 })
-export class DashboardComponent implements OnInit {
-  showModal = false;
-  demandes: any[] = [];
-  stats = {
-    total: 0,
-    approuvees: 0,
-    attente: 0,
-    rejetees: 0
-  };
-  loading = true;
+export class DashboardComponent {
+  private demandeService = inject(DemandeService);
 
-  constructor(
-    private demandeService: DemandeService
-  ) {}
-
-  ngOnInit() {
-    this.loadStats();
-  }
-
-  loadStats() {
-    this.loading = true;
-    this.demandeService.getMesDemandes().subscribe({
-      next: (data) => {
-        this.demandes = data;
-        this.stats.total = data.length;
-        this.stats.approuvees = data.filter(d => d.statut === 'APPROUVEE').length;
-        this.stats.attente = data.filter(d => d.statut === 'EN_ATTENTE').length;
-        this.stats.rejetees = data.filter(d => d.statut === 'REJETEE').length;
-        this.loading = false;
-      },
-      error: () => this.loading = false
-    });
-  }
-
-
+  private mine = rxResource({ stream: () => this.demandeService.getMesDemandes() });
+  demandes = computed<any[]>(() => this.mine.hasValue() ? this.mine.value() : []);
+  stats = computed(() => {
+    const d = this.demandes();
+    const count = (statut: string) => d.filter(x => x.statut === statut).length;
+    return { total: d.length, approuvees: count('APPROUVEE'), attente: count('EN_ATTENTE'), rejetees: count('REJETEE') };
+  });
+  loading = this.mine.isLoading;
 
   getStatusClass(statut: string): string {
     switch (statut) {

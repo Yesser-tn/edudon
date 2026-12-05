@@ -1,4 +1,4 @@
-import { Injectable, Pipe, PipeTransform, signal } from '@angular/core';
+import { Injectable, Pipe, PipeTransform, signal, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { environment } from '../environments/environment';
 import { I18nService } from './i18n.service';
@@ -8,9 +8,12 @@ interface Noms { nom: string; nomAr: string | null; sousCategories?: Noms[]; }
 /** Translated category names, found by their French name (the one the rest of the API sends). */
 @Injectable({ providedIn: 'root' })
 export class CategoryNames {
+  private http = inject(HttpClient);
+  private i18n = inject(I18nService);
+
   private names = signal<Map<string, Noms>>(new Map());
 
-  constructor(private http: HttpClient, private i18n: I18nService) { this.reload(); }
+  constructor() { this.reload(); }
 
   reload(): void {
     this.http.get<Noms[]>(`${environment.apiUrl}/public/categories`).subscribe({
@@ -35,7 +38,8 @@ export class CategoryNames {
 /** {{ don.categorie | cat }}: the name in the current language. */
 @Pipe({ name: 'cat', standalone: true, pure: false })
 export class CategoryPipe implements PipeTransform {
-  constructor(private names: CategoryNames) {}
+  private names = inject(CategoryNames);
+
 
   transform(nom: string | null | undefined): string { return this.names.label(nom); }
 }

@@ -2,6 +2,22 @@ import { APP_FR } from './app.fr';
 
 /** Texts of the app itself, in simple Arabic: short sentences, everyday words. */
 export const APP_AR: typeof APP_FR = {
+  pwa: {
+    offline: "لا يوجد اتصال.",
+    offlineSub: "ما يحتاج الإنترنت سيعود مع عودة الشبكة.",
+    update: "نسخة جديدة من إيدودون",
+    updateSub: "أعد تحميل الصفحة للاستفادة منها.",
+    reload: "إعادة التحميل",
+    install: "ثبّت إيدودون",
+    installSub: "يفتح بسرعة وبملء الشاشة من شاشتك الرئيسية.",
+    installBtn: "تثبيت",
+    later: "لاحقًا",
+    ios1: "اضغط على",
+    share: "مشاركة",
+    ios2: "مشاركة، ثم «إضافة إلى الشاشة الرئيسية».",
+    gotIt: "فهمت",
+    menu: "تثبيت التطبيق"
+  },
   st: {
     EN_ATTENTE: "في الانتظار",
     APPROUVEE: "مقبول",
@@ -53,6 +69,11 @@ export const APP_AR: typeof APP_FR = {
     all: "كل الأصناف",
     search: "بحث",
     searchPh: "ابحث عن غرض…",
+    region: "الولاية",
+    allRegions: "كل تونس",
+    emptyRegion: "{r}: لا توجد أغراض حاليًا",
+    emptyRegionSub: "قد تجدها في ولاية أخرى.",
+    seeAll: "عرض كل تونس",
     refresh: "تحديث",
     loading: "جارٍ تحميل الأغراض…",
     empty: "لا توجد أغراض حاليًا",
@@ -189,7 +210,14 @@ export const APP_AR: typeof APP_FR = {
     iGot: "استلمتُ الغرض",
     waitOther: "شكرًا. ننتظر تأكيد الشخص الآخر.",
     noteErr: "تعذّر إرسال الرسالة",
-    confErr: "تعذّر حفظ التأكيد"
+    confErr: "تعذّر حفظ التأكيد",
+    cancel: "إلغاء التسليم",
+    cancelQ: "إلغاء التسليم؟",
+    cancelMsgDonor: "سيعود الغرض متوفرًا لغيرك. سنُعلم {name}.",
+    cancelMsgMe: "لن يبقى الغرض محجوزًا لك وسيعود متوفرًا لغيرك. سنُعلم {name}.",
+    cancelYes: "إلغاء التسليم",
+    cancelNo: "إبقاء التسليم",
+    cancelErr: "تعذّر إلغاء التسليم"
   },
   rep: {
     title: "أبلغ عن مشكلة",
@@ -314,6 +342,10 @@ export const APP_AR: typeof APP_FR = {
     tip1: "صور من عدة زوايا تساعد على الاختيار",
     tip2: "يُستحسن أن يكون الغرض في حالة جيدة",
     kind: "نوع الغرض",
+    waitOne: "شخص واحد ينتظر هذا الغرض",
+    waitMany: "{n} أشخاص ينتظرون هذا الغرض",
+    waitSub: "اختر واحدًا لتحجزه له، وتتّفقان على التسليم في الرسائل.",
+    waitNobody: "انشر للجميع",
     match: "أشخاص يبحثون عن هذا الغرض: {n}",
     told: "سنُعلمهم عند النشر.",
     needs: "شاهد احتياجاتهم",
@@ -372,6 +404,8 @@ export const APP_AR: typeof APP_FR = {
   need: {
     title: "من يحتاج المساعدة",
     sub: "أغراض مطلوبة لم يعرضها أحد بعد.",
+    noneIn: "{r}: لا أحد ينتظر حاليًا",
+    elsewhere: "طلبات في ولايات أخرى: {n}",
     loading: "جارٍ تحميل الاحتياجات…",
     none: "لا توجد احتياجات الآن",
     noneS: "ستظهر هنا طلبات المستفيدين",

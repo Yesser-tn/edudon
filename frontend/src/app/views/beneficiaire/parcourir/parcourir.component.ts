@@ -1,13 +1,13 @@
 import { CategoryPipe } from '../../../_i18n/cat.pipe';
-import { Component, OnInit, OnDestroy } from '@angular/core';
-import { CommonModule } from '@angular/common';
+import { Component, computed, inject, signal } from '@angular/core';
+import { rxResource, takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
+
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute } from '@angular/router';
 import { DonService } from '../../../_services/don.service';
 import { DemandeService } from '../../../_services/demande.service';
 import { AuthService } from '../../../_services/auth.service';
 import { environment } from '../../../environments/environment';
-import { Subscription } from 'rxjs';
 import { confianceDonateur, membreDepuis, prenomInitiale } from '../../../_helpers/confiance';
 import { etatLabel } from '../../../_helpers/etat';
 import { timeAgo } from '../../../_helpers/time-ago';
@@ -20,32 +20,61 @@ import { IconComponent } from '../../../_shared/icon/icon.component';
 
 import { ReportDialogComponent } from '../../../_shared/report-dialog/report-dialog.component';
 import { ToastrService } from 'ngx-toastr';
+import { skip } from 'rxjs';
+import { MiniaturePipe } from '../../../_shared/miniature.pipe';
+import { GOUVERNORATS, gouvernoratOf } from '../../../_helpers/regions';
 
 @Component({
-  selector: 'app-parcourir',
-  standalone: true,
-  imports: [CommonModule, FormsModule, PhotoGalleryComponent, IconComponent, ReportDialogComponent, TranslatePipe, CategoryPipe, GovPipe],
-  templateUrl: './parcourir.component.html',
-  styleUrl: './parcourir.component.css'
+    selector: 'app-parcourir',
+    imports: [MiniaturePipe, FormsModule, PhotoGalleryComponent, IconComponent, ReportDialogComponent, TranslatePipe, CategoryPipe, GovPipe],
+    templateUrl: './parcourir.component.html',
+    styleUrl: './parcourir.component.css'
 })
-export class ParcourirComponent implements OnInit, OnDestroy {
+export class ParcourirComponent {
+  private donService = inject(DonService);
+  private demandeService = inject(DemandeService);
+  private authService = inject(AuthService);
+  private route = inject(ActivatedRoute);
+  private toastr = inject(ToastrService);
 
-  dons: any[] = [];
+
   /** Don currently being reported (null = dialog closed). */
-  reporting: { id: number; title: string } | null = null;
-  categories: any[] = [];
+  reporting = signal<{ id: number; title: string } | null>(null);
+  categories = toSignal(this.donService.getCategories(), { initialValue: [] as any[] });
   apiUrl = environment.apiUrl;
-  viewMode: 'grid' | 'list' = 'grid';
+  viewMode = signal<'grid' | 'list'>('grid');
   /** Photos shown in the full-screen gallery (null = closed). */
-  gallery: { photos: string[]; title: string } | null = null;
+  gallery = signal<{ photos: string[]; title: string } | null>(null);
 
+  /** Bound to the filter fields; applied on Enter, on category change or with the button. */
   filters = {
     categorieId: '' as any,
-    search: ''
+    // Links from a matching alert or the need form arrive with ?search=<article>.
+    search: this.route.snapshot.queryParamMap.get('search') ?? '',
+    region: ''
   };
+  readonly regions = GOUVERNORATS;
+  /** The filters actually applied to the list (null until the member's governorate is known). */
+  query = signal<typeof this.filters | null>(null);
 
-  loading = true;
-  private subscriptions: Subscription[] = [];
+  private results = rxResource({
+    params: () => this.query() ?? undefined,
+    stream: ({ params }) => this.donService.getFilteredDons(
+      params.categorieId || undefined, params.search || undefined, params.region || undefined)
+  });
+  dons = computed<any[]>(() => this.results.hasValue() ? this.results.value() : []);
+  loading = computed(() => this.query() === null || this.results.isLoading());
+
+  constructor() {
+    // Start with what is near the member: their own governorate, when the profile names one.
+    this.authService.getCurrentUser().pipe(takeUntilDestroyed()).subscribe({
+      next: user => { this.filters.region = gouvernoratOf(user?.region); this.query.set({ ...this.filters }); },
+      error: () => this.query.set({ ...this.filters })
+    });
+    // What may be requested depends on who is signed in, and on the route.
+    this.authService.authChange$.pipe(takeUntilDestroyed()).subscribe(() => this.reloadData());
+    this.route.params.pipe(skip(1), takeUntilDestroyed()).subscribe(() => this.reloadData());
+  }
 
   // Donor track record helpers (template)
   readonly confianceDonateur = confianceDonateur;
@@ -58,56 +87,35 @@ export class ParcourirComponent implements OnInit, OnDestroy {
     return don.dateConfirmation ? tr('find.fresh', { ago: timeAgo(don.dateConfirmation) }) : '';
   }
 
-  constructor(
-    private donService: DonService,
-    private demandeService: DemandeService,
-    private authService: AuthService,
-    private route: ActivatedRoute,
-    private toastr: ToastrService
-  ) {}
-
-  ngOnInit(): void {
-    // Links from a matching alert or the need form arrive with ?search=<article>.
-    this.filters.search = this.route.snapshot.queryParamMap.get('search') ?? this.filters.search;
-    this.loadInitialData();
-    this.subscriptions.push(
-      this.authService.authChange$.subscribe(() => this.reloadData())
-    );
-    this.subscriptions.push(
-      this.route.params.subscribe(() => this.reloadData())
-    );
-  }
-
-  ngOnDestroy(): void {
-    this.subscriptions.forEach(s => s.unsubscribe());
-  }
-
   reloadData(): void {
-    this.dons = [];
-    this.loading = true;
-    this.loadInitialData();
+    this.results.reload();
   }
 
-  loadInitialData(): void {
-    this.donService.getCategories().subscribe(cats => this.categories = cats);
+  /** From the empty state: drop the governorate and show the whole country. */
+  showAllRegions(): void {
+    this.filters.region = '';
     this.applyFilters();
   }
 
   applyFilters(): void {
-    this.dons = [];
-    this.loading = true;
-    this.donService.getFilteredDons(
-      this.filters.categorieId || undefined,
-      this.filters.search || undefined
-    ).subscribe({
-      next: (data) => { this.dons = data; this.loading = false; },
-      error: () => this.loading = false
-    });
+    const next = { ...this.filters };
+    const current = this.query();
+    if (!current) return;      // the first load has not started yet
+    if (next.categorieId === current.categorieId && next.search === current.search && next.region === current.region) {
+      this.results.reload();   // same filters again: still refresh
+    } else {
+      this.query.set(next);    // new filters: the resource loads by itself
+    }
+  }
+
+  /** Changes one don in the list (the cards show its request state). */
+  private patchDon(id: number, patch: any): void {
+    this.results.value.update(list => (list ?? []).map(d => d.id === id ? { ...d, ...patch } : d));
   }
 
   demanderDon(don: any): void {
     if (don.isLoading || !don.canRequest) return;
-    don.isLoading = true;
+    this.patchDon(don.id, { isLoading: true });
 
     const request = {
       type: 'SPECIFIQUE',
@@ -119,12 +127,10 @@ export class ParcourirComponent implements OnInit, OnDestroy {
     this.demandeService.createDemande(request).subscribe({
       next: () => {
         this.showToast(tr('find.sent'), 'success');
-        don.demandeStatut = 'EN_ATTENTE';
-        don.canRequest = false;
-        don.isLoading = false;
+        this.patchDon(don.id, { demandeStatut: 'EN_ATTENTE', canRequest: false, isLoading: false });
       },
       error: (err) => {
-        don.isLoading = false;
+        this.patchDon(don.id, { isLoading: false });
         if (err.status === 401) {
           this.showToast(tr('err.session'), 'error');
         } else if (err.status === 400 || err.status === 403) {
@@ -144,23 +150,23 @@ export class ParcourirComponent implements OnInit, OnDestroy {
 
   openGallery(don: any): void {
     const photos = this.photosOf(don);
-    if (photos.length) this.gallery = { photos, title: don.articleNom || '' };
+    if (photos.length) this.gallery.set({ photos, title: don.articleNom || '' });
   }
 
   openReport(don: any): void {
-    this.reporting = { id: don.id, title: don.articleNom || don.sousCategorie || tr('find.thisItem') };
+    this.reporting.set({ id: don.id, title: don.articleNom || don.sousCategorie || tr('find.thisItem') });
   }
 
   /** The member won't see this don again; thank them quietly. */
   onReported(message: string): void {
-    const id = this.reporting?.id;
-    this.reporting = null;
-    this.dons = this.dons.filter(d => d.id !== id);
+    const id = this.reporting()?.id;
+    this.reporting.set(null);
+    this.results.value.update(list => (list ?? []).filter(d => d.id !== id));
     this.showToast(message, 'success');
   }
 
   closeGallery(): void {
-    this.gallery = null;
+    this.gallery.set(null);
   }
 
   showToast(message: string, type: 'success' | 'error'): void {

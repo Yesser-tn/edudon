@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { testProviders } from '../../../../testing/test-providers';
 
 import { AjouterDonComponent } from './ajouter-don.component';
 
@@ -8,7 +9,8 @@ describe('AjouterDonComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [AjouterDonComponent]
+      imports: [AjouterDonComponent],
+      providers: testProviders
     })
     .compileComponents();
     

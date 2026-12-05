@@ -1,5 +1,5 @@
-import { Component, Input } from '@angular/core';
-import { CommonModule } from '@angular/common';
+import { Component, input } from '@angular/core';
+
 
 /**
  * Small line-icon set (24×24, stroke = currentColor) so every screen uses the same,
@@ -35,23 +35,24 @@ const PATHS: Record<string, string[]> = {
 };
 
 @Component({
-  selector: 'app-icon',
-  standalone: true,
-  imports: [CommonModule],
-  template: `
-    <svg [attr.width]="size" [attr.height]="size" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-         [attr.stroke-width]="stroke" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
-      <path *ngFor="let d of paths" [attr.d]="d"></path>
+    selector: 'app-icon',
+    imports: [],
+    template: `
+    <svg [attr.width]="size()" [attr.height]="size()" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      [attr.stroke-width]="stroke()" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+      @for (d of paths; track d) {
+        <path [attr.d]="d"></path>
+      }
     </svg>
-  `,
-  styles: [':host { display: inline-flex; align-items: center; justify-content: center; line-height: 0; vertical-align: middle; }']
+    `,
+    styles: [':host { display: inline-flex; align-items: center; justify-content: center; line-height: 0; vertical-align: middle; }']
 })
 export class IconComponent {
-  @Input() name = 'circle';
-  @Input() size = 16;
-  @Input() stroke = 2;
+  readonly name = input('circle');
+  readonly size = input(16);
+  readonly stroke = input(2);
 
   get paths(): string[] {
-    return PATHS[this.name] ?? PATHS['circle'];
+    return PATHS[this.name()] ?? PATHS['circle'];
   }
 }

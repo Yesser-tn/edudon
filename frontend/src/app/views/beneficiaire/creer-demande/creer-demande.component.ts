@@ -1,8 +1,9 @@
 import { CategoryPipe } from '../../../_i18n/cat.pipe';
 import { TranslatePipe } from '../../../_i18n/t.pipe';
 import { tr } from '../../../_i18n/i18n.service';
-import { Component, OnInit } from '@angular/core';
-import { CommonModule } from '@angular/common';
+import { Component, computed, inject, signal } from '@angular/core';
+import { rxResource, toSignal } from '@angular/core/rxjs-interop';
+
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { DonService } from '../../../_services/don.service';
@@ -10,77 +11,69 @@ import { DemandeService } from '../../../_services/demande.service';
 import { MatchCount, MatchingService } from '../../../_services/matching.service';
 
 @Component({
-  selector: 'app-creer-demande',
-  standalone: true,
-  imports: [CommonModule, FormsModule, RouterLink, CategoryPipe, TranslatePipe],
-  templateUrl: './creer-demande.component.html'
+    selector: 'app-creer-demande',
+    imports: [FormsModule, RouterLink, CategoryPipe, TranslatePipe],
+    templateUrl: './creer-demande.component.html'
 })
-export class CreerDemandeComponent implements OnInit {
+export class CreerDemandeComponent {
+  private donService = inject(DonService);
+  private demandeService = inject(DemandeService);
+  private matching = inject(MatchingService);
+  private router = inject(Router);
 
-  categories: any[] = [];
-  selectedCategorie: any = null;
-  loading = false;
-  errorMessage = '';
 
-  demande = {
-    type: 'LIBRE',
-    sousCategorieId: null as any,
-    niveauScolaire: '',
-    articleNom: '',
-    justification: '',
-    details: ''
-  };
+  categories = toSignal(this.donService.getCategories(), { initialValue: [] as any[] });
+  selectedCategorie = signal<any>(null);
+  loading = signal(false);
+  errorMessage = signal('');
 
-  /** Items of the chosen kind already on offer (null = not asked yet). */
-  donsMatch: MatchCount | null = null;
-
-  constructor(
-    private donService: DonService,
-    private demandeService: DemandeService,
-    private matching: MatchingService,
-    private router: Router
-  ) {}
+  // The request being written (type LIBRE: a general need, not tied to one don).
+  sousCategorieId = signal<any>(null);
+  niveauScolaire = signal('');
+  articleNom = signal('');
+  justification = signal('');
+  details = signal('');
 
   /** Before posting a need, show what is already available: often nothing needs to be asked. */
-  refreshDons(): void {
-    const id = this.demande.sousCategorieId;
-    if (!id) { this.donsMatch = null; return; }
-    this.matching.dons(id, this.demande.niveauScolaire || undefined).subscribe({
-      next: c => this.donsMatch = c,
-      error: () => this.donsMatch = null
-    });
-  }
+  private donsRes = rxResource({
+    params: () => this.sousCategorieId()
+      ? { id: this.sousCategorieId(), niveau: this.niveauScolaire() || undefined } : undefined,
+    stream: ({ params }) => this.matching.dons(params.id, params.niveau)
+  });
+  /** Items of the chosen kind already on offer (null = not asked yet, or the lookup failed). */
+  donsMatch = computed<MatchCount | null>(() => this.donsRes.hasValue() ? this.donsRes.value() : null);
+
+  private sousCategorie = computed(() =>
+    (this.selectedCategorie()?.sousCategories || []).find((s: any) => String(s.id) === String(this.sousCategorieId())));
 
   /** "Autre" is chosen: no alerts are sent for it, so the item must be named. */
-  get autre(): boolean {
-    return !!(this.selectedCategorie?.sousCategories || []).find((s: any) => String(s.id) === String(this.demande.sousCategorieId))?.autre;
-  }
+  autre = computed(() => !!this.sousCategorie()?.autre);
 
-  get sousCategorieNom(): string {
-    const sc = (this.selectedCategorie?.sousCategories || []).find((s: any) => String(s.id) === String(this.demande.sousCategorieId));
-    return sc?.nom ?? '';
-  }
-
-  ngOnInit(): void {
-    this.donService.getCategories().subscribe(cats => this.categories = cats);
-  }
+  sousCategorieNom = computed<string>(() => this.sousCategorie()?.nom ?? '');
 
   onCategorieChange(): void {
-    this.demande.sousCategorieId = null;
-    this.donsMatch = null;
+    this.sousCategorieId.set(null);
   }
 
   onSubmit(): void {
-    this.errorMessage = '';
-    if (this.autre && !this.demande.articleNom.trim()) {
-      this.errorMessage = tr('ask.nameNeeded');
+    this.errorMessage.set('');
+    if (this.autre() && !this.articleNom().trim()) {
+      this.errorMessage.set(tr('ask.nameNeeded'));
       return;
     }
-    this.loading = true;
+    this.loading.set(true);
 
-    this.demandeService.createDemande(this.demande).subscribe({
+    const demande = {
+      type: 'LIBRE',
+      sousCategorieId: this.sousCategorieId(),
+      niveauScolaire: this.niveauScolaire(),
+      articleNom: this.articleNom(),
+      justification: this.justification(),
+      details: this.details()
+    };
+    this.demandeService.createDemande(demande).subscribe({
       next: () => {
-        this.loading = false;
+        this.loading.set(false);
         this.router.navigateByUrl('/', {
         skipLocationChange: true
       }).then(() => {
@@ -92,11 +85,11 @@ export class CreerDemandeComponent implements OnInit {
       });
       },
       error: (err) => {
-        this.loading = false;
+        this.loading.set(false);
         if (err.status === 401 || err.status === 403) {
-          this.errorMessage = tr('ask.expired');
+          this.errorMessage.set(tr('ask.expired'));
         } else {
-          this.errorMessage = err.error?.message || tr('ask.failed');
+          this.errorMessage.set(err.error?.message || tr('ask.failed'));
         }
       }
     });

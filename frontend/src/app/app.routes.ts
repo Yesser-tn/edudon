@@ -1,5 +1,6 @@
 import { Routes, UrlMatchResult, UrlSegment } from '@angular/router';
 import { authGuard } from './guards/auth.guard';
+import { appEntry } from './_helpers/app-entry';
 
 /** Screens shared by every logged-in space, so users never leave their space to reach them. */
 const sharedChildren: Routes = [
@@ -31,6 +32,8 @@ export function messagesMatcher(segments: UrlSegment[]): UrlMatchResult | null {
 
 export const routes: Routes = [
   // ── Public ──────────────────────────────────────────────────────────────────
+  // The installed app opens here (see manifest.webmanifest).
+  { path: 'app', pathMatch: 'full', redirectTo: appEntry },
   {
     path: '',
     pathMatch: 'full',

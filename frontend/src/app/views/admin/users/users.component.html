@@ -18,7 +18,7 @@
         </svg>
       </div>
       <p class="stat-label">Total</p>
-      <p class="stat-value">{{ users.length }}</p>
+      <p class="stat-value">{{ users().length }}</p>
     </div>
 
     <div class="stat-card green">
@@ -78,256 +78,268 @@
           class="search-input"
           type="text"
           [(ngModel)]="searchTerm"
-          (ngModelChange)="applyFilters()"
+         
           placeholder="Nom, prénom ou email..."
-        />
+          />
+        </div>
+      </div>
+
+      <div class="filter-group">
+        <span class="filter-label">Rôle</span>
+        <select aria-label="Filtrer par rôle" class="filter-select" [(ngModel)]="selectedRole">
+          <option value="">Tous les rôles</option>
+          <option value="DONATEUR">Donateur</option>
+          <option value="BENEFICIAIRE">Bénéficiaire</option>
+          <option value="USER">Utilisateur</option>
+        </select>
+      </div>
+
+      <div class="filter-group">
+        <span class="filter-label">Statut</span>
+        <select aria-label="Filtrer par statut" class="filter-select" [(ngModel)]="selectedStatus">
+          <option value="">Tous les statuts</option>
+          <option value="ACTIF">Actif</option>
+          <option value="BLOQUE">Bloqué</option>
+        </select>
+      </div>
+
+      @if (searchTerm() || selectedRole() || selectedStatus()) {
+        <button
+          class="btn-clear"
+          (click)="clearFilters()">
+          Effacer
+        </button>
+      }
+
+    </div>
+
+    <!-- ── TABLE CARD ─────────────────────────────────────────────── -->
+    <div class="table-card">
+
+      <!-- Results bar -->
+      <div class="results-bar">
+        <span><strong>{{ filteredUsers().length }}</strong> utilisateur(s) trouvé(s)</span>
+        @if (searchTerm() || selectedRole() || selectedStatus()) {
+          <span style="color:#8b5cf6;font-weight:500">
+            Filtre actif
+          </span>
+        }
+      </div>
+
+      <!-- ── SKELETON ───────────────────────────────────────────── -->
+      @if (loading()) {
+        <div>
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th style="width:36px">#</th>
+                <th>Utilisateur</th>
+                <th>Email</th>
+                <th>Téléphone</th>
+                <th>Rôle</th>
+                <th>Statut</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (i of [1,2,3,4,5,6]; track i) {
+                <tr>
+                  <td><div class="skeleton" style="width:22px;height:11px"></div></td>
+                  <td>
+                    <div style="display:flex;align-items:center;gap:10px">
+                      <div class="sk-avatar"></div>
+                      <div>
+                        <div class="skeleton" style="width:110px;margin-bottom:5px"></div>
+                        <div class="skeleton" style="width:70px;height:10px"></div>
+                      </div>
+                    </div>
+                  </td>
+                  <td><div class="skeleton" style="width:150px"></div></td>
+                  <td><div class="skeleton" style="width:90px"></div></td>
+                  <td><div class="skeleton" style="width:70px"></div></td>
+                  <td><div class="skeleton" style="width:55px"></div></td>
+                  <td><div class="skeleton" style="width:110px"></div></td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+
+      <!-- ── EMPTY ──────────────────────────────────────────────── -->
+      @if (!loading() && filteredUsers().length === 0) {
+        <div class="empty-state">
+          <div class="empty-icon">
+            <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M17 20H2v-2a4 4 0 014-4h6a4 4 0 014 4v2zM9 12a4 4 0 100-8 4 4 0 000 8z"/>
+            </svg>
+          </div>
+          <p class="empty-title">Aucun utilisateur trouvé</p>
+          <p class="empty-sub">{{ searchTerm() ? 'Essayez un autre terme de recherche.' : 'Aucun utilisateur enregistré.' }}</p>
+        </div>
+      }
+
+      <!-- ── TABLE ─────────────────────────────────────────────── -->
+      @if (!loading() && filteredUsers().length > 0) {
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th class="row-index" style="padding-left:1.2rem">#</th>
+              <th>Utilisateur</th>
+              <th>Email</th>
+              <th>Téléphone</th>
+              <th>Rôle</th>
+              <th>Statut</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (user of getPaginatedUsers(); track user; let i = $index) {
+              <tr>
+                <td class="row-index">{{ (currentPage() - 1) * pageSize + i + 1 }}</td>
+                <!-- User -->
+                <td>
+                  <div class="user-cell">
+                    <div class="avatar">
+                      {{ user.nom?.charAt(0) ?? '?' }}{{ user.prenom?.charAt(0) ?? '' }}
+                    </div>
+                    <div>
+                      <p class="user-name">{{ user.nom }} {{ user.prenom }}</p>
+                      <p class="user-location">{{ user.gouvernorat || user.region || '—' }}</p>
+                    </div>
+                  </div>
+                </td>
+                <!-- Email -->
+                <td>
+                  <span class="user-email">{{ user.email }}</span>
+                </td>
+                <!-- Phone -->
+                <td>
+                  <span class="user-phone">{{ user.telephone || '—' }}</span>
+                </td>
+                <!-- Role -->
+                <td>
+                  <span [class]="'role-badge ' + getRoleBadgeKey(user.role)">
+                    {{ getRoleLabel(user.role) }}
+                  </span>
+                </td>
+                <!-- Status -->
+                <td>
+                  <span [class]="'status-badge ' + (user.actif ? 'actif' : 'bloque')">
+                    {{ user.actif ? 'Actif' : 'Bloqué' }}
+                  </span>
+                </td>
+                <!-- Actions -->
+                <td>
+                  <div class="action-group">
+                    <button
+                      [class]="'btn-block ' + (user.actif ? 'bloquer' : 'debloquer')"
+                      (click)="confirmToggle(user)">
+                      @if (user.actif) {
+                        <svg xmlns="http://www.w3.org/2000/svg" width="11" height="11" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M18.364 18.364A9 9 0 005.636 5.636m12.728 12.728A9 9 0 015.636 5.636"/>
+                        </svg>
+                      }
+                      @if (!user.actif) {
+                        <svg xmlns="http://www.w3.org/2000/svg" width="11" height="11" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/>
+                        </svg>
+                      }
+                      {{ user.actif ? 'Bloquer' : 'Débloquer' }}
+                    </button>
+                    <button class="btn-delete" (click)="confirmDelete(user)">
+                      <svg xmlns="http://www.w3.org/2000/svg" width="11" height="11" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6M9 7V4h6v3M4 7h16"/>
+                      </svg>
+                      Archiver
+                    </button>
+                  </div>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      }
+
+      <!-- ── PAGINATION ─────────────────────────────────────────── -->
+      @if (!loading() && getTotalPages() > 1) {
+        <div class="pagination-bar">
+          <span class="pagination-info">Page {{ currentPage() }} / {{ getTotalPages() }} · {{ filteredUsers().length }} utilisateur(s)</span>
+          <div class="pagination-controls">
+            <button class="page-btn" [disabled]="currentPage() === 1" (click)="goToPage(1)">«</button>
+            <button class="page-btn" [disabled]="currentPage() === 1" (click)="goToPage(currentPage() - 1)">‹</button>
+            @for (p of getPageNumbers(); track p) {
+              <button class="page-btn" [class.active]="p === currentPage()" (click)="goToPage(p)">{{ p }}</button>
+            }
+            <button class="page-btn" [disabled]="currentPage() === getTotalPages()" (click)="goToPage(currentPage() + 1)">›</button>
+            <button class="page-btn" [disabled]="currentPage() === getTotalPages()" (click)="goToPage(getTotalPages())">»</button>
+          </div>
+        </div>
+      }
+
+    </div>
+
+  </div>
+
+  <!-- ── CONFIRM MODAL (toggle) ─────────────────────────────────────── -->
+  @if (confirmModal().open && confirmModal().type === 'toggle') {
+    <div class="modal-backdrop" (click)="closeConfirm()">
+      <div class="confirm-box" (click)="$event.stopPropagation()">
+        <div [class]="'confirm-icon ' + (confirmModal().user?.actif ? 'danger' : 'warning')">
+          @if (confirmModal().user?.actif) {
+            <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18.364 18.364A9 9 0 005.636 5.636m12.728 12.728A9 9 0 015.636 5.636"/>
+            </svg>
+          }
+          @if (!confirmModal().user?.actif) {
+            <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/>
+            </svg>
+          }
+        </div>
+        <p class="confirm-title">
+          {{ confirmModal().user?.actif ? 'Bloquer cet utilisateur ?' : 'Débloquer cet utilisateur ?' }}
+        </p>
+        <div class="confirm-user-chip">
+          {{ confirmModal().user?.nom }} {{ confirmModal().user?.prenom }}
+        </div>
+        <p class="confirm-desc">
+          {{ confirmModal().user?.actif
+          ? 'Cet utilisateur ne pourra plus se connecter à la plateforme tant qu\'il est bloqué.'
+          : 'Cet utilisateur pourra de nouveau accéder à la plateforme.' }}
+        </p>
+        <div class="confirm-actions">
+          <button class="btn-confirm-cancel" (click)="closeConfirm()">Annuler</button>
+          <button
+            [class]="confirmModal().user?.actif ? 'btn-confirm-danger' : 'btn-confirm-warning'"
+            (click)="executeToggle()">
+            {{ confirmModal().user?.actif ? 'Bloquer' : 'Débloquer' }}
+          </button>
+        </div>
       </div>
     </div>
+  }
 
-    <div class="filter-group">
-      <span class="filter-label">Rôle</span>
-      <select aria-label="Filtrer par rôle" class="filter-select" [(ngModel)]="selectedRole" (ngModelChange)="applyFilters()">
-        <option value="">Tous les rôles</option>
-        <option value="DONATEUR">Donateur</option>
-        <option value="BENEFICIAIRE">Bénéficiaire</option>
-        <option value="USER">Utilisateur</option>
-      </select>
-    </div>
-
-    <div class="filter-group">
-      <span class="filter-label">Statut</span>
-      <select aria-label="Filtrer par statut" class="filter-select" [(ngModel)]="selectedStatus" (ngModelChange)="applyFilters()">
-        <option value="">Tous les statuts</option>
-        <option value="ACTIF">Actif</option>
-        <option value="BLOQUE">Bloqué</option>
-      </select>
-    </div>
-
-    <button
-      *ngIf="searchTerm || selectedRole || selectedStatus"
-      class="btn-clear"
-      (click)="clearFilters()">
-      Effacer
-    </button>
-
-  </div>
-
-  <!-- ── TABLE CARD ─────────────────────────────────────────────── -->
-  <div class="table-card">
-
-    <!-- Results bar -->
-    <div class="results-bar">
-      <span><strong>{{ filteredUsers.length }}</strong> utilisateur(s) trouvé(s)</span>
-      <span *ngIf="searchTerm || selectedRole || selectedStatus" style="color:#8b5cf6;font-weight:500">
-        Filtre actif
-      </span>
-    </div>
-
-    <!-- ── SKELETON ───────────────────────────────────────────── -->
-    <div *ngIf="loading">
-      <table class="data-table">
-        <thead>
-          <tr>
-            <th style="width:36px">#</th>
-            <th>Utilisateur</th>
-            <th>Email</th>
-            <th>Téléphone</th>
-            <th>Rôle</th>
-            <th>Statut</th>
-            <th>Actions</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr *ngFor="let i of [1,2,3,4,5,6]">
-            <td><div class="skeleton" style="width:22px;height:11px"></div></td>
-            <td>
-              <div style="display:flex;align-items:center;gap:10px">
-                <div class="sk-avatar"></div>
-                <div>
-                  <div class="skeleton" style="width:110px;margin-bottom:5px"></div>
-                  <div class="skeleton" style="width:70px;height:10px"></div>
-                </div>
-              </div>
-            </td>
-            <td><div class="skeleton" style="width:150px"></div></td>
-            <td><div class="skeleton" style="width:90px"></div></td>
-            <td><div class="skeleton" style="width:70px"></div></td>
-            <td><div class="skeleton" style="width:55px"></div></td>
-            <td><div class="skeleton" style="width:110px"></div></td>
-          </tr>
-        </tbody>
-      </table>
-    </div>
-
-    <!-- ── EMPTY ──────────────────────────────────────────────── -->
-    <div *ngIf="!loading && filteredUsers.length === 0" class="empty-state">
-      <div class="empty-icon">
-        <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M17 20H2v-2a4 4 0 014-4h6a4 4 0 014 4v2zM9 12a4 4 0 100-8 4 4 0 000 8z"/>
-        </svg>
-      </div>
-      <p class="empty-title">Aucun utilisateur trouvé</p>
-      <p class="empty-sub">{{ searchTerm ? 'Essayez un autre terme de recherche.' : 'Aucun utilisateur enregistré.' }}</p>
-    </div>
-
-    <!-- ── TABLE ─────────────────────────────────────────────── -->
-    <table *ngIf="!loading && filteredUsers.length > 0" class="data-table">
-      <thead>
-        <tr>
-          <th class="row-index" style="padding-left:1.2rem">#</th>
-          <th>Utilisateur</th>
-          <th>Email</th>
-          <th>Téléphone</th>
-          <th>Rôle</th>
-          <th>Statut</th>
-          <th>Actions</th>
-        </tr>
-      </thead>
-      <tbody>
-        <tr *ngFor="let user of getPaginatedUsers(); let i = index">
-
-          <td class="row-index">{{ (currentPage - 1) * pageSize + i + 1 }}</td>
-
-          <!-- User -->
-          <td>
-            <div class="user-cell">
-              <div class="avatar">
-                {{ user.nom?.charAt(0) ?? '?' }}{{ user.prenom?.charAt(0) ?? '' }}
-              </div>
-              <div>
-                <p class="user-name">{{ user.nom }} {{ user.prenom }}</p>
-                <p class="user-location">{{ user.gouvernorat || user.region || '—' }}</p>
-              </div>
-            </div>
-          </td>
-
-          <!-- Email -->
-          <td>
-            <span class="user-email">{{ user.email }}</span>
-          </td>
-
-          <!-- Phone -->
-          <td>
-            <span class="user-phone">{{ user.telephone || '—' }}</span>
-          </td>
-
-          <!-- Role -->
-          <td>
-            <span [class]="'role-badge ' + getRoleBadgeKey(user.role)">
-              {{ getRoleLabel(user.role) }}
-            </span>
-          </td>
-
-          <!-- Status -->
-          <td>
-            <span [class]="'status-badge ' + (user.actif ? 'actif' : 'bloque')">
-              {{ user.actif ? 'Actif' : 'Bloqué' }}
-            </span>
-          </td>
-
-          <!-- Actions -->
-          <td>
-            <div class="action-group">
-              <button
-                [class]="'btn-block ' + (user.actif ? 'bloquer' : 'debloquer')"
-                (click)="confirmToggle(user)">
-                <svg *ngIf="user.actif" xmlns="http://www.w3.org/2000/svg" width="11" height="11" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M18.364 18.364A9 9 0 005.636 5.636m12.728 12.728A9 9 0 015.636 5.636"/>
-                </svg>
-                <svg *ngIf="!user.actif" xmlns="http://www.w3.org/2000/svg" width="11" height="11" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/>
-                </svg>
-                {{ user.actif ? 'Bloquer' : 'Débloquer' }}
-              </button>
-
-              <button class="btn-delete" (click)="confirmDelete(user)">
-                <svg xmlns="http://www.w3.org/2000/svg" width="11" height="11" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6M9 7V4h6v3M4 7h16"/>
-                </svg>
-                Archiver
-              </button>
-            </div>
-          </td>
-
-        </tr>
-      </tbody>
-    </table>
-
-    <!-- ── PAGINATION ─────────────────────────────────────────── -->
-    <div *ngIf="!loading && getTotalPages() > 1" class="pagination-bar">
-      <span class="pagination-info">Page {{ currentPage }} / {{ getTotalPages() }} · {{ filteredUsers.length }} utilisateur(s)</span>
-      <div class="pagination-controls">
-        <button class="page-btn" [disabled]="currentPage === 1" (click)="goToPage(1)">«</button>
-        <button class="page-btn" [disabled]="currentPage === 1" (click)="goToPage(currentPage - 1)">‹</button>
-        <button *ngFor="let p of getPageNumbers()" class="page-btn" [class.active]="p === currentPage" (click)="goToPage(p)">{{ p }}</button>
-        <button class="page-btn" [disabled]="currentPage === getTotalPages()" (click)="goToPage(currentPage + 1)">›</button>
-        <button class="page-btn" [disabled]="currentPage === getTotalPages()" (click)="goToPage(getTotalPages())">»</button>
+  <!-- ── CONFIRM MODAL (delete) ─────────────────────────────────────── -->
+  @if (confirmModal().open && confirmModal().type === 'delete') {
+    <div class="modal-backdrop" (click)="closeConfirm()">
+      <div class="confirm-box" (click)="$event.stopPropagation()">
+        <div class="confirm-icon danger">
+          <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6M9 7V4h6v3M4 7h16"/>
+          </svg>
+        </div>
+        <p class="confirm-title">Archiver cet utilisateur ?</p>
+        <div class="confirm-user-chip">
+          {{ confirmModal().user?.nom }} {{ confirmModal().user?.prenom }}
+        </div>
+        <p class="confirm-desc">
+          Cette action est <strong>irréversible</strong>. Toutes les données associées à cet utilisateur seront définitivement supprimées.
+        </p>
+        <div class="confirm-actions">
+          <button class="btn-confirm-cancel" (click)="closeConfirm()">Annuler</button>
+          <button class="btn-confirm-danger" (click)="executeDelete()">Archiver définitivement</button>
+        </div>
       </div>
     </div>
-
-  </div>
-
-</div>
-
-<!-- ── CONFIRM MODAL (toggle) ─────────────────────────────────────── -->
-<div *ngIf="confirmModal.open && confirmModal.type === 'toggle'" class="modal-backdrop" (click)="closeConfirm()">
-  <div class="confirm-box" (click)="$event.stopPropagation()">
-
-    <div [class]="'confirm-icon ' + (confirmModal.user?.actif ? 'danger' : 'warning')">
-      <svg *ngIf="confirmModal.user?.actif" xmlns="http://www.w3.org/2000/svg" width="22" height="22" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18.364 18.364A9 9 0 005.636 5.636m12.728 12.728A9 9 0 015.636 5.636"/>
-      </svg>
-      <svg *ngIf="!confirmModal.user?.actif" xmlns="http://www.w3.org/2000/svg" width="22" height="22" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/>
-      </svg>
-    </div>
-
-    <p class="confirm-title">
-      {{ confirmModal.user?.actif ? 'Bloquer cet utilisateur ?' : 'Débloquer cet utilisateur ?' }}
-    </p>
-    <div class="confirm-user-chip">
-      {{ confirmModal.user?.nom }} {{ confirmModal.user?.prenom }}
-    </div>
-    <p class="confirm-desc">
-      {{ confirmModal.user?.actif
-        ? 'Cet utilisateur ne pourra plus se connecter à la plateforme tant qu\'il est bloqué.'
-        : 'Cet utilisateur pourra de nouveau accéder à la plateforme.' }}
-    </p>
-
-    <div class="confirm-actions">
-      <button class="btn-confirm-cancel" (click)="closeConfirm()">Annuler</button>
-      <button
-        [class]="confirmModal.user?.actif ? 'btn-confirm-danger' : 'btn-confirm-warning'"
-        (click)="executeToggle()">
-        {{ confirmModal.user?.actif ? 'Bloquer' : 'Débloquer' }}
-      </button>
-    </div>
-
-  </div>
-</div>
-
-<!-- ── CONFIRM MODAL (delete) ─────────────────────────────────────── -->
-<div *ngIf="confirmModal.open && confirmModal.type === 'delete'" class="modal-backdrop" (click)="closeConfirm()">
-  <div class="confirm-box" (click)="$event.stopPropagation()">
-
-    <div class="confirm-icon danger">
-      <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6M9 7V4h6v3M4 7h16"/>
-      </svg>
-    </div>
-
-    <p class="confirm-title">Archiver cet utilisateur ?</p>
-    <div class="confirm-user-chip">
-      {{ confirmModal.user?.nom }} {{ confirmModal.user?.prenom }}
-    </div>
-    <p class="confirm-desc">
-      Cette action est <strong>irréversible</strong>. Toutes les données associées à cet utilisateur seront définitivement supprimées.
-    </p>
-
-    <div class="confirm-actions">
-      <button class="btn-confirm-cancel" (click)="closeConfirm()">Annuler</button>
-      <button class="btn-confirm-danger" (click)="executeDelete()">Archiver définitivement</button>
-    </div>
-
-  </div>
-</div>
+  }

@@ -30,10 +30,12 @@
           <div class="cd-select-wrap">
             <svg class="cd-field-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M20 12V22H4V12"/><path d="M22 7H2v5h20V7z"/></svg>
             <select id="cd-selected-categorie" [(ngModel)]="selectedCategorie" name="categorie"
-                    (change)="onCategorieChange()" required
-                    class="cd-select">
+              (change)="onCategorieChange()" required
+              class="cd-select">
               <option [ngValue]="null" disabled>{{ 'ask.pickCat' | t }}</option>
-              <option *ngFor="let cat of categories" [ngValue]="cat">{{ cat.nom | cat }}</option>
+              @for (cat of categories(); track cat) {
+                <option [ngValue]="cat">{{ cat.nom | cat }}</option>
+              }
             </select>
             <svg class="cd-select-arrow" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg>
           </div>
@@ -41,13 +43,15 @@
 
         <div class="cd-field">
           <label for="cd-sous-categorie-id" class="cd-label">{{ 'ask.sub' | t }} <span class="cd-required">*</span></label>
-          <div class="cd-select-wrap" [class.cd-select-wrap--disabled]="!selectedCategorie">
+          <div class="cd-select-wrap" [class.cd-select-wrap--disabled]="!selectedCategorie()">
             <svg class="cd-field-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M22 7H2v5h20V7z"/><path d="M6 12v10M18 12v10"/></svg>
-            <select id="cd-sous-categorie-id" [(ngModel)]="demande.sousCategorieId" name="sousCategorie" (ngModelChange)="refreshDons()"
-                    required [disabled]="!selectedCategorie"
-                    class="cd-select">
-              <option [ngValue]="null" disabled>{{ (selectedCategorie ? 'ask.pick' : 'ask.first') | t }}</option>
-              <option *ngFor="let sc of selectedCategorie?.sousCategories" [value]="sc.id">{{ sc.nom | cat }}</option>
+            <select id="cd-sous-categorie-id" [(ngModel)]="sousCategorieId" name="sousCategorie"
+              required [disabled]="!selectedCategorie()"
+              class="cd-select">
+              <option [ngValue]="null" disabled>{{ (selectedCategorie() ? 'ask.pick' : 'ask.first') | t }}</option>
+              @for (sc of selectedCategorie()?.sousCategories; track sc) {
+                <option [value]="sc.id">{{ sc.nom | cat }}</option>
+              }
             </select>
             <svg class="cd-select-arrow" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg>
           </div>
@@ -56,20 +60,27 @@
       </div>
 
       <!-- Matching: maybe it is already on offer -->
-      <div class="cd-match" *ngIf="donsMatch && donsMatch.total > 0">
-        <p class="cd-match-text">
-          <strong>{{ 'ask.match' | t: { n: donsMatch.total } }}</strong><ng-container
-          *ngIf="donsMatch.memeRegion > 0"> ({{ 'ask.matchNear' | t: { n: donsMatch.memeRegion } }})</ng-container>.
-          {{ 'ask.matchText' | t }}
+      @if ((donsMatch()?.total ?? 0) > 0) {
+        <div class="cd-match">
+          <p class="cd-match-text">
+            <strong>{{ 'ask.match' | t: { n: donsMatch()?.total ?? 0 } }}</strong>@if ((donsMatch()?.memeRegion ?? 0) > 0) {
+            ({{ 'ask.matchNear' | t: { n: donsMatch()?.memeRegion ?? 0 } }})
+            }.
+            {{ 'ask.matchText' | t }}
+          </p>
+          <a class="cd-match-link" routerLink="/beneficiaire/parcourir" [queryParams]="{ search: sousCategorieNom() }">{{ 'ask.see' | t }}</a>
+        </div>
+      }
+      @if (autre()) {
+        <p class="cd-match-none">
+          {{ 'ask.other' | t }}
         </p>
-        <a class="cd-match-link" routerLink="/beneficiaire/parcourir" [queryParams]="{ search: sousCategorieNom }">{{ 'ask.see' | t }}</a>
-      </div>
-      <p class="cd-match-none" *ngIf="autre">
-        {{ 'ask.other' | t }}
-      </p>
-      <p class="cd-match-none" *ngIf="donsMatch && donsMatch.total === 0 && !autre">
-        {{ 'ask.none' | t }}
-      </p>
+      }
+      @if (donsMatch()?.total === 0 && !autre()) {
+        <p class="cd-match-none">
+          {{ 'ask.none' | t }}
+        </p>
+      }
     </div>
 
     <!-- ── STEP 2 — Article ── -->
@@ -85,118 +96,124 @@
           <label for="cd-article-nom" class="cd-label">{{ 'ask.name' | t }} <span class="cd-required">*</span></label>
           <div class="cd-input-wrap">
             <svg class="cd-field-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 013 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
-            <input id="cd-article-nom" type="text" [(ngModel)]="demande.articleNom" name="articleNom"
-                   [attr.placeholder]="'ask.namePh' | t" required
-                   class="cd-input" />
+            <input id="cd-article-nom" type="text" [(ngModel)]="articleNom" name="articleNom"
+              [attr.placeholder]="'ask.namePh' | t" required
+              class="cd-input" />
+            </div>
           </div>
+
+          <div class="cd-field">
+            <label for="cd-niveau-scolaire" class="cd-label">{{ 'ask.level' | t }} <span class="cd-required">*</span></label>
+            <div class="cd-select-wrap">
+              <svg class="cd-field-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c0 2 2 3 6 3s6-1 6-3v-5"/></svg>
+              <select id="cd-niveau-scolaire" [(ngModel)]="niveauScolaire" name="niveauScolaire" required class="cd-select">
+                <option value="" disabled>{{ 'ask.pickLevel' | t }}</option>
+                <option value="Primaire">{{ 'lvl.Primaire' | t }}</option>
+                <option value="Collège">{{ 'lvl.college' | t }}</option>
+                <option value="Lycée">{{ 'lvl.lycee' | t }}</option>
+                <option value="Autre">{{ 'lvl.Autre' | t }}</option>
+              </select>
+              <svg class="cd-select-arrow" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- ── STEP 3 — Justification ── -->
+      <div class="cd-card">
+        <div class="cd-card-header">
+          <div class="cd-step-badge">3</div>
+          <h2 class="cd-card-title">{{ 'ask.s3' | t }}</h2>
         </div>
 
-        <div class="cd-field">
-          <label for="cd-niveau-scolaire" class="cd-label">{{ 'ask.level' | t }} <span class="cd-required">*</span></label>
-          <div class="cd-select-wrap">
-            <svg class="cd-field-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c0 2 2 3 6 3s6-1 6-3v-5"/></svg>
-            <select id="cd-niveau-scolaire" [(ngModel)]="demande.niveauScolaire" name="niveauScolaire" (ngModelChange)="refreshDons()" required class="cd-select">
-              <option value="" disabled>{{ 'ask.pickLevel' | t }}</option>
-              <option value="Primaire">{{ 'lvl.Primaire' | t }}</option>
-              <option value="Collège">{{ 'lvl.college' | t }}</option>
-              <option value="Lycée">{{ 'lvl.lycee' | t }}</option>
-              <option value="Autre">{{ 'lvl.Autre' | t }}</option>
-            </select>
-            <svg class="cd-select-arrow" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg>
-          </div>
+        <div class="cd-field cd-field--full">
+          <label for="cd-justification" class="cd-label">
+            {{ 'ask.why' | t }} <span class="cd-required">*</span>
+          </label>
+          <textarea id="cd-justification" [(ngModel)]="justification" name="justification"
+            rows="4" required
+            [attr.placeholder]="'ask.whyPh' | t"
+          class="cd-textarea"></textarea>
         </div>
 
-      </div>
-    </div>
-
-    <!-- ── STEP 3 — Justification ── -->
-    <div class="cd-card">
-      <div class="cd-card-header">
-        <div class="cd-step-badge">3</div>
-        <h2 class="cd-card-title">{{ 'ask.s3' | t }}</h2>
-      </div>
-
-      <div class="cd-field cd-field--full">
-        <label for="cd-justification" class="cd-label">
-          {{ 'ask.why' | t }} <span class="cd-required">*</span>
-        </label>
-        <textarea id="cd-justification" [(ngModel)]="demande.justification" name="justification"
-                  rows="4" required
-                  [attr.placeholder]="'ask.whyPh' | t"
-                  class="cd-textarea"></textarea>
+        <div class="cd-field cd-field--full" style="margin-top: 14px;">
+          <label for="cd-details" class="cd-label">
+            {{ 'ask.details' | t }}
+            <span class="cd-optional">— {{ 'ask.optional' | t }}</span>
+          </label>
+          <textarea id="cd-details" [(ngModel)]="details" name="details"
+            rows="2"
+            [attr.placeholder]="'ask.detailsPh' | t"
+          class="cd-textarea cd-textarea--sm"></textarea>
+        </div>
       </div>
 
-      <div class="cd-field cd-field--full" style="margin-top: 14px;">
-        <label for="cd-details" class="cd-label">
-          {{ 'ask.details' | t }}
-          <span class="cd-optional">— {{ 'ask.optional' | t }}</span>
-        </label>
-        <textarea id="cd-details" [(ngModel)]="demande.details" name="details"
-                  rows="2"
-                  [attr.placeholder]="'ask.detailsPh' | t"
-                  class="cd-textarea cd-textarea--sm"></textarea>
+      <!-- ── ERROR ── -->
+      @if (errorMessage()) {
+        <div class="cd-alert">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+          {{ errorMessage() }}
+        </div>
+      }
+
+      <!-- ── ACTIONS ── -->
+      <div class="cd-actions">
+        <button type="button" routerLink="/beneficiaire/dashboard" class="cd-btn-cancel">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+          {{ 'common.cancel' | t }}
+        </button>
+        <button type="submit" [disabled]="loading()" class="cd-btn-submit">
+          @if (loading()) {
+            <svg class="cd-spinner" viewBox="0 0 24 24" fill="none">
+              <circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="3" stroke-dasharray="32" stroke-dashoffset="12"/>
+            </svg>
+          }
+          @if (!loading()) {
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+          }
+          {{ (loading() ? 'ask.creating' : 'ask.create') | t }}
+        </button>
       </div>
-    </div>
 
-    <!-- ── ERROR ── -->
-    <div *ngIf="errorMessage" class="cd-alert">
-      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
-      {{ errorMessage }}
-    </div>
+    </form>
+  </div>
 
-    <!-- ── ACTIONS ── -->
-    <div class="cd-actions">
-      <button type="button" routerLink="/beneficiaire/dashboard" class="cd-btn-cancel">
-        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
-        {{ 'common.cancel' | t }}
-      </button>
-      <button type="submit" [disabled]="loading" class="cd-btn-submit">
-        <svg *ngIf="loading" class="cd-spinner" viewBox="0 0 24 24" fill="none">
-          <circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="3" stroke-dasharray="32" stroke-dashoffset="12"/>
-        </svg>
-        <svg *ngIf="!loading" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
-        {{ (loading ? 'ask.creating' : 'ask.create') | t }}
-      </button>
-    </div>
+  <style>
+    .cd-match { display: flex; align-items: center; gap: 12px; margin-top: 14px; padding: 12px 14px; flex-wrap: wrap;
+    background: #eff6ff; border: 1px solid #c7dcf7; border-radius: 12px; }
+    .cd-match-text { flex: 1; margin: 0; font-size: 13px; color: #1e3a5f; line-height: 1.5; min-width: 220px; }
+    .cd-match-text strong { color: #1d4ed8; }
+    .cd-match-link { font-size: 13px; font-weight: 600; color: #1d4ed8; text-decoration: none; white-space: nowrap; }
+    .cd-match-link:hover { text-decoration: underline; }
+    .cd-match-none { margin: 12px 0 0; font-size: 12px; color: #64748b; line-height: 1.5; }
 
-  </form>
-</div>
+    :host { display: block; }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
-<style>
-.cd-match { display: flex; align-items: center; gap: 12px; margin-top: 14px; padding: 12px 14px; flex-wrap: wrap;
-  background: #eff6ff; border: 1px solid #c7dcf7; border-radius: 12px; }
-.cd-match-text { flex: 1; margin: 0; font-size: 13px; color: #1e3a5f; line-height: 1.5; min-width: 220px; }
-.cd-match-text strong { color: #1d4ed8; }
-.cd-match-link { font-size: 13px; font-weight: 600; color: #1d4ed8; text-decoration: none; white-space: nowrap; }
-.cd-match-link:hover { text-decoration: underline; }
-.cd-match-none { margin: 12px 0 0; font-size: 12px; color: #64748b; line-height: 1.5; }
+    /* ── Page ── */
+    .cd-page {
+    font-family: 'DM Sans', 'Noto Sans Arabic', sans-serif;
+    max-width: 720px;
+    margin: 0 auto;
+    padding: 8px 0 56px;
+  }
 
-:host { display: block; }
-*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-
-/* ── Page ── */
-.cd-page {
-  font-family: 'DM Sans', 'Noto Sans Arabic', sans-serif;
-  max-width: 720px;
-  margin: 0 auto;
-  padding: 8px 0 56px;
-}
-
-/* ── Header ── */
-.cd-header {
+  /* ── Header ── */
+  .cd-header {
   display: flex; align-items: center; gap: 14px;
   margin-bottom: 28px;
 }
 .cd-header-icon {
-  width: 46px; height: 46px; border-radius: 14px;
-  background: linear-gradient(135deg, #2e7d32, #43a047);
-  display: flex; align-items: center; justify-content: center;
-  color: #fff; flex-shrink: 0;
-  box-shadow: 0 4px 12px rgba(46,125,50,.28);
+width: 46px; height: 46px; border-radius: 14px;
+background: linear-gradient(135deg, #2e7d32, #43a047);
+display: flex; align-items: center; justify-content: center;
+color: #fff; flex-shrink: 0;
+box-shadow: 0 4px 12px rgba(46,125,50,.28);
 }
 .cd-title {
-  font-family: 'Instrument Serif', 'Noto Sans Arabic', serif;
-  font-size: 22px; color: #1a2e1a; letter-spacing: -.3px;
+font-family: 'Instrument Serif', 'Noto Sans Arabic', serif;
+font-size: 22px; color: #1a2e1a; letter-spacing: -.3px;
 }
 .cd-subtitle { font-size: 12px; color: #9aaa9a; margin-top: 3px; }
 
@@ -205,38 +222,38 @@
 
 /* ── Card ── */
 .cd-card {
-  background: #fff;
-  border: 1.5px solid #eaf0ea;
-  border-radius: 18px;
-  padding: 22px 24px;
-  box-shadow: 0 2px 10px rgba(27,94,32,.05);
-  animation: cardIn .4s cubic-bezier(.22,1,.36,1) both;
+background: #fff;
+border: 1.5px solid #eaf0ea;
+border-radius: 18px;
+padding: 22px 24px;
+box-shadow: 0 2px 10px rgba(27,94,32,.05);
+animation: cardIn .4s cubic-bezier(.22,1,.36,1) both;
 }
 .cd-card:nth-child(1) { animation-delay: 0s; }
 .cd-card:nth-child(2) { animation-delay: .07s; }
 .cd-card:nth-child(3) { animation-delay: .14s; }
 @keyframes cardIn {
-  from { opacity: 0; transform: translateY(14px); }
-  to   { opacity: 1; transform: none; }
+from { opacity: 0; transform: translateY(14px); }
+to   { opacity: 1; transform: none; }
 }
 
 .cd-card-header {
-  display: flex; align-items: center; gap: 10px;
-  margin-bottom: 18px;
+display: flex; align-items: center; gap: 10px;
+margin-bottom: 18px;
 }
 .cd-step-badge {
-  width: 26px; height: 26px; border-radius: 50%;
-  background: linear-gradient(135deg, #2e7d32, #43a047);
-  color: #fff; font-size: 12px; font-weight: 700;
-  display: flex; align-items: center; justify-content: center;
-  flex-shrink: 0;
-  box-shadow: 0 2px 8px rgba(46,125,50,.3);
+width: 26px; height: 26px; border-radius: 50%;
+background: linear-gradient(135deg, #2e7d32, #43a047);
+color: #fff; font-size: 12px; font-weight: 700;
+display: flex; align-items: center; justify-content: center;
+flex-shrink: 0;
+box-shadow: 0 2px 8px rgba(46,125,50,.3);
 }
 .cd-card-title { font-size: 14px; font-weight: 600; color: #1a2e1a; }
 
 /* ── Fields ── */
 .cd-field-row {
-  display: grid; grid-template-columns: 1fr 1fr; gap: 14px;
+display: grid; grid-template-columns: 1fr 1fr; gap: 14px;
 }
 @media (max-width: 560px) { .cd-field-row { grid-template-columns: 1fr; } }
 
@@ -244,8 +261,8 @@
 .cd-field--full { width: 100%; }
 
 .cd-label {
-  font-size: 12px; font-weight: 600; color: #3a4a3a;
-  letter-spacing: .2px;
+font-size: 12px; font-weight: 600; color: #3a4a3a;
+letter-spacing: .2px;
 }
 .cd-required { color: #e53935; }
 .cd-optional { font-size: 11px; font-weight: 400; color: #9aaa9a; }
@@ -254,109 +271,109 @@
 .cd-select-wrap { position: relative; }
 .cd-select-wrap--disabled { opacity: .5; }
 .cd-field-icon {
-  position: absolute; inset-inline-start: 12px; top: 50%;
-  transform: translateY(-50%); color: #9aaa9a;
-  pointer-events: none; z-index: 1;
+position: absolute; inset-inline-start: 12px; top: 50%;
+transform: translateY(-50%); color: #9aaa9a;
+pointer-events: none; z-index: 1;
 }
 .cd-select {
-  width: 100%; padding-block: 11px 11px; padding-inline: 34px 32px;
-  border: 2px solid #d8e4d8; border-radius: 11px;
-  background: #fafcfa; appearance: none;
-  font-family: 'DM Sans', 'Noto Sans Arabic', sans-serif;
-  font-size: 13px; color: #1a2e1a;
-  outline: none; cursor: pointer;
-  transition: border-color .18s, box-shadow .18s;
+width: 100%; padding-block: 11px 11px; padding-inline: 34px 32px;
+border: 2px solid #d8e4d8; border-radius: 11px;
+background: #fafcfa; appearance: none;
+font-family: 'DM Sans', 'Noto Sans Arabic', sans-serif;
+font-size: 13px; color: #1a2e1a;
+outline: none; cursor: pointer;
+transition: border-color .18s, box-shadow .18s;
 }
 .cd-select:focus {
-  border-color: #2e7d32; background: #fff;
-  box-shadow: 0 0 0 4px rgba(46,125,50,.10);
+border-color: #2e7d32; background: #fff;
+box-shadow: 0 0 0 4px rgba(46,125,50,.10);
 }
 .cd-select-arrow {
-  position: absolute; inset-inline-end: 11px; top: 50%;
-  transform: translateY(-50%); pointer-events: none; color: #9aaa9a;
+position: absolute; inset-inline-end: 11px; top: 50%;
+transform: translateY(-50%); pointer-events: none; color: #9aaa9a;
 }
 
 /* Input */
 .cd-input-wrap { position: relative; }
 .cd-input {
-  width: 100%; padding-block: 11px 11px; padding-inline: 34px 14px;
-  border: 2px solid #d8e4d8; border-radius: 11px;
-  background: #fafcfa;
-  font-family: 'DM Sans', 'Noto Sans Arabic', sans-serif;
-  font-size: 13px; color: #1a2e1a; outline: none;
-  transition: border-color .18s, box-shadow .18s;
+width: 100%; padding-block: 11px 11px; padding-inline: 34px 14px;
+border: 2px solid #d8e4d8; border-radius: 11px;
+background: #fafcfa;
+font-family: 'DM Sans', 'Noto Sans Arabic', sans-serif;
+font-size: 13px; color: #1a2e1a; outline: none;
+transition: border-color .18s, box-shadow .18s;
 }
 .cd-input::placeholder { color: #b0c0b0; }
 .cd-input:focus {
-  border-color: #2e7d32; background: #fff;
-  box-shadow: 0 0 0 4px rgba(46,125,50,.10);
+border-color: #2e7d32; background: #fff;
+box-shadow: 0 0 0 4px rgba(46,125,50,.10);
 }
 
 /* Textarea */
 .cd-textarea {
-  width: 100%; padding: 11px 14px;
-  border: 2px solid #d8e4d8; border-radius: 11px;
-  background: #fafcfa;
-  font-family: 'DM Sans', 'Noto Sans Arabic', sans-serif;
-  font-size: 13px; color: #1a2e1a; outline: none;
-  resize: none; line-height: 1.6;
-  transition: border-color .18s, box-shadow .18s;
+width: 100%; padding: 11px 14px;
+border: 2px solid #d8e4d8; border-radius: 11px;
+background: #fafcfa;
+font-family: 'DM Sans', 'Noto Sans Arabic', sans-serif;
+font-size: 13px; color: #1a2e1a; outline: none;
+resize: none; line-height: 1.6;
+transition: border-color .18s, box-shadow .18s;
 }
 .cd-textarea::placeholder { color: #b0c0b0; }
 .cd-textarea:focus {
-  border-color: #2e7d32; background: #fff;
-  box-shadow: 0 0 0 4px rgba(46,125,50,.10);
+border-color: #2e7d32; background: #fff;
+box-shadow: 0 0 0 4px rgba(46,125,50,.10);
 }
 .cd-textarea--sm { }
 
 /* Alert */
 .cd-alert {
-  display: flex; align-items: center; gap: 9px;
-  background: #fff1f0; border: 1px solid #ffcdd2;
-  color: #c62828; border-radius: 12px;
-  padding: 12px 16px; font-size: 13px; font-weight: 500;
-  animation: alertIn .25s ease both;
+display: flex; align-items: center; gap: 9px;
+background: #fff1f0; border: 1px solid #ffcdd2;
+color: #c62828; border-radius: 12px;
+padding: 12px 16px; font-size: 13px; font-weight: 500;
+animation: alertIn .25s ease both;
 }
 @keyframes alertIn {
-  from { opacity: 0; transform: translateY(-5px); }
-  to   { opacity: 1; transform: none; }
+from { opacity: 0; transform: translateY(-5px); }
+to   { opacity: 1; transform: none; }
 }
 
 /* Actions */
 .cd-actions {
-  display: flex; gap: 10px;
-  animation: cardIn .4s cubic-bezier(.22,1,.36,1) .21s both;
+display: flex; gap: 10px;
+animation: cardIn .4s cubic-bezier(.22,1,.36,1) .21s both;
 }
 
 .cd-btn-cancel {
-  display: inline-flex; align-items: center; gap: 6px;
-  padding: 12px 20px; border-radius: 12px;
-  border: 1.5px solid #d8e4d8; background: #fff;
-  font-family: 'DM Sans', 'Noto Sans Arabic', sans-serif;
-  font-size: 13px; font-weight: 600; color: #718074;
-  cursor: pointer; transition: all .15s; flex-shrink: 0;
+display: inline-flex; align-items: center; gap: 6px;
+padding: 12px 20px; border-radius: 12px;
+border: 1.5px solid #d8e4d8; background: #fff;
+font-family: 'DM Sans', 'Noto Sans Arabic', sans-serif;
+font-size: 13px; font-weight: 600; color: #718074;
+cursor: pointer; transition: all .15s; flex-shrink: 0;
 }
 .cd-btn-cancel:hover { border-color: #b0c0b0; background: #f5f7f5; }
 
 .cd-btn-submit {
-  flex: 1; display: flex; align-items: center; justify-content: center; gap: 8px;
-  padding: 13px 20px; border: none; border-radius: 12px;
-  background: linear-gradient(135deg, #2e7d32 0%, #43a047 100%);
-  color: #fff; font-family: 'DM Sans', 'Noto Sans Arabic', sans-serif;
-  font-size: 14px; font-weight: 600; letter-spacing: .2px;
-  cursor: pointer; box-shadow: 0 4px 14px rgba(46,125,50,.26);
-  transition: opacity .18s, transform .14s, box-shadow .18s;
+flex: 1; display: flex; align-items: center; justify-content: center; gap: 8px;
+padding: 13px 20px; border: none; border-radius: 12px;
+background: linear-gradient(135deg, #2e7d32 0%, #43a047 100%);
+color: #fff; font-family: 'DM Sans', 'Noto Sans Arabic', sans-serif;
+font-size: 14px; font-weight: 600; letter-spacing: .2px;
+cursor: pointer; box-shadow: 0 4px 14px rgba(46,125,50,.26);
+transition: opacity .18s, transform .14s, box-shadow .18s;
 }
 .cd-btn-submit:hover:not(:disabled) {
-  opacity: .92; transform: translateY(-1px);
-  box-shadow: 0 6px 18px rgba(46,125,50,.34);
+opacity: .92; transform: translateY(-1px);
+box-shadow: 0 6px 18px rgba(46,125,50,.34);
 }
 .cd-btn-submit:disabled { opacity: .45; cursor: not-allowed; box-shadow: none; }
 
 .cd-spinner {
-  width: 16px; height: 16px;
-  animation: spin .7s linear infinite;
-  color: rgba(255,255,255,.8);
+width: 16px; height: 16px;
+animation: spin .7s linear infinite;
+color: rgba(255,255,255,.8);
 }
 @keyframes spin { to { transform: rotate(360deg); } }
 </style>

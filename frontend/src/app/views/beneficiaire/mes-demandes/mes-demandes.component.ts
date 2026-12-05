@@ -1,6 +1,7 @@
 import { CategoryPipe } from '../../../_i18n/cat.pipe';
-import { Component, OnInit } from '@angular/core';
-import { CommonModule } from '@angular/common';
+import { Component, computed, inject, signal } from '@angular/core';
+import { rxResource } from '@angular/core/rxjs-interop';
+
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { DemandeService } from '../../../_services/demande.service';
@@ -11,49 +12,31 @@ import { tr } from '../../../_i18n/i18n.service';
 import { ToastrService } from 'ngx-toastr';
 import { ConfirmService } from '../../../_shared/feedback/confirm.service';
 @Component({
-  selector: 'app-mes-demandes',
-  standalone: true,
-  imports: [CommonModule, RouterLink, FormsModule, TranslatePipe, CategoryPipe, DateFrPipe],
-  templateUrl: './mes-demandes.component.html'
+    selector: 'app-mes-demandes',
+    imports: [RouterLink, FormsModule, TranslatePipe, CategoryPipe, DateFrPipe],
+    templateUrl: './mes-demandes.component.html'
 })
-export class MesDemandesComponent implements OnInit {
+export class MesDemandesComponent {
+  private demandeService = inject(DemandeService);
+  private route = inject(ActivatedRoute);
+  private router = inject(Router);
+  private toastr = inject(ToastrService);
+  private confirm = inject(ConfirmService);
 
-  demandes: any[] = [];
-  filteredDemandes: any[] = [];
-  loading = true;
 
-  // ── Filter state (used by the pro HTML) ───────────────────────────────────
-  searchQuery  = '';
-  activeStatus = '';
+  private mine = rxResource({ stream: () => this.demandeService.getMesDemandes() });
+  demandes = computed<any[]>(() => this.mine.hasValue() ? this.mine.value() : []);
+  loading = this.mine.isLoading;
 
-  constructor(
-    private demandeService: DemandeService,
-    private route: ActivatedRoute,
-    private router: Router,
-    private toastr: ToastrService,
-    private confirm: ConfirmService
-  ) {}
+  // ── Filter state ──────────────────────────────────────────────────────────
+  searchQuery  = signal('');
+  activeStatus = signal('');
 
-  ngOnInit(): void {
-    this.loadDemandes();
-  }
-
-  loadDemandes(): void {
-    this.loading = true;
-    this.demandeService.getMesDemandes().subscribe({
-      next: (data) => {
-        this.demandes = data;
-        this.applyFilters();
-        this.loading = false;
-      },
-      error: () => this.loading = false
-    });
-  }
-
-  applyFilters(): void {
-    const q = this.searchQuery.toLowerCase().trim();
-    this.filteredDemandes = this.demandes.filter(d => {
-      if (this.activeStatus && d.statut !== this.activeStatus) return false;
+  filteredDemandes = computed(() => {
+    const q = this.searchQuery().toLowerCase().trim();
+    const status = this.activeStatus();
+    return this.demandes().filter(d => {
+      if (status && d.statut !== status) return false;
       if (q) {
         const haystack = [
           d.articleNom, d.donArticleNom,
@@ -64,6 +47,10 @@ export class MesDemandesComponent implements OnInit {
       }
       return true;
     });
+  });
+
+  loadDemandes(): void {
+    this.mine.reload();
   }
 
   // ── Original functions (unchanged) ────────────────────────────────────────

@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { testProviders } from '../../../testing/test-providers';
 
 import { EspaceAdminComponent } from './espace-admin.component';
 
@@ -8,7 +9,8 @@ describe('EspaceAdminComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [EspaceAdminComponent]
+      imports: [EspaceAdminComponent],
+      providers: testProviders
     })
     .compileComponents();
     

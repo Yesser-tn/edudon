@@ -18,7 +18,7 @@
         </svg>
       </div>
       <p class="stat-label">Total</p>
-      <p class="stat-value">{{ demandes.length }}</p>
+      <p class="stat-value">{{ demandes().length }}</p>
     </div>
 
     <div class="stat-card yellow">
@@ -88,198 +88,206 @@
           class="search-input"
           type="text"
           [(ngModel)]="searchTerm"
-          (ngModelChange)="applyFilters()"
+         
           placeholder="Article, bénéficiaire, justification..."
-        />
+          />
+        </div>
       </div>
-    </div>
 
-    <div class="filter-group">
-      <span class="filter-label">Statut</span>
-      <select aria-label="Filtrer par statut" class="filter-select" [(ngModel)]="filterStatut" (ngModelChange)="applyFilters()">
-        <option value="">Tous les statuts</option>
-        <option value="EN_ATTENTE">En attente</option>
-        <option value="APPROUVEE">Approuvée</option>
-        <option value="REJETEE">Rejetée</option>
-        <option value="ANNULEE">Annulée</option>
-      </select>
-    </div>
+      <div class="filter-group">
+        <span class="filter-label">Statut</span>
+        <select aria-label="Filtrer par statut" class="filter-select" [(ngModel)]="filterStatut">
+          <option value="">Tous les statuts</option>
+          <option value="EN_ATTENTE">En attente</option>
+          <option value="APPROUVEE">Approuvée</option>
+          <option value="REJETEE">Rejetée</option>
+          <option value="ANNULEE">Annulée</option>
+        </select>
+      </div>
 
-    <div class="filter-group">
-      <span class="filter-label">Type</span>
-      <select aria-label="Filtrer par type" class="filter-select" [(ngModel)]="filterType" (ngModelChange)="applyFilters()">
-        <option value="">Tous les types</option>
-        <option value="SPECIFIQUE">Spécifique</option>
-        <option value="GENERALE">Générale</option>
-      </select>
-    </div>
+      <div class="filter-group">
+        <span class="filter-label">Type</span>
+        <select aria-label="Filtrer par type" class="filter-select" [(ngModel)]="filterType">
+          <option value="">Tous les types</option>
+          <option value="SPECIFIQUE">Spécifique</option>
+          <option value="GENERALE">Générale</option>
+        </select>
+      </div>
 
-    <button
-      *ngIf="searchTerm || filterStatut || filterType"
-      class="btn-clear"
-      (click)="clearFilters()">
-      Effacer
-    </button>
+      @if (searchTerm() || filterStatut() || filterType()) {
+        <button
+          class="btn-clear"
+          (click)="clearFilters()">
+          Effacer
+        </button>
+      }
 
-    <button class="btn-refresh" [class.spinning]="loading" (click)="loadDemandes()">
-      <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
-      </svg>
-      Actualiser
-    </button>
-
-  </div>
-
-  <!-- ── TABLE CARD ─────────────────────────────────────────────── -->
-  <div class="table-card">
-
-    <!-- Results bar -->
-    <div class="results-bar">
-      <span><strong>{{ filteredDemandes.length }}</strong> demande(s) trouvée(s)</span>
-      <span *ngIf="searchTerm || filterStatut || filterType" style="color:#8b5cf6;font-weight:500">
-        Filtre actif
-      </span>
-    </div>
-
-    <!-- ── SKELETON ───────────────────────────────────────────── -->
-    <div *ngIf="loading">
-      <table class="data-table">
-        <thead>
-          <tr>
-            <th style="width:34px">#</th>
-            <th>Référence / Article</th>
-            <th>Type</th>
-            <th>Bénéficiaire</th>
-            <th>Statut</th>
-            <th class="text-right">Actions</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr *ngFor="let i of [1,2,3,4,5]">
-            <td><div class="skeleton" style="width:22px;height:11px"></div></td>
-            <td>
-              <div class="skeleton" style="width:140px;margin-bottom:6px"></div>
-              <div class="skeleton" style="width:100px;height:10px"></div>
-            </td>
-            <td><div class="skeleton" style="width:70px"></div></td>
-            <td>
-              <div class="skeleton" style="width:110px;margin-bottom:5px"></div>
-              <div class="skeleton" style="width:70px;height:10px"></div>
-            </td>
-            <td><div class="skeleton" style="width:80px"></div></td>
-            <td style="text-align:right"><div class="skeleton" style="width:32px;height:32px;border-radius:8px;display:inline-block"></div></td>
-          </tr>
-        </tbody>
-      </table>
-    </div>
-
-    <!-- ── EMPTY ──────────────────────────────────────────────── -->
-    <div *ngIf="!loading && filteredDemandes.length === 0" class="empty-state">
-      <div class="empty-icon">
-        <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/>
+      <button class="btn-refresh" [class.spinning]="loading()" (click)="loadDemandes()">
+        <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
         </svg>
-      </div>
-      <p class="empty-title">Aucune demande trouvée</p>
-      <p class="empty-sub">{{ searchTerm ? 'Essayez un autre terme.' : 'Aucune demande enregistrée.' }}</p>
+        Actualiser
+      </button>
+
     </div>
 
-    <!-- ── TABLE ─────────────────────────────────────────────── -->
-    <table *ngIf="!loading && filteredDemandes.length > 0" class="data-table">
-      <thead>
-        <tr>
-          <th class="row-index" style="padding-left:1.3rem">#</th>
-          <th>Référence / Article</th>
-          <th>Type</th>
-          <th>Bénéficiaire</th>
-          <th>Statut</th>
-          <th class="text-right">Actions</th>
-        </tr>
-      </thead>
-      <tbody>
-        <tr *ngFor="let d of getPaginatedDemandes(); let i = index">
+    <!-- ── TABLE CARD ─────────────────────────────────────────────── -->
+    <div class="table-card">
 
-          <td class="row-index">{{ (currentPage - 1) * pageSize + i + 1 }}</td>
-
-          <!-- Article -->
-          <td>
-            <p class="article-name">{{ d.articleNom || d.donArticleNom || d.sousCategorie || '—' }}</p>
-            <p class="article-justif" [title]="d.justification">
-              {{ d.justification ? '"' + d.justification + '"' : '—' }}
-            </p>
-          </td>
-
-          <!-- Type -->
-          <td>
-            <span [class]="'type-badge ' + (d.type === 'SPECIFIQUE' ? 'specifique' : 'generale')">
-              {{ d.type === 'SPECIFIQUE' ? 'Spécifique' : 'Générale' }}
-            </span>
-          </td>
-
-          <!-- Bénéficiaire -->
-          <td>
-            <p class="benef-name">{{ d.beneficiaireNom }} {{ d.beneficiairePrenom }}</p>
-            <p class="benef-region">{{ d.beneficiaireRegion || '—' }}</p>
-          </td>
-
-          <!-- Statut -->
-          <td>
-            <span [class]="'status-badge ' + getStatusKey(d.statut)">
-              {{ getStatusLabel(d.statut) }}
-            </span>
-          </td>
-
-          <!-- Action -->
-          <td class="text-right">
-            <button class="btn-archive" (click)="confirmArchive(d)" title="Archiver">
-              <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
-              </svg>
-            </button>
-          </td>
-
-        </tr>
-      </tbody>
-    </table>
-
-    <!-- ── PAGINATION ─────────────────────────────────────────── -->
-    <div *ngIf="!loading && getTotalPages() > 1" class="pagination-bar">
-      <span class="pagination-info">Page {{ currentPage }} / {{ getTotalPages() }} · {{ filteredDemandes.length }} demande(s)</span>
-      <div class="pagination-controls">
-        <button class="page-btn" [disabled]="currentPage === 1" (click)="goToPage(1)">«</button>
-        <button class="page-btn" [disabled]="currentPage === 1" (click)="goToPage(currentPage - 1)">‹</button>
-        <button *ngFor="let p of getPageNumbers()" class="page-btn" [class.active]="p === currentPage" (click)="goToPage(p)">{{ p }}</button>
-        <button class="page-btn" [disabled]="currentPage === getTotalPages()" (click)="goToPage(currentPage + 1)">›</button>
-        <button class="page-btn" [disabled]="currentPage === getTotalPages()" (click)="goToPage(getTotalPages())">»</button>
+      <!-- Results bar -->
+      <div class="results-bar">
+        <span><strong>{{ filteredDemandes().length }}</strong> demande(s) trouvée(s)</span>
+        @if (searchTerm() || filterStatut() || filterType()) {
+          <span style="color:#8b5cf6;font-weight:500">
+            Filtre actif
+          </span>
+        }
       </div>
+
+      <!-- ── SKELETON ───────────────────────────────────────────── -->
+      @if (loading()) {
+        <div>
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th style="width:34px">#</th>
+                <th>Référence / Article</th>
+                <th>Type</th>
+                <th>Bénéficiaire</th>
+                <th>Statut</th>
+                <th class="text-right">Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (i of [1,2,3,4,5]; track i) {
+                <tr>
+                  <td><div class="skeleton" style="width:22px;height:11px"></div></td>
+                  <td>
+                    <div class="skeleton" style="width:140px;margin-bottom:6px"></div>
+                    <div class="skeleton" style="width:100px;height:10px"></div>
+                  </td>
+                  <td><div class="skeleton" style="width:70px"></div></td>
+                  <td>
+                    <div class="skeleton" style="width:110px;margin-bottom:5px"></div>
+                    <div class="skeleton" style="width:70px;height:10px"></div>
+                  </td>
+                  <td><div class="skeleton" style="width:80px"></div></td>
+                  <td style="text-align:right"><div class="skeleton" style="width:32px;height:32px;border-radius:8px;display:inline-block"></div></td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+
+      <!-- ── EMPTY ──────────────────────────────────────────────── -->
+      @if (!loading() && filteredDemandes().length === 0) {
+        <div class="empty-state">
+          <div class="empty-icon">
+            <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/>
+            </svg>
+          </div>
+          <p class="empty-title">Aucune demande trouvée</p>
+          <p class="empty-sub">{{ searchTerm() ? 'Essayez un autre terme.' : 'Aucune demande enregistrée.' }}</p>
+        </div>
+      }
+
+      <!-- ── TABLE ─────────────────────────────────────────────── -->
+      @if (!loading() && filteredDemandes().length > 0) {
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th class="row-index" style="padding-left:1.3rem">#</th>
+              <th>Référence / Article</th>
+              <th>Type</th>
+              <th>Bénéficiaire</th>
+              <th>Statut</th>
+              <th class="text-right">Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (d of getPaginatedDemandes(); track d; let i = $index) {
+              <tr>
+                <td class="row-index">{{ (currentPage() - 1) * pageSize + i + 1 }}</td>
+                <!-- Article -->
+                <td>
+                  <p class="article-name">{{ d.articleNom || d.donArticleNom || d.sousCategorie || '—' }}</p>
+                  <p class="article-justif" [title]="d.justification">
+                    {{ d.justification ? '"' + d.justification + '"' : '—' }}
+                  </p>
+                </td>
+                <!-- Type -->
+                <td>
+                  <span [class]="'type-badge ' + (d.type === 'SPECIFIQUE' ? 'specifique' : 'generale')">
+                    {{ d.type === 'SPECIFIQUE' ? 'Spécifique' : 'Générale' }}
+                  </span>
+                </td>
+                <!-- Bénéficiaire -->
+                <td>
+                  <p class="benef-name">{{ d.beneficiaireNom }} {{ d.beneficiairePrenom }}</p>
+                  <p class="benef-region">{{ d.beneficiaireRegion || '—' }}</p>
+                </td>
+                <!-- Statut -->
+                <td>
+                  <span [class]="'status-badge ' + getStatusKey(d.statut)">
+                    {{ getStatusLabel(d.statut) }}
+                  </span>
+                </td>
+                <!-- Action -->
+                <td class="text-right">
+                  <button class="btn-archive" (click)="confirmArchive(d)" title="Archiver">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
+                    </svg>
+                  </button>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      }
+
+      <!-- ── PAGINATION ─────────────────────────────────────────── -->
+      @if (!loading() && getTotalPages() > 1) {
+        <div class="pagination-bar">
+          <span class="pagination-info">Page {{ currentPage() }} / {{ getTotalPages() }} · {{ filteredDemandes().length }} demande(s)</span>
+          <div class="pagination-controls">
+            <button class="page-btn" [disabled]="currentPage() === 1" (click)="goToPage(1)">«</button>
+            <button class="page-btn" [disabled]="currentPage() === 1" (click)="goToPage(currentPage() - 1)">‹</button>
+            @for (p of getPageNumbers(); track p) {
+              <button class="page-btn" [class.active]="p === currentPage()" (click)="goToPage(p)">{{ p }}</button>
+            }
+            <button class="page-btn" [disabled]="currentPage() === getTotalPages()" (click)="goToPage(currentPage() + 1)">›</button>
+            <button class="page-btn" [disabled]="currentPage() === getTotalPages()" (click)="goToPage(getTotalPages())">»</button>
+          </div>
+        </div>
+      }
+
     </div>
 
   </div>
 
-</div>
-
-<!-- ── CONFIRM ARCHIVE MODAL ──────────────────────────────────────── -->
-<div *ngIf="confirmModal.open" class="modal-backdrop" (click)="closeConfirm()">
-  <div class="confirm-box" (click)="$event.stopPropagation()">
-
-    <div class="confirm-icon-wrap">
-      <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
-      </svg>
+  <!-- ── CONFIRM ARCHIVE MODAL ──────────────────────────────────────── -->
+  @if (confirmModal().open) {
+    <div class="modal-backdrop" (click)="closeConfirm()">
+      <div class="confirm-box" (click)="$event.stopPropagation()">
+        <div class="confirm-icon-wrap">
+          <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
+          </svg>
+        </div>
+        <p class="confirm-title">Archiver cette demande ?</p>
+        <div class="confirm-chip">
+          {{ confirmModal().demande?.articleNom || confirmModal().demande?.donArticleNom || confirmModal().demande?.sousCategorie || 'Demande #' + confirmModal().demande?.id }}
+        </div>
+        <p class="confirm-desc">
+          La demande sera archivée et ne sera plus visible dans la liste principale. Cette action peut être irréversible.
+        </p>
+        <div class="confirm-actions">
+          <button class="btn-cancel" (click)="closeConfirm()">Annuler</button>
+          <button class="btn-confirm" (click)="executeArchive()">Archiver</button>
+        </div>
+      </div>
     </div>
-
-    <p class="confirm-title">Archiver cette demande ?</p>
-    <div class="confirm-chip">
-      {{ confirmModal.demande?.articleNom || confirmModal.demande?.donArticleNom || confirmModal.demande?.sousCategorie || 'Demande #' + confirmModal.demande?.id }}
-    </div>
-    <p class="confirm-desc">
-      La demande sera archivée et ne sera plus visible dans la liste principale. Cette action peut être irréversible.
-    </p>
-
-    <div class="confirm-actions">
-      <button class="btn-cancel" (click)="closeConfirm()">Annuler</button>
-      <button class="btn-confirm" (click)="executeArchive()">Archiver</button>
-    </div>
-
-  </div>
-</div>
+  }

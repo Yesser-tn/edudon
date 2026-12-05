@@ -1,5 +1,5 @@
-import { Component, OnInit } from '@angular/core';
-import { CommonModule } from '@angular/common';
+import { Component, OnInit, inject, signal } from '@angular/core';
+
 import { FormsModule } from '@angular/forms';
 import { HttpClient } from '@angular/common/http';
 import { ToastrService } from 'ngx-toastr';
@@ -19,106 +19,113 @@ interface Profile {
 interface ProfileForm { nom: string; prenom: string; telephone: string; region: string; dateNaissance: string; }
 
 @Component({
-  selector: 'app-profile',
-  standalone: true,
-  imports: [CommonModule, FormsModule, IconComponent, TranslatePipe, GovPipe, DateFrPipe],
-  templateUrl: './profile.component.html',
-  styleUrls: ['./profile.component.css']
+    selector: 'app-profile',
+    imports: [FormsModule, IconComponent, TranslatePipe, GovPipe, DateFrPipe],
+    templateUrl: './profile.component.html',
+    styleUrls: ['./profile.component.css']
 })
 export class ProfileComponent implements OnInit {
+  private http = inject(HttpClient);
+  private toastr = inject(ToastrService);
+  private auth = inject(AuthService);
+  i18n = inject(I18nService);
+
 
   readonly langs = LANGS;
   readonly today = new Date().toLocaleDateString('en-CA');   // yyyy-mm-dd, local day
 
-  profile: Profile | null = null;
-  loadError = false;
+  profile = signal<Profile | null>(null);
+  loadError = signal(false);
 
   /** A copy while editing (null = reading), so cancelling leaves nothing behind. */
-  form: ProfileForm | null = null;
-  tried = false;
-  saving = false;
-  error = '';
+  form = signal<ProfileForm | null>(null);
+  tried = signal(false);
+  saving = signal(false);
+  error = signal('');
 
-  pwdOpen = false;
+  pwdOpen = signal(false);
   pwd = { old: '', next: '', again: '' };
-  show = false;
-  pwdSaving = false;
-  pwdError = '';
-
-  constructor(private http: HttpClient, private toastr: ToastrService, private auth: AuthService, public i18n: I18nService) {}
+  show = signal(false);
+  pwdSaving = signal(false);
+  pwdError = signal('');
 
   ngOnInit(): void { this.loadProfile(); }
 
   loadProfile(): void {
-    this.loadError = false;
+    this.loadError.set(false);
     this.http.get<Profile>(`${environment.apiUrl}/users/me`).subscribe({
-      next: p => this.profile = p,
-      error: () => this.loadError = true
+      next: p => this.profile.set(p),
+      error: () => this.loadError.set(true)
     });
   }
 
   // ── Information ───────────────────────────────────────────────────────────
 
   startEdit(): void {
-    const p = this.profile!;
-    this.form = { nom: p.nom ?? '', prenom: p.prenom ?? '', telephone: p.telephone ?? '', region: p.region ?? '', dateNaissance: p.dateNaissance ?? '' };
-    this.tried = false;
-    this.error = '';
+    const p = this.profile()!;
+    this.form.set({ nom: p.nom ?? '', prenom: p.prenom ?? '', telephone: p.telephone ?? '', region: p.region ?? '', dateNaissance: p.dateNaissance ?? '' });
+    this.tried.set(false);
+    this.error.set('');
     setTimeout(() => document.getElementById('pf-prenom')?.focus());
   }
 
+  cancelEdit(): void {
+    this.form.set(null);
+  }
+
   saveProfile(): void {
-    const f = this.form;
-    if (!f || this.saving) return;
-    this.tried = true;
+    const f = this.form();
+    if (!f || this.saving()) return;
+    this.tried.set(true);
     if (!f.nom.trim() || !f.prenom.trim() || !this.phoneOk) {
       setTimeout(() => document.querySelector<HTMLElement>('.pf [aria-invalid="true"]')?.focus());
       return;
     }
-    this.saving = true;
-    this.error = '';
+    this.saving.set(true);
+    this.error.set('');
     const body = { ...f, telephone: f.telephone.trim() || null, region: f.region || null, dateNaissance: f.dateNaissance || null };
     this.http.put<Profile>(`${environment.apiUrl}/users/update-profile`, body, { observe: 'response' }).subscribe({
       next: res => {
-        this.saving = false;
-        this.profile = res.body;
+        this.saving.set(false);
+        this.profile.set(res.body);
         const token = res.headers.get('X-Session-Token');
         if (token) { localStorage.setItem('token', token); this.auth.notifyAuthChange(); }
-        this.form = null;
+        this.form.set(null);
         this.toastr.success(tr('prof.saved'));
       },
-      error: err => { this.saving = false; this.error = apiMessage(err, 'prof.saveErr'); }
+      error: err => { this.saving.set(false); this.error.set(apiMessage(err, 'prof.saveErr')); }
     });
   }
 
   /** Optional, but 8 digits when given (with or without +216). A number already saved is left alone. */
   get phoneOk(): boolean {
-    const t = this.form?.telephone.trim() ?? '';
-    return !t || t === (this.profile?.telephone ?? '') || /^(\+?216|00216)?\d{8}$/.test(t.replace(/[\s.-]/g, ''));
+    const t = this.form()?.telephone.trim() ?? '';
+    return !t || t === (this.profile()?.telephone ?? '') || /^(\+?216|00216)?\d{8}$/.test(t.replace(/[\s.-]/g, ''));
   }
 
   get nameChanged(): boolean {
-    return !!this.form && (this.form.nom.trim() !== this.profile?.nom || this.form.prenom.trim() !== this.profile?.prenom);
+    const f = this.form(), p = this.profile();
+    return !!f && (f.nom.trim() !== p?.nom || f.prenom.trim() !== p?.prenom);
   }
 
   get missing(): string[] {
-    const p = this.profile;
+    const p = this.profile();
     return [!p?.region && 'prof.region', !p?.telephone && 'prof.phone', !p?.dateNaissance && 'prof.birth'].filter((k): k is string => !!k);
   }
 
   /** Governorates, plus the current value when an older profile used free text. */
   get regionOptions(): readonly string[] {
-    const current = this.profile?.region;
+    const current = this.profile()?.region;
     return current && !GOUVERNORATS.includes(current) ? [current, ...GOUVERNORATS] : GOUVERNORATS;
   }
 
   // ── Password (same rules as the server) ───────────────────────────────────
 
   openPassword(): void {
-    this.pwdOpen = true;
+    this.pwdOpen.set(true);
     this.pwd = { old: '', next: '', again: '' };
-    this.show = false;
-    this.pwdError = '';
+    this.show.set(false);
+    this.pwdError.set('');
     setTimeout(() => document.getElementById('pf-old')?.focus());
   }
 
@@ -130,9 +137,9 @@ export class ProfileComponent implements OnInit {
   }
 
   changePassword(): void {
-    if (!this.pwdValid || this.pwdSaving) return;
-    this.pwdSaving = true;
-    this.pwdError = '';
+    if (!this.pwdValid || this.pwdSaving()) return;
+    this.pwdSaving.set(true);
+    this.pwdError.set('');
     this.http.post(`${environment.apiUrl}/users/changer-mot-de-passe`, {
       ancienMotDePasse: this.pwd.old, nouveauMotDePasse: this.pwd.next
     }, { observe: 'response' }).subscribe({
@@ -140,12 +147,12 @@ export class ProfileComponent implements OnInit {
         // Other devices are signed out; this one goes on with its new session.
         const token = res.headers.get('X-Session-Token');
         if (token) localStorage.setItem('token', token);
-        this.pwdSaving = false;
-        this.pwdOpen = false;
+        this.pwdSaving.set(false);
+        this.pwdOpen.set(false);
         this.pwd = { old: '', next: '', again: '' };
         this.toastr.success(tr('prof.passOk'));
       },
-      error: err => { this.pwdSaving = false; this.pwdError = apiMessage(err, 'prof.passErr'); }
+      error: err => { this.pwdSaving.set(false); this.pwdError.set(apiMessage(err, 'prof.passErr')); }
     });
   }
 
@@ -159,9 +166,10 @@ export class ProfileComponent implements OnInit {
   }
 
   get isAdmin(): boolean { return this.role === 'nav.roleAdmin'; }
-  get initials(): string { return ((this.profile?.prenom?.[0] ?? '') + (this.profile?.nom?.[0] ?? '')).toUpperCase(); }
+  get initials(): string { return ((this.profile()?.prenom?.[0] ?? '') + (this.profile()?.nom?.[0] ?? '')).toUpperCase(); }
 
   get memberSince(): string {
-    return this.profile?.createdAt ? new Date(this.profile.createdAt).toLocaleDateString(currentLocale(), { month: 'long', year: 'numeric' }) : '';
+    const p = this.profile();
+    return p?.createdAt ? new Date(p.createdAt).toLocaleDateString(currentLocale(), { month: 'long', year: 'numeric' }) : '';
   }
 }

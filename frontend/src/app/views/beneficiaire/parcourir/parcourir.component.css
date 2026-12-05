@@ -78,6 +78,7 @@
 .pc-empty-icon { width: 72px; height: 72px; border-radius: 50%; background: #f0f4f0; display: flex; align-items: center; justify-content: center; margin: 0 auto 16px; color: #b0c0b0; }
 .pc-empty-title { font-size: 15px; font-weight: 600; color: #3a4a3a; margin-bottom: 5px; }
 .pc-empty-sub   { font-size: 13px; color: #9aaa9a; }
+.pc-empty-btn   { margin-top: 14px; }
 
 /* ── Grid ── */
 .pc-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 14px; }

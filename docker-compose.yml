@@ -44,6 +44,7 @@ services:
       MAIL_PASSWORD: ${MAIL_PASSWORD:-}
       MAIL_FROM: ${MAIL_FROM:-}
       APP_BASE_URL: ${APP_BASE_URL:-http://localhost}
+      JOBS_ENABLED: ${JOBS_ENABLED:-true}
     volumes:
       - uploads_data:/app/uploads
 

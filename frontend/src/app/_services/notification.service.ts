@@ -1,4 +1,4 @@
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Router } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
@@ -34,10 +34,12 @@ export const NOTIF_META: Record<NotificationType, { icon: string; color: string;
 
 @Injectable({ providedIn: 'root' })
 export class NotificationService {
+  private http = inject(HttpClient);
+  private router = inject(Router);
+  private authService = inject(AuthService);
+
 
   private api = `${environment.apiUrl}/notifications`;
-
-  constructor(private http: HttpClient, private router: Router, private authService: AuthService) {}
 
   getNotifications() {
     return this.http.get<AppNotification[]>(this.api);
@@ -65,7 +67,7 @@ export class NotificationService {
   }
 
   /**
-   * Opens what a notification is about. Links point into the donor or family space;
+   * Opens what a notification is about. Links point into the donor or beneficiary space;
    * if the member is currently in the other one, switch first (same as the
    * "Je donne / Je reçois" toggle) so the route guard lets them in.
    */

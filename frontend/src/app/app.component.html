@@ -1,34 +1,35 @@
-<nav *ngIf="showNavbar" class="bg-primary shadow-lg">
-  <div class="max-w-7xl mx-auto px-4 py-3 flex justify-between items-center">
-    
-    <a routerLink="/" class="bg-white px-4 py-2 rounded-full flex items-center gap-2 shadow-sm hover:shadow-md transition duration-200">
-      <img src="assets/images/logo.png" alt="" class="h-7 w-auto">
-      <span class="text-primary font-extrabold text-lg tracking-wide">EduDon</span>
-    </a>
-
-    <div>
-      <ng-container *ngIf="!isLoggedIn()">
-        <a routerLink="/login" 
-          class="text-white me-4 hover:text-accent transition-colors duration-200 font-medium">
-          {{ 'home.nav.login' | t }}
-        </a>
-        <a routerLink="/register" 
-          class="bg-accent text-white px-4 py-2 rounded-lg hover:bg-accent-dark transition-colors duration-200 font-medium">
-          {{ 'home.nav.signup' | t }}
-        </a>
-      </ng-container>
-
-      <ng-container *ngIf="isLoggedIn()">
-        <button (click)="logout()" 
-                class="bg-white text-primary px-4 py-2 rounded-lg hover:bg-gray-100 transition-colors duration-200 font-medium">
-          {{ 'menu.logout' | t }}
-        </button>
-      </ng-container>
+@if (showNavbar()) {
+  <nav class="bg-primary shadow-lg">
+    <div class="max-w-7xl mx-auto px-4 py-3 flex justify-between items-center">
+      <a routerLink="/" class="bg-white px-4 py-2 rounded-full flex items-center gap-2 shadow-sm hover:shadow-md transition duration-200">
+        <img src="assets/images/logo.webp" alt="" class="h-7 w-auto">
+        <span class="text-primary font-extrabold text-lg tracking-wide">EduDon</span>
+      </a>
+      <div>
+        @if (!isLoggedIn()) {
+          <a routerLink="/login"
+            class="text-white me-4 hover:text-accent transition-colors duration-200 font-medium">
+            {{ 'home.nav.login' | t }}
+          </a>
+          <a routerLink="/register"
+            class="bg-accent text-white px-4 py-2 rounded-lg hover:bg-accent-dark transition-colors duration-200 font-medium">
+            {{ 'home.nav.signup' | t }}
+          </a>
+        }
+        @if (isLoggedIn()) {
+          <button (click)="logout()"
+            class="bg-white text-primary px-4 py-2 rounded-lg hover:bg-gray-100 transition-colors duration-200 font-medium">
+            {{ 'menu.logout' | t }}
+          </button>
+        }
+      </div>
     </div>
-
-  </div>
-</nav>
+  </nav>
+}
 
 <router-outlet></router-outlet>
 <app-confirm-dialog></app-confirm-dialog>
-<app-lang-chooser *ngIf="i18n.mustChoose()"></app-lang-chooser>
+<app-pwa-prompts [member]="isLoggedIn() && !i18n.mustChoose()"></app-pwa-prompts>
+@if (i18n.mustChoose()) {
+  <app-lang-chooser></app-lang-chooser>
+}

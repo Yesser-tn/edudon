@@ -1,8 +1,9 @@
-import { Component, OnDestroy, OnInit } from '@angular/core';
-import { CommonModule } from '@angular/common';
+import { Component, DestroyRef, OnInit, computed, inject, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+
 import { HttpClient } from '@angular/common/http';
 import { ActivatedRoute, NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
-import { Subscription, filter } from 'rxjs';
+import { filter } from 'rxjs';
 import { ToastrService } from 'ngx-toastr';
 
 import { NavbarComponent } from '../../_shared/navbar/navbar.component';
@@ -31,25 +32,32 @@ import { TranslatePipe } from '../../_i18n/t.pipe';
 import { I18nService } from '../../_i18n/i18n.service';
 
 @Component({
-  selector: 'app-shell',
-  standalone: true,
-  imports: [CommonModule, RouterOutlet, RouterLink, RouterLinkActive, NavbarComponent, IconComponent, TranslatePipe],
-  templateUrl: './app-shell.component.html',
-  styleUrl: './app-shell.component.css'
+    selector: 'app-shell',
+    imports: [RouterOutlet, RouterLink, RouterLinkActive, NavbarComponent, IconComponent, TranslatePipe],
+    templateUrl: './app-shell.component.html',
+    styleUrl: './app-shell.component.css'
 })
-export class AppShellComponent implements OnInit, OnDestroy {
+export class AppShellComponent implements OnInit {
+  private route = inject(ActivatedRoute);
+  private router = inject(Router);
+  private http = inject(HttpClient);
+  private authService = inject(AuthService);
+  private i18n = inject(I18nService);
+  private demandeService = inject(DemandeService);
+  private chatService = inject(ChatService);
+  private toastr = inject(ToastrService);
 
-  space: Space = 'user';
-  userName = '';
-  userInitials = '';
-  pendingCount = 0;
-  unreadMessages = 0;
+
+  space = signal<Space>('user');
+  userName = signal('');
+  userInitials = signal('');
+  pendingCount = signal(0);
+  unreadMessages = signal(0);
   private badgeTimer?: ReturnType<typeof setInterval>;
-  sidebarOpen = false;   // mobile only
-  switching = false;
+  sidebarOpen = signal(false);   // mobile only
+  switching = signal(false);
 
-  private sub?: Subscription;
-  private userSub?: Subscription;
+  private destroyRef = inject(DestroyRef);
 
   private readonly icons = {
     home: 'M3 12l2-2 7-7 7 7 2 2M5 10v10a1 1 0 001 1h3m10-11v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6',
@@ -70,16 +78,16 @@ export class AppShellComponent implements OnInit, OnDestroy {
       { label: 'menu.dashboard', path: 'dashboard', icon: this.icons.home },
       { label: 'menu.publish', path: 'ajouter-don', icon: this.icons.plus },
       { label: 'menu.myDons', path: 'mes-dons', icon: this.icons.box },
-      { label: 'menu.received', path: 'demandes-recues', icon: this.icons.inbox, badge: () => this.pendingCount },
+      { label: 'menu.received', path: 'demandes-recues', icon: this.icons.inbox, badge: () => this.pendingCount() },
       { label: 'menu.needs', path: 'besoins', icon: this.icons.heart },
-      { label: 'menu.messages', path: 'messages', icon: this.icons.chat, badge: () => this.unreadMessages }
+      { label: 'menu.messages', path: 'messages', icon: this.icons.chat, badge: () => this.unreadMessages() }
     ],
     beneficiaire: [
       { label: 'menu.dashboard', path: 'dashboard', icon: this.icons.home },
       { label: 'menu.find', path: 'parcourir', icon: this.icons.search },
       { label: 'menu.myRequests', path: 'mes-demandes', icon: this.icons.list },
       { label: 'menu.expressNeed', path: 'creer-demande', icon: this.icons.pencil, hint: 'menu.expressNeedHint' },
-      { label: 'menu.messages', path: 'messages', icon: this.icons.chat, badge: () => this.unreadMessages }
+      { label: 'menu.messages', path: 'messages', icon: this.icons.chat, badge: () => this.unreadMessages() }
     ],
     user: [
       { label: 'menu.home', path: 'dashboard', icon: this.icons.home }
@@ -91,28 +99,18 @@ export class AppShellComponent implements OnInit, OnDestroy {
     { label: 'menu.profile', path: 'profile', icon: this.icons.user }
   ];
 
-  constructor(
-    private route: ActivatedRoute,
-    private router: Router,
-    private http: HttpClient,
-    private authService: AuthService,
-    private i18n: I18nService,
-    private demandeService: DemandeService,
-    private chatService: ChatService,
-    private toastr: ToastrService
-  ) {}
-
   ngOnInit(): void {
-    this.space = (this.route.snapshot.data['space'] as Space) ?? 'user';
+    this.space.set((this.route.snapshot.data['space'] as Space) ?? 'user');
     this.showUser();
-    this.userSub = this.authService.authChange$.subscribe(() => this.showUser());
+    this.authService.authChange$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => this.showUser());
 
     this.refreshBadges();
     // New messages should show up even if the person stays on one screen.
     this.badgeTimer = setInterval(() => { if (!document.hidden) this.refreshBadges(); }, 30_000);
+    this.destroyRef.onDestroy(() => clearInterval(this.badgeTimer));
     // Close the mobile menu and refresh counters after every navigation.
-    this.sub = this.router.events.pipe(filter(e => e instanceof NavigationEnd)).subscribe(() => {
-      this.sidebarOpen = false;
+    this.router.events.pipe(filter(e => e instanceof NavigationEnd), takeUntilDestroyed(this.destroyRef)).subscribe(() => {
+      this.sidebarOpen.set(false);
       this.refreshBadges();
     });
   }
@@ -121,45 +119,36 @@ export class AppShellComponent implements OnInit, OnDestroy {
     const payload = decodeToken(localStorage.getItem('token'));
     const nom = payload?.nom ?? '';
     const prenom = payload?.prenom ?? '';
-    this.userName = `${prenom} ${nom}`.trim();
-    this.userInitials = (prenom.charAt(0) + nom.charAt(0)).toUpperCase();
+    this.userName.set(`${prenom} ${nom}`.trim());
+    this.userInitials.set((prenom.charAt(0) + nom.charAt(0)).toUpperCase());
   }
 
-  ngOnDestroy(): void {
-    this.userSub?.unsubscribe();
-    this.sub?.unsubscribe();
-    clearInterval(this.badgeTimer);
-  }
-
-  get items(): MenuItem[] {
-    return this.menus[this.space];
-  }
+  items = computed<MenuItem[]>(() => this.menus[this.space()]);
 
   /** Translation key of the current space's name. */
-  get spaceLabel(): string {
-    return this.space === 'donateur' ? 'menu.donorSpace' : this.space === 'beneficiaire' ? 'menu.familySpace' : 'menu.welcome';
-  }
+  spaceLabel = computed(() =>
+    this.space() === 'donateur' ? 'menu.donorSpace' : this.space() === 'beneficiaire' ? 'menu.familySpace' : 'menu.welcome');
 
   link(path: string): string {
-    return `/${this.space}/${path}`;
+    return `/${this.space()}/${path}`;
   }
 
   /** One click to move between giving and receiving (the role is stored server-side). */
   switchTo(target: 'donateur' | 'beneficiaire'): void {
-    if (this.switching) return;
-    if (target === this.space) return;
-    this.switching = true;
+    if (this.switching()) return;
+    if (target === this.space()) return;
+    this.switching.set(true);
     const endpoint = target === 'donateur' ? 'devenir-donateur' : 'devenir-beneficiaire';
     this.http.post<{ token: string }>(`${environment.apiUrl}/users/${endpoint}`, {}).subscribe({
       next: (res) => {
         localStorage.setItem('token', res.token);
         this.authService.notifyAuthChange();
-        this.switching = false;
+        this.switching.set(false);
         // No pop-up: the highlighted switch and the new menu already show where you are.
         this.router.navigateByUrl(`/${target}/dashboard`);
       },
       error: (err) => {
-        this.switching = false;
+        this.switching.set(false);
         this.toastr.error(err.error?.message || this.i18n.t('menu.switchError'));
       }
     });
@@ -171,16 +160,16 @@ export class AppShellComponent implements OnInit, OnDestroy {
   }
 
   private refreshBadges(): void {
-    if (this.space === 'donateur' || this.space === 'beneficiaire') {
+    if (this.space() === 'donateur' || this.space() === 'beneficiaire') {
       this.chatService.getUnreadTotal().subscribe({
-        next: (r) => this.unreadMessages = r?.total ?? 0,
-        error: () => this.unreadMessages = 0
+        next: (r) => this.unreadMessages.set(r?.total ?? 0),
+        error: () => this.unreadMessages.set(0)
       });
     }
-    if (this.space === 'donateur') {
+    if (this.space() === 'donateur') {
       this.demandeService.getPendingCount().subscribe({
-        next: (c) => this.pendingCount = c ?? 0,
-        error: () => this.pendingCount = 0
+        next: (c) => this.pendingCount.set(c ?? 0),
+        error: () => this.pendingCount.set(0)
       });
     }
   }

@@ -1,12 +1,6 @@
 import { CategoryPipe } from '../../_i18n/cat.pipe';
-import {
-  Component,
-  OnInit,
-  OnDestroy,
-  HostListener,
-  AfterViewInit
-} from '@angular/core';
-import { CommonModule } from '@angular/common';
+import { Component, OnInit, OnDestroy, HostListener, AfterViewInit, computed, inject, signal } from '@angular/core';
+
 import { RouterModule } from '@angular/router';
 
 import { IconComponent } from '../../_shared/icon/icon.component';
@@ -23,24 +17,27 @@ const COUNTERS: CounterKey[] = ['donsPublies', 'remisesTerminees', 'famillesAide
 const REFRESH_MS = 60_000;
 
 @Component({
-  selector: 'app-welcome',
-  standalone: true,
-  imports: [CommonModule, RouterModule, IconComponent, TranslatePipe, LangSwitchComponent, CategoryPipe],
-  templateUrl: './welcome.component.html',
-  styleUrls: ['./welcome.component.css']
+    selector: 'app-welcome',
+    imports: [RouterModule, IconComponent, TranslatePipe, LangSwitchComponent, CategoryPipe],
+    templateUrl: './welcome.component.html',
+    styleUrls: ['./welcome.component.css']
 })
 export class WelcomeComponent implements OnInit, AfterViewInit, OnDestroy {
+  private publicService = inject(PublicService);
+  private remerciementService = inject(RemerciementService);
+  i18n = inject(I18nService);
 
-  isScrolled    = false;
-  mobileMenuOpen = false;
-  logoSrc = 'assets/images/logo.png';
+
+  isScrolled    = signal(false);
+  mobileMenuOpen = signal(false);
+  logoSrc = 'assets/images/logo.webp';
 
   /** Real figures from the server (null until loaded or if the server is unreachable). */
-  impact: Impact | null = null;
+  impact = signal<Impact | null>(null);
   /** What the counters currently display (animated up to the real figures). */
-  /** Thank-you notes families agreed to share (anonymous). */
-  mercis: RemerciementPublic[] = [];
-  shown: Record<CounterKey, number> = { donsPublies: 0, remisesTerminees: 0, famillesAidees: 0, membres: 0 };
+  /** Thank-you notes beneficiaries agreed to share (anonymous). */
+  mercis = signal<RemerciementPublic[]>([]);
+  shown = signal<Record<CounterKey, number>>({ donsPublies: 0, remisesTerminees: 0, famillesAidees: 0, membres: 0 });
 
   private revealObserver!: IntersectionObserver;
   private counterObserver!: IntersectionObserver;
@@ -48,16 +45,13 @@ export class WelcomeComponent implements OnInit, AfterViewInit, OnDestroy {
   private countersAnimated = false;
   private refreshTimer?: ReturnType<typeof setInterval>;
 
-  constructor(private publicService: PublicService, private remerciementService: RemerciementService,
-              public i18n: I18nService) {}
-
   // ── Lifecycle ─────────────────────────────────────────────────
 
   ngOnInit(): void {
     this.loadImpact();
     this.remerciementService.publics().subscribe({
-      next: list => this.mercis = list.slice(0, 3),
-      error: () => this.mercis = []
+      next: list => this.mercis.set(list.slice(0, 3)),
+      error: () => this.mercis.set([])
     });
     this.refreshTimer = setInterval(() => this.loadImpact(), REFRESH_MS);
   }
@@ -78,9 +72,9 @@ export class WelcomeComponent implements OnInit, AfterViewInit, OnDestroy {
   private loadImpact(): void {
     this.publicService.getImpact().subscribe({
       next: data => {
-        this.impact = data;
+        this.impact.set(data);
         if (this.countersAnimated) {
-          COUNTERS.forEach(k => this.shown[k] = data[k]);   // later refreshes: no replay
+          this.showCounts(k => data[k]);   // later refreshes: no replay
         } else {
           this.maybeRunCounters();
         }
@@ -89,14 +83,16 @@ export class WelcomeComponent implements OnInit, AfterViewInit, OnDestroy {
     });
   }
 
-  /** Share of offered items that already reached a family, in %. */
-  get tauxRemise(): number {
-    const i = this.impact;
+  /** Share of offered items that already reached someone in need, in %. */
+  tauxRemise = computed(() => {
+    const i = this.impact();
     return i && i.donsPublies > 0 ? Math.round((i.remisesTerminees / i.donsPublies) * 100) : 0;
-  }
+  });
 
-  get hasActivity(): boolean {
-    return !!this.impact && this.impact.activite.length > 0;
+  hasActivity = computed(() => (this.impact()?.activite.length ?? 0) > 0);
+
+  private showCounts(value: (k: CounterKey) => number): void {
+    this.shown.set(Object.fromEntries(COUNTERS.map(k => [k, value(k)])) as Record<CounterKey, number>);
   }
 
   formatCount(n: number): string {
@@ -137,13 +133,13 @@ export class WelcomeComponent implements OnInit, AfterViewInit, OnDestroy {
 
   @HostListener('window:scroll')
   onWindowScroll(): void {
-    this.isScrolled = window.scrollY > 56;
+    this.isScrolled.set(window.scrollY > 56);
   }
 
   // ── Nav helpers ───────────────────────────────────────────────
 
-  toggleMobileMenu(): void { this.mobileMenuOpen = !this.mobileMenuOpen; }
-  closeMobileMenu(): void  { this.mobileMenuOpen = false; }
+  toggleMobileMenu(): void { this.mobileMenuOpen.update(v => !v); }
+  closeMobileMenu(): void  { this.mobileMenuOpen.set(false); }
 
   scrollTo(sectionId: string, event: Event): void {
     event.preventDefault();
@@ -189,18 +185,18 @@ export class WelcomeComponent implements OnInit, AfterViewInit, OnDestroy {
 
   /** Counts up once both the figures have arrived and the section is on screen. */
   private maybeRunCounters(): void {
-    if (this.countersAnimated || !this.statsVisible || !this.impact) return;
+    const target = this.impact();
+    if (this.countersAnimated || !this.statsVisible || !target) return;
     this.countersAnimated = true;
-    const target = this.impact;
     const duration = 1800;
     const start = performance.now();
     const easeOutQuart = (t: number) => 1 - Math.pow(1 - t, 4);
 
     const tick = (now: number) => {
       const progress = Math.min((now - start) / duration, 1);
-      COUNTERS.forEach(k => this.shown[k] = Math.floor(easeOutQuart(progress) * target[k]));
+      this.showCounts(k => Math.floor(easeOutQuart(progress) * target[k]));
       if (progress < 1) requestAnimationFrame(tick);
-      else COUNTERS.forEach(k => this.shown[k] = this.impact ? this.impact[k] : target[k]);
+      else this.showCounts(k => (this.impact() ?? target)[k]);
     };
     requestAnimationFrame(tick);
   }

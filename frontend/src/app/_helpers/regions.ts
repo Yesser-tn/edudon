@@ -70,3 +70,16 @@ export function formatDistance(km: number): string {
   if (km < 10) return tr('unit.km', { n: km.toFixed(1).replace('.', ',') });
   return tr('unit.km', { n: Math.round(km) });
 }
+
+/**
+ * The governorate (as listed in GOUVERNORATS) named in a free-text region:
+ * "Le Kef" → "Kef", "sfax ville" → "Sfax". Empty string when none is recognised.
+ */
+export function gouvernoratOf(region: string | null | undefined): string {
+  if (!region) return '';
+  const key = normalize(region);
+  return GOUVERNORATS.find(g => {
+    const k = normalize(g);
+    return key === k || key.startsWith(k + ' ');
+  }) ?? '';
+}

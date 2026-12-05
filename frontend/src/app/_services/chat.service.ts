@@ -1,4 +1,4 @@
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { environment } from '../environments/environment';
 
@@ -6,9 +6,9 @@ import { environment } from '../environments/environment';
   providedIn: 'root'
 })
 export class ChatService {
+  private http = inject(HttpClient);
+
   private apiUrl = `${environment.apiUrl}/chats`;
-  constructor(private http: HttpClient) {
-  }
 
 
   getChatByDemande(demandeId: number) {
@@ -33,6 +33,11 @@ export class ChatService {
   /** "J'ai remis" (donor) / "J'ai reçu" (beneficiary). Returns the updated chat. */
   confirmHandover(chatId: number) {
     return this.http.put<any>(`${this.apiUrl}/${chatId}/confirmer-remise`, {});
+  }
+
+  /** Either person cancels an accepted handover nobody confirmed yet: the item is available again. */
+  cancelHandover(chatId: number) {
+    return this.http.put<any>(`${this.apiUrl}/${chatId}/annuler-remise`, {});
   }
 
   hideConversation(chatId: number) {

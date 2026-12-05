@@ -1,4 +1,4 @@
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { environment } from '../environments/environment';
@@ -37,9 +37,9 @@ export const MERCI_MAX = 600;
 
 @Injectable({ providedIn: 'root' })
 export class RemerciementService {
-  private apiUrl = environment.apiUrl + '/remerciements';
+  private http = inject(HttpClient);
 
-  constructor(private http: HttpClient) {}
+  private apiUrl = environment.apiUrl + '/remerciements';
 
   envoyer(demandeId: number, message: string, publicConsent: boolean): Observable<Remerciement> {
     return this.http.post<Remerciement>(this.apiUrl, { demandeId, message, publicConsent });

@@ -3,56 +3,72 @@
   <header class="nc-head">
     <div>
       <h1 class="nc-title">{{ 'notif.title' | t }}</h1>
-      <p class="nc-sub">{{ unreadCount > 0 ? i18n.tn('notif.unread', unreadCount) : ('notif.upToDate' | t) }}</p>
+      <p class="nc-sub">{{ unreadCount() > 0 ? i18n.tn('notif.unread', unreadCount()) : ('notif.upToDate' | t) }}</p>
     </div>
-    <button *ngIf="unreadCount > 0" type="button" class="nc-btn" (click)="markAllRead()">
-      <app-icon name="check" [size]="14"></app-icon> {{ 'notif.markAll' | t }}
-    </button>
+    @if (unreadCount() > 0) {
+      <button type="button" class="nc-btn" (click)="markAllRead()">
+        <app-icon name="check" [size]="14"></app-icon> {{ 'notif.markAll' | t }}
+      </button>
+    }
   </header>
 
   <div class="nc-tabs" role="tablist">
-    <button type="button" role="tab" class="nc-tab" [class.nc-tab--on]="filter === 'all'"
-            [attr.aria-selected]="filter === 'all'" (click)="filter = 'all'">
-      {{ 'notif.tabAll' | t }} <span class="nc-tab-count">{{ notifications.length }}</span>
+    <button type="button" role="tab" class="nc-tab" [class.nc-tab--on]="filter() === 'all'"
+      [attr.aria-selected]="filter() === 'all'" (click)="filter.set('all')">
+      {{ 'notif.tabAll' | t }} <span class="nc-tab-count">{{ notifications().length }}</span>
     </button>
-    <button type="button" role="tab" class="nc-tab" [class.nc-tab--on]="filter === 'unread'"
-            [attr.aria-selected]="filter === 'unread'" (click)="filter = 'unread'">
-      {{ 'notif.tabUnread' | t }} <span class="nc-tab-count" [class.nc-tab-count--hot]="unreadCount > 0">{{ unreadCount }}</span>
+    <button type="button" role="tab" class="nc-tab" [class.nc-tab--on]="filter() === 'unread'"
+      [attr.aria-selected]="filter() === 'unread'" (click)="filter.set('unread')">
+      {{ 'notif.tabUnread' | t }} <span class="nc-tab-count" [class.nc-tab-count--hot]="unreadCount() > 0">{{ unreadCount() }}</span>
     </button>
   </div>
 
-  <div *ngIf="loading" class="nc-empty"><p>{{ 'common.loading' | t }}</p></div>
+  @if (loading()) {
+    <div class="nc-empty"><p>{{ 'common.loading' | t }}</p></div>
+  }
 
-  <div *ngIf="!loading && groups.length === 0" class="nc-empty">
-    <span class="nc-empty-icon"><app-icon [name]="filter === 'unread' ? 'check' : 'bell'" [size]="26"></app-icon></span>
-    <p class="nc-empty-title">{{ (filter === 'unread' ? 'notif.allRead' : 'notif.emptyTitle') | t }}</p>
-    <p class="nc-empty-sub">{{ (filter === 'unread' ? 'notif.allReadText' : 'notif.emptyText') | t }}</p>
-  </div>
-
-  <section *ngFor="let g of groups" class="nc-group">
-    <h2 class="nc-group-title">{{ g.label | t }}</h2>
-    <div class="nc-list">
-      <article *ngFor="let n of g.items; trackBy: trackById" class="nc-item" [class.nc-item--unread]="!n.read"
-               [class.nc-item--link]="!!n.lien" (click)="open(n)">
-        <span class="nc-icon" [style.color]="meta(n).color" [style.background]="meta(n).bg">
-          <app-icon [name]="meta(n).icon" [size]="18"></app-icon>
-        </span>
-        <div class="nc-body">
-          <div class="nc-meta">
-            <span class="nc-label" [style.color]="meta(n).color">{{ meta(n).label }}</span>
-            <span class="nc-time">{{ ago(n.createdAt) }}</span>
-          </div>
-          <p class="nc-msg" dir="auto">{{ n.message }}</p>
-          <span *ngIf="n.lien" class="nc-open">{{ 'common.open' | t }} <span aria-hidden="true" class="nc-arrow">→</span></span>
-        </div>
-        <div class="nc-actions">
-          <span *ngIf="!n.read" class="nc-dot" [attr.aria-label]="'notif.unreadDot' | t"></span>
-          <button *ngIf="!n.read" type="button" class="nc-act" [title]="'notif.markOne' | t" [attr.aria-label]="'notif.markOne' | t"
-                  (click)="markRead(n, $event)"><app-icon name="check" [size]="14"></app-icon></button>
-          <button type="button" class="nc-act nc-act--del" [title]="'common.delete' | t" [attr.aria-label]="'notif.deleteOne' | t"
-                  (click)="delete(n, $event)"><app-icon name="trash" [size]="14"></app-icon></button>
-        </div>
-      </article>
+  @if (!loading() && groups().length === 0) {
+    <div class="nc-empty">
+      <span class="nc-empty-icon"><app-icon [name]="filter() === 'unread' ? 'check' : 'bell'" [size]="26"></app-icon></span>
+      <p class="nc-empty-title">{{ (filter() === 'unread' ? 'notif.allRead' : 'notif.emptyTitle') | t }}</p>
+      <p class="nc-empty-sub">{{ (filter() === 'unread' ? 'notif.allReadText' : 'notif.emptyText') | t }}</p>
     </div>
-  </section>
-</div>
+  }
+
+  @for (g of groups(); track g.label) {
+    <section class="nc-group">
+      <h2 class="nc-group-title">{{ g.label | t }}</h2>
+      <div class="nc-list">
+        @for (n of g.items; track trackById($index, n)) {
+          <article class="nc-item" [class.nc-item--unread]="!n.read"
+            [class.nc-item--link]="!!n.lien" (click)="open(n)">
+            <span class="nc-icon" [style.color]="meta(n).color" [style.background]="meta(n).bg">
+              <app-icon [name]="meta(n).icon" [size]="18"></app-icon>
+            </span>
+            <div class="nc-body">
+              <div class="nc-meta">
+                <span class="nc-label" [style.color]="meta(n).color">{{ meta(n).label }}</span>
+                <span class="nc-time">{{ ago(n.createdAt) }}</span>
+              </div>
+              <p class="nc-msg" dir="auto">{{ n.message }}</p>
+              @if (n.lien) {
+                <span class="nc-open">{{ 'common.open' | t }} <span aria-hidden="true" class="nc-arrow">→</span></span>
+              }
+            </div>
+            <div class="nc-actions">
+              @if (!n.read) {
+                <span class="nc-dot" [attr.aria-label]="'notif.unreadDot' | t"></span>
+              }
+              @if (!n.read) {
+                <button type="button" class="nc-act" [title]="'notif.markOne' | t" [attr.aria-label]="'notif.markOne' | t"
+                  (click)="markRead(n, $event)"><app-icon name="check" [size]="14"></app-icon></button>
+                }
+                <button type="button" class="nc-act nc-act--del" [title]="'common.delete' | t" [attr.aria-label]="'notif.deleteOne' | t"
+                  (click)="delete(n, $event)"><app-icon name="trash" [size]="14"></app-icon></button>
+                </div>
+              </article>
+            }
+          </div>
+        </section>
+      }
+    </div>

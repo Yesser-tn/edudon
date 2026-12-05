@@ -16,7 +16,7 @@
         </svg>
       </div>
       <p class="stat-label">Catégories</p>
-      <p class="stat-value">{{ categories.length }}</p>
+      <p class="stat-value">{{ categories().length }}</p>
       <p class="stat-sub">catégories principales</p>
     </div>
 
@@ -46,103 +46,112 @@
         [(ngModel)]="nom"
         placeholder="Nom de la catégorie..."
         (keyup.enter)="addCategory()"
-      />
-      <button class="btn-add" (click)="addCategory()">
-        <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4"/>
-        </svg>
-        Ajouter
-      </button>
-    </div>
-  </div>
-
-  <!-- ── SKELETON ───────────────────────────────────────────────── -->
-  <div *ngIf="loading" class="categories-list">
-    <div *ngFor="let i of [1,2,3]" class="skeleton-panel">
-      <div style="display:flex;align-items:center;gap:0.85rem;margin-bottom:0.5rem">
-        <div class="sk-icon"></div>
-        <div style="flex:1">
-          <div class="skeleton" style="width:140px;margin-bottom:6px"></div>
-          <div class="skeleton" style="width:80px;height:10px"></div>
-        </div>
-      </div>
-      <div style="display:flex;gap:0.5rem;flex-wrap:wrap">
-        <div class="sk-pill"></div>
-        <div class="sk-pill" style="width:70px"></div>
-        <div class="sk-pill" style="width:110px"></div>
+        />
+        <button class="btn-add" (click)="addCategory()">
+          <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4"/>
+          </svg>
+          Ajouter
+        </button>
       </div>
     </div>
-  </div>
 
-  <!-- ── EMPTY ──────────────────────────────────────────────────── -->
-  <div *ngIf="!loading && categories.length === 0" class="empty-state">
-    <div class="empty-icon">
-      <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M7 7h10M7 12h10M7 17h10M4 7h.01M4 12h.01M4 17h.01"/>
-      </svg>
-    </div>
-    <p class="empty-title">Aucune catégorie</p>
-    <p class="empty-sub">Commencez par ajouter une catégorie principale ci-dessus.</p>
-  </div>
-
-  <!-- ── CATEGORY CARDS ─────────────────────────────────────────── -->
-  <div *ngIf="!loading && categories.length > 0" class="categories-list">
-    <div *ngFor="let c of categories; let i = index; let first = first; let last = last; trackBy: trackId" class="cat-card">
-
-      <div class="cat-header">
-        <ng-container *ngTemplateOutlet="editing === 'c' + c.id ? editForm : null"></ng-container>
-        <ng-container *ngIf="editing !== 'c' + c.id">
-          <div>
-            <h2 class="cat-name">{{ c.nom }}</h2>
-            <p class="cat-trad"><span>{{ c.nomAr || 'Arabe à compléter' }}</span></p>
-          </div>
-          <div class="row-actions">
-            <button type="button" class="row-btn" [disabled]="first || saving" (click)="moveCategory(i, -1)" [attr.aria-label]="'Monter ' + c.nom">↑</button>
-            <button type="button" class="row-btn" [disabled]="last || saving" (click)="moveCategory(i, 1)" [attr.aria-label]="'Descendre ' + c.nom">↓</button>
-            <button type="button" class="row-btn" (click)="edit('c' + c.id, c)" [attr.aria-label]="'Modifier ' + c.nom">Modifier</button>
-            <button type="button" class="row-btn row-btn--danger" [disabled]="saving" (click)="deleteCategory(c)" [attr.aria-label]="'Supprimer ' + c.nom">Supprimer</button>
-          </div>
-        </ng-container>
-      </div>
-
-      <div class="cat-body">
-        <ul class="sous-rows">
-          <li *ngFor="let s of ordered(c); let j = index; let sf = first; let sl = last; trackBy: trackId" class="sous-row">
-            <ng-container *ngTemplateOutlet="editing === 's' + s.id ? editForm : null"></ng-container>
-            <ng-container *ngIf="editing !== 's' + s.id">
-              <div>
-                <span class="sous-nom">{{ s.nom }}</span>
-                <span class="cat-trad"><span>{{ s.nomAr || 'Arabe à compléter' }}</span></span>
+    <!-- ── SKELETON ───────────────────────────────────────────────── -->
+    @if (loading()) {
+      <div class="categories-list">
+        @for (i of [1,2,3]; track i) {
+          <div class="skeleton-panel">
+            <div style="display:flex;align-items:center;gap:0.85rem;margin-bottom:0.5rem">
+              <div class="sk-icon"></div>
+              <div style="flex:1">
+                <div class="skeleton" style="width:140px;margin-bottom:6px"></div>
+                <div class="skeleton" style="width:80px;height:10px"></div>
               </div>
-              <div class="row-actions">
-                <button type="button" class="row-btn" [disabled]="sf || saving" (click)="moveSous(c, j, -1)" [attr.aria-label]="'Monter ' + s.nom">↑</button>
-                <button type="button" class="row-btn" [disabled]="sl || saving" (click)="moveSous(c, j, 1)" [attr.aria-label]="'Descendre ' + s.nom">↓</button>
-                <button type="button" class="row-btn" (click)="edit('s' + s.id, s)" [attr.aria-label]="'Modifier ' + s.nom">Modifier</button>
-                <button type="button" class="row-btn row-btn--danger" [disabled]="saving" (click)="deleteSousCategorie(s)" [attr.aria-label]="'Supprimer ' + s.nom">Supprimer</button>
-              </div>
-            </ng-container>
-          </li>
-        </ul>
-        <p class="sous-note">« Autre » est toujours proposé en dernier et n'envoie pas d'alerte automatique.</p>
-
-        <div class="sous-add-row">
-          <input class="text-input-sm" type="text" maxlength="100" [attr.aria-label]="'Nouvelle sous-catégorie de ' + c.nom"
-                 [(ngModel)]="sousCategorieNom[c.id]" placeholder="Nouvelle sous-catégorie..." (keyup.enter)="addSousCategorie(c.id)" />
-          <button type="button" class="btn-add-sub" [disabled]="saving" (click)="addSousCategorie(c.id)">Ajouter</button>
-        </div>
+            </div>
+            <div style="display:flex;gap:0.5rem;flex-wrap:wrap">
+              <div class="sk-pill"></div>
+              <div class="sk-pill" style="width:70px"></div>
+              <div class="sk-pill" style="width:110px"></div>
+            </div>
+          </div>
+        }
       </div>
-    </div>
-  </div>
-</div>
+    }
 
-<!-- Names in both languages -->
-<ng-template #editForm>
-  <form class="edit-form" (ngSubmit)="save()">
-    <label>Français<input class="text-input-sm" name="nom" [(ngModel)]="form.nom" maxlength="100" required /></label>
-    <label>Arabe<input class="text-input-sm" name="nomAr" [(ngModel)]="form.nomAr" maxlength="100" lang="ar" dir="rtl" /></label>
-    <div class="row-actions">
-      <button type="submit" class="btn-add-sub" [disabled]="saving || !form.nom.trim()">Enregistrer</button>
-      <button type="button" class="row-btn" (click)="editing = ''">Annuler</button>
+    <!-- ── EMPTY ──────────────────────────────────────────────────── -->
+    @if (!loading() && categories().length === 0) {
+      <div class="empty-state">
+        <div class="empty-icon">
+          <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M7 7h10M7 12h10M7 17h10M4 7h.01M4 12h.01M4 17h.01"/>
+          </svg>
+        </div>
+        <p class="empty-title">Aucune catégorie</p>
+        <p class="empty-sub">Commencez par ajouter une catégorie principale ci-dessus.</p>
+      </div>
+    }
+
+    <!-- ── CATEGORY CARDS ─────────────────────────────────────────── -->
+    @if (!loading() && categories().length > 0) {
+      <div class="categories-list">
+        @for (c of categories(); track trackId(i, c); let i = $index; let first = $first; let last = $last) {
+          <div class="cat-card">
+            <div class="cat-header">
+              <ng-container *ngTemplateOutlet="editing() === 'c' + c.id ? editForm : null"></ng-container>
+              @if (editing() !== 'c' + c.id) {
+                <div>
+                  <h2 class="cat-name">{{ c.nom }}</h2>
+                  <p class="cat-trad"><span>{{ c.nomAr || 'Arabe à compléter' }}</span></p>
+                </div>
+                <div class="row-actions">
+                  <button type="button" class="row-btn" [disabled]="first || saving()" (click)="moveCategory(i, -1)" [attr.aria-label]="'Monter ' + c.nom">↑</button>
+                  <button type="button" class="row-btn" [disabled]="last || saving()" (click)="moveCategory(i, 1)" [attr.aria-label]="'Descendre ' + c.nom">↓</button>
+                  <button type="button" class="row-btn" (click)="edit('c' + c.id, c)" [attr.aria-label]="'Modifier ' + c.nom">Modifier</button>
+                  <button type="button" class="row-btn row-btn--danger" [disabled]="saving()" (click)="deleteCategory(c)" [attr.aria-label]="'Supprimer ' + c.nom">Supprimer</button>
+                </div>
+              }
+            </div>
+            <div class="cat-body">
+              <ul class="sous-rows">
+                @for (s of ordered(c); track trackId(j, s); let j = $index; let sf = $first; let sl = $last) {
+                  <li class="sous-row">
+                    <ng-container *ngTemplateOutlet="editing() === 's' + s.id ? editForm : null"></ng-container>
+                    @if (editing() !== 's' + s.id) {
+                      <div>
+                        <span class="sous-nom">{{ s.nom }}</span>
+                        <span class="cat-trad"><span>{{ s.nomAr || 'Arabe à compléter' }}</span></span>
+                      </div>
+                      <div class="row-actions">
+                        <button type="button" class="row-btn" [disabled]="sf || saving()" (click)="moveSous(c, j, -1)" [attr.aria-label]="'Monter ' + s.nom">↑</button>
+                        <button type="button" class="row-btn" [disabled]="sl || saving()" (click)="moveSous(c, j, 1)" [attr.aria-label]="'Descendre ' + s.nom">↓</button>
+                        <button type="button" class="row-btn" (click)="edit('s' + s.id, s)" [attr.aria-label]="'Modifier ' + s.nom">Modifier</button>
+                        <button type="button" class="row-btn row-btn--danger" [disabled]="saving()" (click)="deleteSousCategorie(s)" [attr.aria-label]="'Supprimer ' + s.nom">Supprimer</button>
+                      </div>
+                    }
+                  </li>
+                }
+              </ul>
+              <p class="sous-note">« Autre » est toujours proposé en dernier et n'envoie pas d'alerte automatique.</p>
+              <div class="sous-add-row">
+                <input class="text-input-sm" type="text" maxlength="100" [attr.aria-label]="'Nouvelle sous-catégorie de ' + c.nom"
+                  [(ngModel)]="sousCategorieNom[c.id]" placeholder="Nouvelle sous-catégorie..." (keyup.enter)="addSousCategorie(c.id)" />
+                  <button type="button" class="btn-add-sub" [disabled]="saving()" (click)="addSousCategorie(c.id)">Ajouter</button>
+                </div>
+              </div>
+            </div>
+          }
+        </div>
+      }
     </div>
-  </form>
-</ng-template>
+
+    <!-- Names in both languages -->
+    <ng-template #editForm>
+      <form class="edit-form" (ngSubmit)="save()">
+        <label>Français<input class="text-input-sm" name="nom" [(ngModel)]="form.nom" maxlength="100" required /></label>
+        <label>Arabe<input class="text-input-sm" name="nomAr" [(ngModel)]="form.nomAr" maxlength="100" lang="ar" dir="rtl" /></label>
+        <div class="row-actions">
+          <button type="submit" class="btn-add-sub" [disabled]="saving() || !form.nom.trim()">Enregistrer</button>
+          <button type="button" class="row-btn" (click)="editing.set('')">Annuler</button>
+        </div>
+      </form>
+    </ng-template>

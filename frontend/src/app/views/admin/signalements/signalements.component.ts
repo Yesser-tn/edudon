@@ -1,26 +1,25 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, computed, inject, signal } from '@angular/core';
+import { rxResource } from '@angular/core/rxjs-interop';
+import { tap } from 'rxjs';
 import { CommonModule } from '@angular/common';
 import { HttpClient } from '@angular/common/http';
 import { ToastrService } from 'ngx-toastr';
 import { environment } from '../../../environments/environment';
 import { IconComponent } from '../../../_shared/icon/icon.component';
 import { PhotoGalleryComponent } from '../../../_shared/photo-gallery/photo-gallery.component';
+import { MiniaturePipe } from '../../../_shared/miniature.pipe';
 
 /** Reports sent by members, grouped by don: the admin keeps or removes each don. */
 @Component({
-  selector: 'app-signalements',
-  standalone: true,
-  imports: [CommonModule, IconComponent, PhotoGalleryComponent],
-  templateUrl: './signalements.component.html',
-  styleUrl: './signalements.component.css'
+    selector: 'app-signalements',
+    imports: [MiniaturePipe, CommonModule, IconComponent, PhotoGalleryComponent],
+    templateUrl: './signalements.component.html',
+    styleUrl: './signalements.component.css'
 })
-export class SignalementsComponent implements OnInit {
+export class SignalementsComponent {
+  private http = inject(HttpClient);
+  private toastr = inject(ToastrService);
 
-  groups: any[] = [];
-  loading = true;
-  busyId: number | null = null;
-  confirmRemoveId: number | null = null;
-  gallery: { photos: string[]; title: string } | null = null;
 
   readonly apiUrl = environment.apiUrl;
   readonly motifLabels: Record<string, string> = {
@@ -31,18 +30,18 @@ export class SignalementsComponent implements OnInit {
     AUTRE: 'Autre'
   };
 
-  constructor(private http: HttpClient, private toastr: ToastrService) {}
-
-  ngOnInit(): void {
-    this.load();
-  }
+  private res = rxResource({
+    stream: () => this.http.get<any[]>(`${this.apiUrl}/signalements`).pipe(
+      tap({ error: () => this.toastr.error('Impossible de charger les signalements') }))
+  });
+  groups = computed<any[]>(() => this.res.hasValue() ? this.res.value() : []);
+  loading = this.res.isLoading;
+  busyId = signal<number | null>(null);
+  confirmRemoveId = signal<number | null>(null);
+  gallery = signal<{ photos: string[]; title: string } | null>(null);
 
   load(): void {
-    this.loading = true;
-    this.http.get<any[]>(`${this.apiUrl}/signalements`).subscribe({
-      next: (data) => { this.groups = data; this.loading = false; },
-      error: () => { this.loading = false; this.toastr.error('Impossible de charger les signalements'); }
-    });
+    this.res.reload();
   }
 
   /** Reasons with how many members gave each, e.g. "Photo trompeuse ×2". */
@@ -61,7 +60,7 @@ export class SignalementsComponent implements OnInit {
 
   openGallery(don: any): void {
     const photos = this.photosOf(don);
-    if (photos.length) this.gallery = { photos, title: don.articleNom || '' };
+    if (photos.length) this.gallery.set({ photos, title: don.articleNom || '' });
   }
 
   conserver(group: any): void {
@@ -69,23 +68,23 @@ export class SignalementsComponent implements OnInit {
   }
 
   retirer(group: any): void {
-    if (this.confirmRemoveId !== group.don.id) {
-      this.confirmRemoveId = group.don.id;   // second click confirms
+    if (this.confirmRemoveId() !== group.don.id) {
+      this.confirmRemoveId.set(group.don.id);   // second click confirms
       return;
     }
     this.decide(group, 'retirer');
   }
 
   private decide(group: any, action: 'conserver' | 'retirer'): void {
-    this.busyId = group.don.id;
+    this.busyId.set(group.don.id);
     this.http.put(`${this.apiUrl}/signalements/don/${group.don.id}/${action}`, {}).subscribe({
       next: () => {
-        this.busyId = null;
-        this.confirmRemoveId = null;
-        this.groups = this.groups.filter(g => g.don.id !== group.don.id);
+        this.busyId.set(null);
+        this.confirmRemoveId.set(null);
+        this.res.value.update(list => (list ?? []).filter(g => g.don.id !== group.don.id));
       },
       error: (err) => {
-        this.busyId = null;
+        this.busyId.set(null);
         this.toastr.error(err.error?.message || "L'action n'a pas pu être effectuée");
       }
     });

@@ -1,5 +1,21 @@
 /** Texts of the app itself, French. */
 export const APP_FR = {
+  pwa: {
+    offline: "Pas de connexion.",
+    offlineSub: "Ce qui demande Internet reviendra avec le réseau.",
+    update: "Nouvelle version d'EduDon",
+    updateSub: "Rechargez la page pour en profiter.",
+    reload: "Recharger",
+    install: "Installer EduDon",
+    installSub: "Ouverture rapide, en plein écran, depuis votre écran d'accueil.",
+    installBtn: "Installer",
+    later: "Plus tard",
+    ios1: "Touchez",
+    share: "Partager",
+    ios2: "Partager, puis « Sur l'écran d'accueil ».",
+    gotIt: "J'ai compris",
+    menu: "Installer l'application"
+  },
   st: {
     EN_ATTENTE: "En attente",
     APPROUVEE: "Acceptée",
@@ -51,6 +67,11 @@ export const APP_FR = {
     all: "Toutes les catégories",
     search: "Recherche",
     searchPh: "Rechercher un article…",
+    region: "Région",
+    allRegions: "Toute la Tunisie",
+    emptyRegion: "{r} : aucun article pour l'instant",
+    emptyRegionSub: "D'autres régions en ont peut-être.",
+    seeAll: "Voir toute la Tunisie",
     refresh: "Actualiser",
     loading: "Chargement des articles…",
     empty: "Aucun article disponible",
@@ -187,7 +208,14 @@ export const APP_FR = {
     iGot: "J'ai reçu l'article",
     waitOther: "Merci. Nous attendons la confirmation de l'autre personne.",
     noteErr: "Le message n'a pas pu être envoyé",
-    confErr: "La confirmation n'a pas pu être enregistrée"
+    confErr: "La confirmation n'a pas pu être enregistrée",
+    cancel: "Annuler la remise",
+    cancelQ: "Annuler la remise ?",
+    cancelMsgDonor: "L'article redeviendra disponible pour d'autres personnes. Nous prévenons {name}.",
+    cancelMsgMe: "L'article ne vous sera plus réservé et redeviendra disponible pour d'autres personnes. Nous prévenons {name}.",
+    cancelYes: "Annuler la remise",
+    cancelNo: "Garder la remise",
+    cancelErr: "La remise n'a pas pu être annulée"
   },
   rep: {
     title: "Signaler un problème",
@@ -312,6 +340,10 @@ export const APP_FR = {
     tip1: "Plusieurs angles (face, dos, état) aident à se décider",
     tip2: "Articles en bon état recommandés",
     kind: "Type d'article",
+    waitOne: "Une personne attend cet article",
+    waitMany: "{n} personnes attendent cet article",
+    waitSub: "Choisissez-en une pour le lui réserver : vous pourrez convenir de la remise dans Messages.",
+    waitNobody: "Publier pour tout le monde",
     match: "Personnes qui cherchent cet article : {n}",
     told: "Elles seront prévenues dès la publication.",
     needs: "Voir leurs besoins",
@@ -370,6 +402,8 @@ export const APP_FR = {
   need: {
     title: "Besoins à satisfaire",
     sub: "Articles recherchés que personne ne propose encore.",
+    noneIn: "{r} : personne n'attend pour l'instant",
+    elsewhere: "Demandes dans les autres régions : {n}",
     loading: "Chargement des besoins…",
     none: "Aucun besoin pour le moment",
     noneS: "Les demandes des bénéficiaires apparaîtront ici",

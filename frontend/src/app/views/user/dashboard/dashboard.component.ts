@@ -1,36 +1,26 @@
 import { DateFrPipe, TranslatePipe } from '../../../_i18n/t.pipe';
-import { Component, OnInit } from '@angular/core';
+import { Component, computed, inject } from '@angular/core';
+import { rxResource } from '@angular/core/rxjs-interop';
 import { HttpClient } from '@angular/common/http';
 import { Router } from '@angular/router';
 import { CommonModule } from '@angular/common';
 import { AuthService } from '../../../_services/auth.service';
 
 @Component({
-  selector: 'app-user-dashboard',
-  standalone: true,
-  imports: [CommonModule, TranslatePipe, DateFrPipe],
-  templateUrl: './dashboard.component.html',
-  styleUrl: './dashboard.component.css'
+    selector: 'app-user-dashboard',
+    imports: [CommonModule, TranslatePipe, DateFrPipe],
+    templateUrl: './dashboard.component.html',
+    styleUrl: './dashboard.component.css'
 })
-export class DashboardComponent implements OnInit {
+export class DashboardComponent {
+  private http = inject(HttpClient);
+  private router = inject(Router);
+  private authService = inject(AuthService);
 
-  recentActivity: any[] = [];
-  loadingActivity = true;
 
-  constructor(private http: HttpClient, private router: Router, private authService: AuthService) {}
-
-  ngOnInit() {
-    this.http.get<any[]>('/api/users/recent-activity')
-      .subscribe({
-        next: (data) => {
-          this.recentActivity = data;
-          this.loadingActivity = false;
-        },
-        error: () => {
-          this.loadingActivity = false;
-        }
-      });
-  }
+  private activity = rxResource({ stream: () => this.http.get<any[]>('/api/users/recent-activity') });
+  recentActivity = computed<any[]>(() => this.activity.hasValue() ? this.activity.value() : []);
+  loadingActivity = this.activity.isLoading;
 
   devenirDonateur() {
     this.http.post('/api/users/devenir-donateur', {})

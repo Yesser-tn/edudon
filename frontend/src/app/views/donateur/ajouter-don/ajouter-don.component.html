@@ -20,194 +20,252 @@
     </div>
   </div>
 
-  <!-- Answering a family's request -->
-  <div *ngIf="besoin" class="ad-besoin-banner">
-    <span class="ad-besoin-icon"><app-icon name="heart" [size]="18"></app-icon></span>
-    <div>
-      <p class="ad-besoin-title">{{ 'give.answer' | t: { name: besoin.nom } }}</p>
-      <p class="ad-besoin-sub">
-        <span *ngIf="besoin.article">{{ 'give.wanted' | t: { a: besoin.article } }} </span>{{ 'give.reserved' | t }}
-      </p>
-    </div>
-  </div>
-
-  <!-- Main grid -->
-  <div class="ad-grid">
-
-    <!-- ── LEFT: steps ── -->
-    <div class="ad-steps">
-
-      <!-- STEP 1 — Photo (first now) -->
-      <div class="ad-card">
-        <div class="ad-card-header">
-          <div class="ad-step-badge">1</div>
-          <h2 class="ad-card-title">{{ 'give.photos' | t }}</h2>
-        </div>
-
-        <!-- Upload zone (shown while there is room for more photos) -->
-        <div *ngIf="photos.length < MAX_PHOTOS"
-             class="ad-upload-zone"
-             [class.ad-upload-zone--compact]="photos.length > 0"
-             (click)="photoInput.click()"
-             (dragover)="$event.preventDefault()"
-             (drop)="onDrop($event)">
-          <div class="ad-upload-icon">
-            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/>
-              <polyline points="17 8 12 3 7 8"/>
-              <line x1="12" y1="3" x2="12" y2="15"/>
-            </svg>
-          </div>
-          <p class="ad-upload-label" *ngIf="photos.length">{{ 'give.more' | t }}</p>
-          <p class="ad-upload-label" *ngIf="!photos.length">{{ 'give.drop' | t }}</p>
-          <p class="ad-upload-sub">{{ 'give.orr' | t }} <span class="ad-upload-browse">{{ 'give.browse' | t }}</span> · {{ 'give.limits' | t: { n: MAX_PHOTOS } }}</p>
-          <input #photoInput type="file" accept="image/jpeg,image/png,image/webp,image/gif" multiple class="hidden" (change)="onPhotoSelected($event)">
-        </div>
-
-        <!-- Gallery: first photo = cover -->
-        <div *ngIf="photos.length" class="ad-gallery">
-          <div *ngFor="let p of photos; let i = index" class="ad-thumb" [class.ad-thumb--cover]="i === 0">
-            <img *ngIf="p.preview" [src]="p.preview" [alt]="'give.photoN' | t: { n: i + 1 }" />
-            <span *ngIf="i === 0" class="ad-thumb-tag">{{ 'give.cover' | t }}</span>
-            <button *ngIf="i !== 0" type="button" class="ad-thumb-cover-btn" (click)="makeCover(i)" [attr.title]="'give.makeCover' | t" [attr.aria-label]="'give.makeCover' | t"><app-icon name="star" [size]="12"></app-icon></button>
-            <button type="button" class="ad-thumb-remove" (click)="removePhoto(i)" [attr.aria-label]="'give.remove' | t: { n: i + 1 }">
-              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
-            </button>
-          </div>
-        </div>
-        <p *ngIf="photos.length" class="ad-gallery-count">{{ 'give.count' | t: { n: photos.length, max: MAX_PHOTOS } }}</p>
-
-        <!-- Tips -->
-        <div class="ad-tips">
-          <div class="ad-tip">
-            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
-            {{ 'give.tip1' | t }}
-          </div>
-          <div class="ad-tip">
-            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
-            {{ 'give.tip2' | t }}
-          </div>
-        </div>
-      </div>
-
-      <!-- STEP 2 — Classification -->
-      <div class="ad-card">
-        <div class="ad-card-header">
-          <div class="ad-step-badge">2</div>
-          <h2 class="ad-card-title">{{ 'give.kind' | t }}</h2>
-        </div>
-
-        <div class="ad-field-row">
-
-          <div class="ad-field">
-            <label for="ad-selected-categorie-id" class="ad-label">{{ 'find.category' | t }} <span class="ad-required">*</span></label>
-            <div class="ad-select-wrap">
-              <select id="ad-selected-categorie-id" [(ngModel)]="selectedCategorieId" (ngModelChange)="onCategorieChange()" class="ad-select">
-                <option value="" disabled selected>{{ 'ask.pick' | t }}</option>
-                <option *ngFor="let cat of categories" [value]="cat.id">{{ cat.nom | cat }}</option>
-              </select>
-              <svg class="ad-select-arrow" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg>
-            </div>
-          </div>
-
-          <div class="ad-field">
-            <label for="ad-selected-sous-categorie-id" class="ad-label">{{ 'ask.sub' | t }} <span class="ad-required">*</span></label>
-            <div class="ad-select-wrap" [class.ad-select-wrap--disabled]="!selectedCategorieId">
-              <select id="ad-selected-sous-categorie-id" [(ngModel)]="selectedSousCategorieId" (ngModelChange)="refreshBesoins()" [disabled]="!selectedCategorieId" class="ad-select">
-                <option value="" disabled selected>{{ (selectedCategorieId ? 'ask.pick' : 'ask.first') | t }}</option>
-                <option *ngFor="let sc of sousCategories" [value]="sc.id">{{ sc.nom | cat }}</option>
-              </select>
-              <svg class="ad-select-arrow" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg>
-            </div>
-          </div>
-
-        </div>
-
-        <!-- Matching: families already waiting for this kind of item -->
-        <div class="ad-match" *ngIf="besoinsMatch && besoinsMatch.total > 0">
-          <span class="ad-match-icon"><app-icon name="heart" [size]="16"></app-icon></span>
-          <p class="ad-match-text">
-            <strong>{{ 'give.match' | t: { n: besoinsMatch.total } }}</strong><ng-container *ngIf="besoinsMatch.memeRegion > 0"> ({{ 'ask.matchNear' | t: { n: besoinsMatch.memeRegion } }})</ng-container>.
-            {{ 'give.told' | t }}
+  <!-- Answering someone's request -->
+  @if (besoin(); as besoin) {
+    <div class="ad-besoin-banner">
+      <span class="ad-besoin-icon"><app-icon name="heart" [size]="18"></app-icon></span>
+      <div>
+        <p class="ad-besoin-title">{{ 'give.answer' | t: { name: besoin.nom } }}</p>
+        <p class="ad-besoin-sub">
+          @if (besoin.article) {
+            <span>{{ 'give.wanted' | t: { a: besoin.article } }} </span>
+            }{{ 'give.reserved' | t }}
           </p>
-          <a class="ad-match-link" routerLink="/donateur/besoins">{{ 'give.needs' | t }}</a>
         </div>
       </div>
+    }
 
-      <!-- STEP 3 — Details -->
-      <div class="ad-card">
-        <div class="ad-card-header">
-          <div class="ad-step-badge">3</div>
-          <h2 class="ad-card-title">{{ 'give.details' | t }}</h2>
-        </div>
+    <!-- Main grid -->
+    <div class="ad-grid">
 
-        <div class="ad-field ad-field--full">
-          <label for="ad-article-nom" class="ad-label">{{ 'give.name' | t }} <span class="ad-required">*</span></label>
-          <input id="ad-article-nom" type="text" [(ngModel)]="articleNom"
-                 [attr.placeholder]="'give.namePh' | t"
-                 class="ad-input" />
-        </div>
+      <!-- ── LEFT: steps ── -->
+      <div class="ad-steps">
 
-        <div class="ad-field-row" style="margin-top:16px;">
-
-          <div class="ad-field">
-            <label for="ad-quantite" class="ad-label">{{ 'give.qty' | t }} <span class="ad-required">*</span></label>
-            <input id="ad-quantite" type="number" [(ngModel)]="quantite" min="1" [attr.placeholder]="'give.qtyPh' | t" class="ad-input" />
+        <!-- STEP 1 — Photo (first now) -->
+        <div class="ad-card">
+          <div class="ad-card-header">
+            <div class="ad-step-badge">1</div>
+            <h2 class="ad-card-title">{{ 'give.photos' | t }}</h2>
           </div>
 
-          <div class="ad-field">
-            <label for="ad-region-disponibilite" class="ad-label">{{ 'give.region' | t }} <span class="ad-required">*</span></label>
-            <div class="ad-select-wrap">
-              <select id="ad-region-disponibilite" [(ngModel)]="regionDisponibilite" (ngModelChange)="refreshBesoins()" class="ad-select">
-                <option value="" disabled selected>{{ 'ask.pick' | t }}</option>
-                <option *ngFor="let r of regions" [value]="r">{{ r | gov }}</option>
-              </select>
-              <svg class="ad-select-arrow" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg>
+          <!-- Upload zone (shown while there is room for more photos) -->
+          @if (photos().length < MAX_PHOTOS) {
+            <div
+              class="ad-upload-zone"
+              [class.ad-upload-zone--compact]="photos().length > 0"
+              (click)="photoInput.click()"
+              (dragover)="$event.preventDefault()"
+              (drop)="onDrop($event)">
+              <div class="ad-upload-icon">
+                <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/>
+                  <polyline points="17 8 12 3 7 8"/>
+                  <line x1="12" y1="3" x2="12" y2="15"/>
+                </svg>
+              </div>
+              @if (photos().length) {
+                <p class="ad-upload-label">{{ 'give.more' | t }}</p>
+              }
+              @if (!photos().length) {
+                <p class="ad-upload-label">{{ 'give.drop' | t }}</p>
+              }
+              <p class="ad-upload-sub">{{ 'give.orr' | t }} <span class="ad-upload-browse">{{ 'give.browse' | t }}</span> · {{ 'give.limits' | t: { n: MAX_PHOTOS } }}</p>
+              <input #photoInput type="file" accept="image/jpeg,image/png,image/webp,image/gif" multiple class="hidden" (change)="onPhotoSelected($event)">
+            </div>
+          }
+
+          <!-- Gallery: first photo = cover -->
+          @if (photos().length) {
+            <div class="ad-gallery">
+              @for (p of photos(); track p; let i = $index) {
+                <div class="ad-thumb" [class.ad-thumb--cover]="i === 0">
+                  @if (p.preview) {
+                    <img [src]="p.preview" [alt]="'give.photoN' | t: { n: i + 1 }" />
+                  }
+                  @if (i === 0) {
+                    <span class="ad-thumb-tag">{{ 'give.cover' | t }}</span>
+                  }
+                  @if (i !== 0) {
+                    <button type="button" class="ad-thumb-cover-btn" (click)="makeCover(i)" [attr.title]="'give.makeCover' | t" [attr.aria-label]="'give.makeCover' | t"><app-icon name="star" [size]="12"></app-icon></button>
+                  }
+                  <button type="button" class="ad-thumb-remove" (click)="removePhoto(i)" [attr.aria-label]="'give.remove' | t: { n: i + 1 }">
+                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+                  </button>
+                </div>
+              }
+            </div>
+          }
+          @if (photos().length) {
+            <p class="ad-gallery-count">{{ 'give.count' | t: { n: photos().length, max: MAX_PHOTOS } }}</p>
+          }
+
+          <!-- Tips -->
+          <div class="ad-tips">
+            <div class="ad-tip">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+              {{ 'give.tip1' | t }}
+            </div>
+            <div class="ad-tip">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+              {{ 'give.tip2' | t }}
+            </div>
+          </div>
+        </div>
+
+        <!-- STEP 2 — Classification -->
+        <div class="ad-card">
+          <div class="ad-card-header">
+            <div class="ad-step-badge">2</div>
+            <h2 class="ad-card-title">{{ 'give.kind' | t }}</h2>
+          </div>
+
+          <div class="ad-field-row">
+
+            <div class="ad-field">
+              <label for="ad-selected-categorie-id" class="ad-label">{{ 'find.category' | t }} <span class="ad-required">*</span></label>
+              <div class="ad-select-wrap">
+                <select id="ad-selected-categorie-id" [(ngModel)]="selectedCategorieId" (ngModelChange)="onCategorieChange()" class="ad-select">
+                  <option value="" disabled selected>{{ 'ask.pick' | t }}</option>
+                  @for (cat of categories(); track cat) {
+                    <option [value]="cat.id">{{ cat.nom | cat }}</option>
+                  }
+                </select>
+                <svg class="ad-select-arrow" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg>
+              </div>
+            </div>
+
+            <div class="ad-field">
+              <label for="ad-selected-sous-categorie-id" class="ad-label">{{ 'ask.sub' | t }} <span class="ad-required">*</span></label>
+              <div class="ad-select-wrap" [class.ad-select-wrap--disabled]="!selectedCategorieId()">
+                <select id="ad-selected-sous-categorie-id" [(ngModel)]="selectedSousCategorieId" [disabled]="!selectedCategorieId()" class="ad-select">
+                  <option value="" disabled selected>{{ (selectedCategorieId() ? 'ask.pick' : 'ask.first') | t }}</option>
+                  @for (sc of sousCategories(); track sc) {
+                    <option [value]="sc.id">{{ sc.nom | cat }}</option>
+                  }
+                </select>
+                <svg class="ad-select-arrow" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg>
+              </div>
+            </div>
+
+          </div>
+
+          <!-- People already waiting for this kind of item: the donor may reserve it for one of them -->
+          @if (waiting().length) {
+            <fieldset class="ad-wait">
+              <legend class="ad-wait-title">
+                <span class="ad-match-icon"><app-icon name="heart" [size]="16"></app-icon></span>
+                {{ (waiting().length === 1 ? 'give.waitOne' : 'give.waitMany') | t: { n: waiting().length } }}
+              </legend>
+              <p class="ad-wait-sub">{{ 'give.waitSub' | t }}</p>
+              @for (w of waiting(); track w.id) {
+                <label class="ad-wait-row" [class.ad-wait-row--on]="chosenId() === w.id">
+                  <input type="radio" name="ad-wait" [checked]="chosenId() === w.id" (change)="chosenId.set(w.id)" />
+                  <span class="ad-wait-who">
+                    <bdi class="ad-wait-name">{{ nameOf(w) }}</bdi>
+                    <span class="ad-wait-meta">
+                      @if (w.beneficiaireRegion) {<span>{{ w.beneficiaireRegion | gov }}</span> · }<span>{{ ago(w.dateDemande) }}</span>
+                    </span>
+                    @if (w.articleNom) {
+                      <span class="ad-wait-art">{{ 'give.wanted' | t: { a: w.articleNom } }}</span>
+                    }
+                  </span>
+                </label>
+              }
+              <label class="ad-wait-row" [class.ad-wait-row--on]="chosenId() === null">
+                <input type="radio" name="ad-wait" [checked]="chosenId() === null" (change)="chosenId.set(null)" />
+                <span class="ad-wait-who"><span class="ad-wait-name">{{ 'give.waitNobody' | t }}</span>
+                  <span class="ad-wait-meta">{{ 'give.told' | t }}</span></span>
+              </label>
+            </fieldset>
+          }
+        </div>
+
+        <!-- STEP 3 — Details -->
+        <div class="ad-card">
+          <div class="ad-card-header">
+            <div class="ad-step-badge">3</div>
+            <h2 class="ad-card-title">{{ 'give.details' | t }}</h2>
+          </div>
+
+          <div class="ad-field ad-field--full">
+            <label for="ad-article-nom" class="ad-label">{{ 'give.name' | t }} <span class="ad-required">*</span></label>
+            <input id="ad-article-nom" type="text" [(ngModel)]="articleNom"
+              [attr.placeholder]="'give.namePh' | t"
+              class="ad-input" />
+            </div>
+
+            <div class="ad-field-row" style="margin-top:16px;">
+
+              <div class="ad-field">
+                <label for="ad-quantite" class="ad-label">{{ 'give.qty' | t }} <span class="ad-required">*</span></label>
+                <input id="ad-quantite" type="number" [(ngModel)]="quantite" min="1" [attr.placeholder]="'give.qtyPh' | t" class="ad-input" />
+              </div>
+
+              <div class="ad-field">
+                <label for="ad-region-disponibilite" class="ad-label">{{ 'give.region' | t }} <span class="ad-required">*</span></label>
+                <div class="ad-select-wrap">
+                  <select id="ad-region-disponibilite" [(ngModel)]="regionDisponibilite" class="ad-select">
+                    <option value="" disabled selected>{{ 'ask.pick' | t }}</option>
+                    @for (r of regions; track r) {
+                      <option [value]="r">{{ r | gov }}</option>
+                    }
+                  </select>
+                  <svg class="ad-select-arrow" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg>
+                </div>
+              </div>
+
+            </div>
+
+            <!-- Condition: sets expectations, avoids disappointing handovers -->
+            <div class="ad-field ad-field--full ad-etats-field">
+              <span class="ad-label" id="etat-label">{{ 'give.cond' | t }} <span class="ad-required">*</span></span>
+              <div class="ad-etats" role="radiogroup" aria-labelledby="etat-label">
+                @for (e of etats; track e) {
+                  <button type="button" class="ad-etat" role="radio"
+                    [attr.aria-checked]="etat() === e.value" [class.ad-etat--on]="etat() === e.value"
+                    (click)="etat.set(e.value)">
+                    <span class="ad-etat-label">{{ e.label }}</span>
+                    <span class="ad-etat-hint">{{ e.hint }}</span>
+                  </button>
+                }
+              </div>
             </div>
           </div>
 
+          <!-- Alerts -->
+          @if (errorMessage()) {
+            <div class="ad-alert ad-alert--error">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+              {{ errorMessage() }}
+            </div>
+          }
+
+          @if (successMessage()) {
+            <div class="ad-alert ad-alert--success">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><polyline points="20 6 9 17 4 12"/></svg>
+              {{ successMessage() }}
+            </div>
+          }
+
+          <!-- Submit -->
+          <button (click)="onSubmit()" [disabled]="loading()" class="ad-submit">
+            @if (loading()) {
+              <svg class="ad-spinner" viewBox="0 0 24 24" fill="none">
+                <circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="3" stroke-dasharray="32" stroke-dashoffset="12"/>
+              </svg>
+            }
+            @if (!loading()) {
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round">
+                <path d="M22 2L11 13"/><path d="M22 2L15 22l-4-9-9-4 20-7z"/>
+              </svg>
+            }
+            {{ (loading() ? 'give.sending' : 'give.send') | t }}
+          </button>
+
+          <p class="ad-footer-note">{{ 'give.note' | t }}</p>
+
         </div>
 
-        <!-- Condition: sets expectations, avoids disappointing handovers -->
-        <div class="ad-field ad-field--full ad-etats-field">
-          <span class="ad-label" id="etat-label">{{ 'give.cond' | t }} <span class="ad-required">*</span></span>
-          <div class="ad-etats" role="radiogroup" aria-labelledby="etat-label">
-            <button type="button" *ngFor="let e of etats" class="ad-etat" role="radio"
-                    [attr.aria-checked]="etat === e.value" [class.ad-etat--on]="etat === e.value"
-                    (click)="etat = e.value">
-              <span class="ad-etat-label">{{ e.label }}</span>
-              <span class="ad-etat-hint">{{ e.hint }}</span>
-            </button>
-          </div>
-        </div>
       </div>
-
-      <!-- Alerts -->
-      <div *ngIf="errorMessage" class="ad-alert ad-alert--error">
-        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
-        {{ errorMessage }}
-      </div>
-
-      <div *ngIf="successMessage" class="ad-alert ad-alert--success">
-        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><polyline points="20 6 9 17 4 12"/></svg>
-        {{ successMessage }}
-      </div>
-
-      <!-- Submit -->
-      <button (click)="onSubmit()" [disabled]="loading" class="ad-submit">
-        <svg *ngIf="loading" class="ad-spinner" viewBox="0 0 24 24" fill="none">
-          <circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="3" stroke-dasharray="32" stroke-dashoffset="12"/>
-        </svg>
-        <svg *ngIf="!loading" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round">
-          <path d="M22 2L11 13"/><path d="M22 2L15 22l-4-9-9-4 20-7z"/>
-        </svg>
-        {{ (loading ? 'give.sending' : 'give.send') | t }}
-      </button>
-
-      <p class="ad-footer-note">{{ 'give.note' | t }}</p>
-
     </div>
-
-  </div>
-</div>
 
